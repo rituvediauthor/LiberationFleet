@@ -27,6 +27,13 @@ public class Crew
     public int CatchUpSnapshotYear { get; set; }
     /// <summary>UTC calendar month of the last catch-up visibility snapshot.</summary>
     public int CatchUpSnapshotMonth { get; set; }
+    /// <summary>
+    /// UTC calendar year of the last survival-threshold monthly refresh announcement
+    /// (gift log + crew notification). Sync may still run later in the month without re-announcing.
+    /// </summary>
+    public int SurvivalThresholdRefreshYear { get; set; }
+    /// <summary>UTC calendar month of the last survival-threshold monthly refresh announcement.</summary>
+    public int SurvivalThresholdRefreshMonth { get; set; }
     public bool AllowSurvivalThresholds { get; set; } = true;
     public bool RequireApprovalForEdits { get; set; } = true;
     /// <summary>

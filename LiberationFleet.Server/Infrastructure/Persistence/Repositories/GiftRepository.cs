@@ -826,6 +826,21 @@ public class GiftRepository : IGiftRepository
         return hasComment ? null : latest.Id;
     }
 
+    public Task<bool> HasGiftOfTypeInUtcRangeAsync(
+        int crewId,
+        GiftType type,
+        DateTime rangeStartUtc,
+        DateTime rangeEndExclusiveUtc,
+        CancellationToken cancellationToken = default) =>
+        _context.Gifts
+            .AsNoTracking()
+            .AnyAsync(
+                g => g.CrewId == crewId
+                    && g.Type == type
+                    && g.CreatedAt >= rangeStartUtc
+                    && g.CreatedAt < rangeEndExclusiveUtc,
+                cancellationToken);
+
     public Task EnsureGiftLogSchemaAsync(CancellationToken cancellationToken = default) =>
         GiftLogSchemaRepair.EnsureAsync(_context, cancellationToken: cancellationToken);
 }

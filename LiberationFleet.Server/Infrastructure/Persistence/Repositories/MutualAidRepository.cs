@@ -619,4 +619,40 @@ public class MutualAidRepository : IMutualAidRepository
             response.GiverUserId = claimantUserId;
         }
     }
+
+    public async Task<bool> TryClaimSurvivalThresholdRefreshMonthAsync(
+        int crewId,
+        int year,
+        int month,
+        CancellationToken cancellationToken = default)
+    {
+        // Relational providers: atomic UPDATE so concurrent refresh paths cannot double-announce.
+        // InMemory (unit tests) has no ExecuteUpdate — fall back to a tracked claim.
+        if (!_context.Database.IsRelational())
+        {
+            var crew = await _context.Crews.FirstOrDefaultAsync(c => c.Id == crewId, cancellationToken);
+            if (crew is null
+                || (crew.SurvivalThresholdRefreshYear == year
+                    && crew.SurvivalThresholdRefreshMonth == month))
+            {
+                return false;
+            }
+
+            crew.SurvivalThresholdRefreshYear = year;
+            crew.SurvivalThresholdRefreshMonth = month;
+            await _context.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
+        var affected = await _context.Crews
+            .Where(c => c.Id == crewId
+                && (c.SurvivalThresholdRefreshYear != year
+                    || c.SurvivalThresholdRefreshMonth != month))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(c => c.SurvivalThresholdRefreshYear, year)
+                    .SetProperty(c => c.SurvivalThresholdRefreshMonth, month),
+                cancellationToken);
+        return affected > 0;
+    }
 }

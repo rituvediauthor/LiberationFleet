@@ -252,6 +252,8 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.Property(e => e.SeasonNonMemberCycleCap).HasPrecision(18, 2).HasDefaultValue(0m);
             entity.Property(e => e.CatchUpSnapshotYear).HasDefaultValue(0);
             entity.Property(e => e.CatchUpSnapshotMonth).HasDefaultValue(0);
+            entity.Property(e => e.SurvivalThresholdRefreshYear).HasDefaultValue(0);
+            entity.Property(e => e.SurvivalThresholdRefreshMonth).HasDefaultValue(0);
             entity.Property(e => e.AllowSurvivalThresholds).HasDefaultValue(true);
             entity.Property(e => e.RequireApprovalForEdits).HasDefaultValue(true);
             entity.Property(e => e.DuoVoteTimeoutMode)

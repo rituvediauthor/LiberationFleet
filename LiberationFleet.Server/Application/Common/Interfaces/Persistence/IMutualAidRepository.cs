@@ -86,6 +86,15 @@ public interface IMutualAidRepository
     Task<DateTime?> GetPreviousSeasonStartDateAsync(int crewId, DateTime currentSeasonStart, CancellationToken cancellationToken = default);
     Task<int> GetNextThresholdOrderPositionAsync(int crewId, CancellationToken cancellationToken = default);
     Task<(int Year, int Month)?> GetLatestThresholdMonthAsync(int crewId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Atomically marks the crew's survival-threshold refresh month. Returns true only for the
+    /// caller that wins the race — used so the monthly celebration fires at most once.
+    /// </summary>
+    Task<bool> TryClaimSurvivalThresholdRefreshMonthAsync(
+        int crewId,
+        int year,
+        int month,
+        CancellationToken cancellationToken = default);
     Task MergePlaceholderIdentityDataAsync(
         int crewId,
         int placeholderUserId,

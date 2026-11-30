@@ -2911,7 +2911,8 @@ public async Task<bool> IsFinancialMemberAsync(
             year,
             month,
             cancellationToken);
-        var created = false;
+        // New calendar-month rows only — not mid-month reopens after gift/formula changes.
+        var createdNewMonthRows = false;
         var changed = false;
         var removedThresholds = new HashSet<MonthlySurvivalThreshold>();
 
@@ -3055,7 +3056,7 @@ public async Task<bool> IsFinancialMemberAsync(
                     satisfiedMonthRow.Satisfied = false;
                     usersWithOpenMonthThreshold.Add(member.UserId);
                     activeCounts[member.UserId] = activeCounts.GetValueOrDefault(member.UserId) + 1;
-                    created = true;
+                    // Reopen is a sync repair (e.g. capacity grew after a gift), not a monthly refresh.
                     changed = true;
                     continue;
                 }
@@ -3073,7 +3074,7 @@ public async Task<bool> IsFinancialMemberAsync(
                 }, cancellationToken);
                 usersWithOpenMonthThreshold.Add(member.UserId);
                 activeCounts[member.UserId] = activeCounts.GetValueOrDefault(member.UserId) + 1;
-                created = true;
+                createdNewMonthRows = true;
                 changed = true;
             }
         }
@@ -3083,23 +3084,48 @@ public async Task<bool> IsFinancialMemberAsync(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        if (created)
-        {
-            var refreshedGift = await AddCelebratoryGiftLogEntryAndSaveAsync(
-                crew,
-                GiftType.SurvivalThresholdsRefreshed,
-                actorUserId: crew.CreatedByUserId,
-                cancellationToken);
+        // Atomically claim the UTC month so concurrent gift verifies / activity sweeps
+        // (e.g. mark-all-read → proposal timer → contribution refresh) cannot each announce.
+        var claimedMonth = await mutualAidRepository.TryClaimSurvivalThresholdRefreshMonthAsync(
+            crew.Id,
+            year,
+            month,
+            cancellationToken);
+        crew.SurvivalThresholdRefreshYear = year;
+        crew.SurvivalThresholdRefreshMonth = month;
 
-            await notificationService.NotifyCrewAsync(
-                crew.Id,
-                NotificationKind.SurvivalThresholdsRefreshed,
-                "Survival thresholds refreshed",
-                "Survival thresholds have been refreshed for the new month.",
-                GiftLogActionUrl(refreshedGift.Id),
-                relatedEntityId: refreshedGift.Id,
-                cancellationToken: cancellationToken);
+        // One crew-wide announcement per UTC month (winner of the claim that also inserted rows).
+        if (!claimedMonth || !createdNewMonthRows)
+        {
+            return;
         }
+
+        var monthStartUtc = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var alreadyAnnounced = await giftRepository.HasGiftOfTypeInUtcRangeAsync(
+            crew.Id,
+            GiftType.SurvivalThresholdsRefreshed,
+            monthStartUtc,
+            monthStartUtc.AddMonths(1),
+            cancellationToken);
+        if (alreadyAnnounced)
+        {
+            return;
+        }
+
+        var refreshedGift = await AddCelebratoryGiftLogEntryAndSaveAsync(
+            crew,
+            GiftType.SurvivalThresholdsRefreshed,
+            actorUserId: crew.CreatedByUserId,
+            cancellationToken);
+
+        await notificationService.NotifyCrewAsync(
+            crew.Id,
+            NotificationKind.SurvivalThresholdsRefreshed,
+            "Survival thresholds refreshed",
+            "Survival thresholds have been refreshed for the new month.",
+            GiftLogActionUrl(refreshedGift.Id),
+            relatedEntityId: refreshedGift.Id,
+            cancellationToken: cancellationToken);
     }
 
     private static bool IsSurvivalThresholdEligible(CrewMembership membership) =>

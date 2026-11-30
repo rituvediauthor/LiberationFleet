@@ -138,6 +138,8 @@ public partial class MutualAidService
         crew.SeasonNonMemberCycleCap = 0m;
         crew.CatchUpSnapshotYear = 0;
         crew.CatchUpSnapshotMonth = 0;
+        crew.SurvivalThresholdRefreshYear = 0;
+        crew.SurvivalThresholdRefreshMonth = 0;
 
         var members = await mutualAidRepository.GetActiveMembersWithUsersAsync(crew.Id, cancellationToken);
         foreach (var member in members)

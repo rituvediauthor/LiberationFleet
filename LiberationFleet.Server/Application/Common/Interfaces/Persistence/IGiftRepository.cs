@@ -1,6 +1,7 @@
 using LiberationFleet.Server.Application.Features.Crewmates.Contracts;
 using LiberationFleet.Server.Application.Features.Profile.Contracts;
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 
 namespace LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 
@@ -106,6 +107,16 @@ public interface IGiftRepository
     Task<int?> GetPendingCycleThankYouGiftIdAsync(
         int crewId,
         int userId,
+        CancellationToken cancellationToken = default);
+    /// <summary>
+    /// True when the crew already has a gift of the given type whose CreatedAt is in
+    /// <paramref name="rangeStartUtc"/> (inclusive) .. <paramref name="rangeEndExclusiveUtc"/> (exclusive).
+    /// </summary>
+    Task<bool> HasGiftOfTypeInUtcRangeAsync(
+        int crewId,
+        GiftType type,
+        DateTime rangeStartUtc,
+        DateTime rangeEndExclusiveUtc,
         CancellationToken cancellationToken = default);
     /// <summary>
     /// Idempotently ensures LibraryItemTitle / GiftComments / GiftLikes exist (staging schema drift).
