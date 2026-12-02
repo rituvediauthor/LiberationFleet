@@ -227,6 +227,10 @@ public class NextAidDto
     public string RecipientName { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public bool IsCurrentUserRecipient { get; set; }
+    /// <summary>True when the next-aid recipient is in the viewer's crew (always true for crew next-aid).</summary>
+    public bool IsSameCrew { get; set; }
+    public int? RecipientUserId { get; set; }
+    public int? RecipientCrewId { get; set; }
     public string PlatformDisplayKind { get; set; } = NextAidPlatformDisplayKind.None;
     public string? PlatformName { get; set; }
     public string? PlatformHandle { get; set; }

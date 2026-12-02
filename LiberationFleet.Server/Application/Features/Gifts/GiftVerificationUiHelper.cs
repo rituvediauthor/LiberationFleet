@@ -27,6 +27,32 @@ public static class GiftVerificationUiHelper
         };
     }
 
+    /// <summary>
+    /// Celebratory / free-form custom gifts skip verification. Emergency-request gifts are
+    /// stored as custom for categorization but use the same confirm flow as cycle/threshold gifts.
+    /// </summary>
+    public static bool IsExemptFromVerification(Gift gift)
+    {
+        if (gift.Type is GiftType.SeasonStarted
+            or GiftType.CycleStarted
+            or GiftType.CycleCompleted
+            or GiftType.SurvivalThresholdsRefreshed)
+        {
+            return true;
+        }
+
+        if (IsVerifiableEmergencyGift(gift))
+        {
+            return false;
+        }
+
+        return gift.IsCustomGift;
+    }
+
+    public static bool IsVerifiableEmergencyGift(Gift gift) =>
+        gift.CustomGiftCategory == CustomGiftCategory.Emergency
+        && gift.EmergencyRequestId.HasValue;
+
     public static IReadOnlyList<string> GetAvailableActions(
         Gift gift,
         int viewerUserId,
@@ -34,11 +60,7 @@ public static class GiftVerificationUiHelper
         Gift? initiatedParent,
         bool canRoleVerify = false)
     {
-        if (gift.IsCustomGift
-            || gift.Type is GiftType.SeasonStarted
-                or GiftType.CycleStarted
-                or GiftType.CycleCompleted
-                or GiftType.SurvivalThresholdsRefreshed
+        if (IsExemptFromVerification(gift)
             || gift.VerificationStatus is GiftVerificationStatus.Verified
                 or GiftVerificationStatus.MiddlemanCannotComplete)
         {
@@ -137,5 +159,5 @@ public static class GiftVerificationUiHelper
     }
 
     public static bool RequiresVerification(Gift gift) =>
-        !gift.IsCustomGift;
+        !IsExemptFromVerification(gift);
 }

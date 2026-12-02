@@ -77,3 +77,22 @@
   width: 200px;
   height: 200px;
 }
+
+/*
+ * Fleet mark is a wide banner (~1.66:1). Give it a wider box so contain()
+ * keeps readable stroke weight next to square crew / FA icons.
+ */
+.size-sm.variant-fleet:not(.has-custom) {
+  width: 36px;
+  height: 24px;
+}
+
+.size-md.variant-fleet:not(.has-custom) {
+  width: 100px;
+  height: 64px;
+}
+
+.size-lg.variant-fleet:not(.has-custom) {
+  width: 240px;
+  height: 150px;
+}

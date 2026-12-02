@@ -2,7 +2,7 @@
 <div class="proposal-detail-page" *ngIf="!loading && proposal as p">
   <app-location-header *ngIf="locationHeaderView" [info]="locationHeaderView"></app-location-header>
 
-  <div class="detail-scroll" #detailScroll>
+  <div class="detail-scroll" #detailScroll [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body">
     <div class="detail-hero" *ngIf="carouselImages.length > 0 && !editing">
       <app-library-image-carousel

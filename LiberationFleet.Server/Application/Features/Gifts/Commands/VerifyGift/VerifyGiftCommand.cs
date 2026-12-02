@@ -41,9 +41,26 @@ public class VerifyGiftCommandHandler(
         }
 
         var gift = await giftRepository.GetByIdWithUsersAsync(request.GiftId, cancellationToken);
-        if (gift is null || gift.CrewId != membership.CrewId)
+        if (gift is null)
         {
             return new GiftOperationResponse { Success = false, Message = "Gift not found." };
+        }
+
+        // Same-crew members, or a party on a cross-crew emergency gift (e.g. intermediary
+        // who belongs to the giver's crew while the gift is logged on the request crew).
+        var isGiftParty = userId == gift.RecipientUserId
+            || userId == gift.MiddlemanUserId
+            || userId == gift.GiverUserId;
+        if (gift.CrewId != membership.CrewId && !isGiftParty)
+        {
+            var inGiftCrew = await membershipRepository.IsUserInCrewAsync(
+                userId,
+                gift.CrewId,
+                cancellationToken);
+            if (!inGiftCrew)
+            {
+                return new GiftOperationResponse { Success = false, Message = "Gift not found." };
+            }
         }
 
         var isSeasonLocked = GiftSeasonAccess.IsSeasonLocked(
@@ -61,7 +78,7 @@ public class VerifyGiftCommandHandler(
             };
         }
 
-        if (gift.IsCustomGift)
+        if (GiftVerificationUiHelper.IsExemptFromVerification(gift))
         {
             return new GiftOperationResponse { Success = false, Message = "Custom gifts do not require verification." };
         }
@@ -78,7 +95,9 @@ public class VerifyGiftCommandHandler(
             initiatedParent = await giftRepository.GetByIdWithUsersAsync(gift.InitiatedGiftId.Value, cancellationToken);
         }
 
-        var canRoleVerify = CrewRoleAuthorizationService.CanVerifyGifts(membership);
+        // Organizer/accountant confirm only applies in the gift's crew, not via cross-crew party access.
+        var canRoleVerify = gift.CrewId == membership.CrewId
+            && CrewRoleAuthorizationService.CanVerifyGifts(membership);
         var availableActions = GiftVerificationUiHelper.GetAvailableActions(
             gift,
             userId,
@@ -178,7 +197,11 @@ public class VerifyGiftCommandHandler(
         {
             try
             {
-                await mutualAidService.OnCrewContributionsChangedAsync(membership.CrewId, cancellationToken);
+                await mutualAidService.OnCrewContributionsChangedAsync(gift.CrewId, cancellationToken);
+                if (membership.CrewId != gift.CrewId)
+                {
+                    await mutualAidService.OnCrewContributionsChangedAsync(membership.CrewId, cancellationToken);
+                }
             }
             catch (Exception ex)
             {
@@ -187,7 +210,7 @@ public class VerifyGiftCommandHandler(
                     ex,
                     "Post-verify contribution refresh failed for gift {GiftId} in crew {CrewId}",
                     gift.Id,
-                    membership.CrewId);
+                    gift.CrewId);
             }
         }
 
@@ -342,7 +365,15 @@ public class VerifyGiftCommandHandler(
             return new GiftOperationResponse { Success = false, Message = "A payment platform is required to complete this gift." };
         }
 
-        if (!await crewPaymentPlatformRepository.ExistsForCrewAsync(crewId, paymentPlatformId.Value, cancellationToken))
+        var platformOk = await crewPaymentPlatformRepository.ExistsForCrewAsync(
+                initiated.CrewId,
+                paymentPlatformId.Value,
+                cancellationToken)
+            || await crewPaymentPlatformRepository.ExistsForCrewAsync(
+                crewId,
+                paymentPlatformId.Value,
+                cancellationToken);
+        if (!platformOk)
         {
             return new GiftOperationResponse { Success = false, Message = "Invalid payment platform." };
         }
@@ -365,7 +396,7 @@ public class VerifyGiftCommandHandler(
 
         var completed = new Gift
         {
-            CrewId = crewId,
+            CrewId = initiated.CrewId,
             GiverUserId = initiated.GiverUserId,
             RecipientUserId = initiated.RecipientUserId,
             MiddlemanUserId = middlemanUserId,
@@ -376,9 +407,12 @@ public class VerifyGiftCommandHandler(
             IsSurvivalThreshold = initiated.IsSurvivalThreshold,
             IsRepresentativeGift = initiated.IsRepresentativeGift,
             IsCustomGift = initiated.IsCustomGift,
+            CustomGiftCategory = initiated.CustomGiftCategory,
             CountsTowardReception = true,
             CountsTowardContribution = true,
             SeasonCycleId = initiated.SeasonCycleId,
+            EmergencyRequestId = initiated.EmergencyRequestId,
+            MonthlySurvivalThresholdId = initiated.MonthlySurvivalThresholdId,
             VerificationStatus = GiftVerificationStatus.AwaitingRecipientVerification,
             CreatedAt = DateTime.UtcNow
         };

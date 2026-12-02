@@ -96,7 +96,7 @@ public class RecordGiftCommandHandler(
 
         var gift = new Gift
         {
-            CrewId = crewId,
+            CrewId = initiated.CrewId,
             GiverUserId = initiated.GiverUserId,
             RecipientUserId = initiated.RecipientUserId,
             MiddlemanUserId = userId,
@@ -111,6 +111,8 @@ public class RecordGiftCommandHandler(
             CountsTowardReception = true,
             CountsTowardContribution = true,
             SeasonCycleId = initiated.SeasonCycleId,
+            EmergencyRequestId = initiated.EmergencyRequestId,
+            MonthlySurvivalThresholdId = initiated.MonthlySurvivalThresholdId,
             VerificationStatus = GiftVerificationStatus.AwaitingRecipientVerification,
             CreatedAt = DateTime.UtcNow
         };

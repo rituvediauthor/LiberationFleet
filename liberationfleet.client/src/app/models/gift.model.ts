@@ -370,6 +370,10 @@ export interface NextAidInfo {
   recipientName: string;
   amount: number;
   isCurrentUserRecipient?: boolean;
+  /** True when the next-aid recipient is in the viewer's crew. */
+  isSameCrew?: boolean;
+  recipientUserId?: number;
+  recipientCrewId?: number;
   platformDisplayKind?: 'none' | 'preferred' | 'common' | 'middlemanNeeded' | 'intermediaryNeeded' | 'unavailable';
   platformName?: string;
   platformHandle?: string;

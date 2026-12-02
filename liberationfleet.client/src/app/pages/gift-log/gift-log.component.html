@@ -2,7 +2,7 @@
   <app-location-header *ngIf="locationHeaderInfo" [info]="locationHeaderInfo">
     <button *ngIf="!isFleetScope" type="button" class="season-info-link" (click)="goToSeasonInfo()">My giving info</button>
   </app-location-header>
-  <div class="log-scroll" #logContainer>
+  <div class="log-scroll" #logContainer [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body log-channel-body">
       <p *ngIf="loading" class="state-text">Loading gift log…</p>
       <p *ngIf="errorMessage" class="state-text error">{{ errorMessage }}</p>

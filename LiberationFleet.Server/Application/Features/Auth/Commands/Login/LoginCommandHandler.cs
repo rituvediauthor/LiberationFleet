@@ -42,7 +42,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
 
     public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByEmailOrUsernameAsync(request.UsernameOrEmail, cancellationToken);
+        var normalizedIdentifier = request.UsernameOrEmail.Trim();
+        var user = await _userRepository.GetByEmailOrUsernameAsync(normalizedIdentifier, cancellationToken);
         var credentialsValid = user is not null
             && !user.IsUnclaimedPlaceholder
             && _passwordHasher.Verify(request.Password, user.PasswordHash);
@@ -51,7 +52,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
         {
             await _mediator.Send(new RecordLoginAttemptCommand(
                 user?.Id,
-                request.UsernameOrEmail,
+                normalizedIdentifier,
                 Success: false,
                 request.DeviceId,
                 request.DeviceName,
@@ -116,7 +117,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
             };
         }
 
-        return await CompleteLoginAsync(user, request.UsernameOrEmail, request.DeviceId, request.DeviceName, request.UserAgent, cancellationToken);
+        return await CompleteLoginAsync(user, normalizedIdentifier, request.DeviceId, request.DeviceName, request.UserAgent, cancellationToken);
     }
 
     private async Task<LoginResponse> CompleteLoginAsync(

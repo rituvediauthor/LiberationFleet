@@ -205,9 +205,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Wide fleet banner mark; allow slight overflow like crew-home. */
+  width: 34px;
+  height: 22px;
+  line-height: 0;
+  overflow: visible;
+}
+
+.menu-brand-logo-custom {
   width: 24px;
   height: 24px;
-  line-height: 0;
   overflow: hidden;
 }
 

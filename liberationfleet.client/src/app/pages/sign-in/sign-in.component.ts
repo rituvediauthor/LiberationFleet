@@ -98,7 +98,11 @@ export class SignInComponent {
     const rememberMe = !!this.form.get('rememberMe')?.value;
     this.authService.setRememberLoginEnabled(rememberMe);
 
-    const { usernameOrEmail, password } = this.form.value;
+    const usernameOrEmail = String(this.form.get('usernameOrEmail')?.value ?? '').trim();
+    const password = String(this.form.get('password')?.value ?? '');
+    if (this.form.get('usernameOrEmail')?.value !== usernameOrEmail) {
+      this.form.patchValue({ usernameOrEmail }, { emitEvent: false });
+    }
     const credentials = {
       usernameOrEmail,
       password,

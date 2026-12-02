@@ -127,6 +127,11 @@
   display: inline-flex;
 }
 
+/* Fleet brand mark is wider than the crew mark; keep optical weight in the tab. */
+.nav-item .nav-logo:not(.nav-logo-custom) {
+  max-width: 40px;
+}
+
 .nav-item .nav-logo-custom {
   opacity: 0.7;
   transition: opacity 0.2s;

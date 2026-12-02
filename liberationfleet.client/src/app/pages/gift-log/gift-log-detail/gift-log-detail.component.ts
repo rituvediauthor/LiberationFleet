@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -37,12 +37,13 @@ import {
 import { ComposerFooterPadDirective } from '../../../directives/composer-footer-pad.directive';
 import { LocationHeaderComponent } from '../../../components/location-header/location-header.component';
 import { injectLocationHeaderInfo } from '../../../utils/inject-location-header';
-import { PendingAttachment } from '../../../models/proposal.model';
+import { PendingAttachment, ProposalAttachment } from '../../../models/proposal.model';
 import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment.util';
 import {
   commentRepliesNeedLoad,
   mergeCommentRepliesById
 } from '../../../utils/comment-replies.util';
+import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
 
 @Component({
   selector: 'app-gift-log-detail',
@@ -62,7 +63,8 @@ import {
     AttachPermissionNoteComponent,
     LocationHeaderComponent,
     NotificationTargetDirective,
-    ComposerFooterPadDirective
+    ComposerFooterPadDirective,
+    OutsideMenuCloseDirective
   ],
   templateUrl: './gift-log-detail.component.html',
   styleUrl: './gift-log-detail.component.css'
@@ -85,12 +87,16 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
   pickingFile = false;
   replyParentId: number | null = null;
   commentAttachments: PendingAttachment[] = [];
+  keptCommentEditAttachments: ProposalAttachment[] = [];
   posting = false;
   likingGift = false;
   likingCommentId: number | null = null;
   verifyingGiftId: number | null = null;
   completionPlatformSelection: number | '' = '';
   currentUserId: number | null = null;
+  editingCommentId: number | null = null;
+  editingCommentParentId: number | null = null;
+  openCommentMenuId: number | null = null;
   highlightId: number | null = null;
   notifyPrefix = '';
   likersDialogOpen = false;
@@ -158,9 +164,12 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
     return Number(this.route.snapshot.paramMap.get('id'));
   }
 
-  @HostListener('document:click')
+  get isFleetScope(): boolean {
+    return this.route.snapshot.data['giftLogScope'] === 'fleet';
+  }
+
   closeMenus() {
-    // Reserved for future comment menus.
+    this.openCommentMenuId = null;
   }
 
   goBack() {
@@ -194,7 +203,11 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
         this.commentFocused = true;
         return;
       }
-      if (this.commentText.trim() || this.commentAttachments.length > 0 || this.replyParentId != null) {
+      if (this.commentText.trim()
+        || this.commentAttachments.length > 0
+        || this.keptCommentEditAttachments.length > 0
+        || this.editingCommentId != null
+        || this.replyParentId != null) {
         this.commentFocused = true;
         return;
       }
@@ -214,7 +227,11 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
       if (this.pickingFile) {
         return;
       }
-      if (this.commentAttachments.length > 0 || this.commentText.trim() || this.replyParentId != null) {
+      if (this.commentAttachments.length > 0
+        || this.keptCommentEditAttachments.length > 0
+        || this.commentText.trim()
+        || this.editingCommentId != null
+        || this.replyParentId != null) {
         this.commentUiMinimized = false;
         this.commentFocused = true;
         return;
@@ -238,6 +255,8 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
       this.pickingFile ||
       this.attachReasonOpen ||
       this.commentAttachments.length > 0 ||
+      this.keptCommentEditAttachments.length > 0 ||
+      this.editingCommentId != null ||
       !!this.commentText.trim()
     );
   }
@@ -255,6 +274,49 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
       return;
     }
     this.goBack();
+  }
+
+  isOwnComment(comment: GiftComment): boolean {
+    return this.currentUserId != null && comment.authorUserId === this.currentUserId;
+  }
+
+  toggleCommentMenu(commentId: number, event: Event) {
+    event.stopPropagation();
+    this.openCommentMenuId = this.openCommentMenuId === commentId ? null : commentId;
+  }
+
+  startEditComment(comment: GiftComment, parentCommentId: number | null = null, event?: Event) {
+    event?.stopPropagation();
+    this.openCommentMenuId = null;
+    this.editingCommentId = comment.id;
+    this.editingCommentParentId = parentCommentId;
+    this.replyParentId = parentCommentId;
+    this.commentText = comment.body ?? '';
+    this.keptCommentEditAttachments = (comment.resolvedAttachments ?? []).map(attachment => ({
+      resourceId: attachment.resourceId,
+      type: attachment.type,
+      fileName: attachment.fileName,
+      mimeType: attachment.mimeType
+    }));
+    this.commentAttachments = [];
+    this.mentionedUserIds = [];
+    this.commentUiMinimized = false;
+    this.commentFocused = true;
+  }
+
+  cancelEditComment() {
+    this.editingCommentId = null;
+    this.editingCommentParentId = null;
+    this.commentText = '';
+    this.mentionedUserIds = [];
+    this.commentAttachments = [];
+    this.keptCommentEditAttachments = [];
+    this.commentFocused = false;
+    this.replyParentId = null;
+  }
+
+  removeKeptCommentAttachment(index: number) {
+    this.keptCommentEditAttachments.splice(index, 1);
   }
 
   formatCommentAuthor(comment: GiftComment, siblingReplies?: GiftComment[]): string {
@@ -461,16 +523,42 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
     this.loadCommentReplies(comment.id);
   }
 
+  deleteComment(comment: GiftComment, event?: Event) {
+    event?.stopPropagation();
+    if (!this.gift) {
+      return;
+    }
+
+    this.openCommentMenuId = null;
+    this.giftService.deleteGiftComment(this.gift.id, comment.id).subscribe({
+      next: result => {
+        if (!result.success) {
+          this.toastService.error(result.message || 'Failed to delete comment');
+          return;
+        }
+
+        if (this.editingCommentId === comment.id || this.editingCommentParentId === comment.id) {
+          this.cancelEditComment();
+        }
+
+        this.toastService.success(result.message || 'Comment deleted');
+        this.refreshGiftPreservingScroll();
+      },
+      error: () => this.toastService.error('Failed to delete comment')
+    });
+  }
+
   canPostComment(): boolean {
     return Boolean(
-      (this.commentText.trim() || this.commentAttachments.length > 0)
+      (this.commentText.trim() || this.commentAttachments.length > 0 || this.keptCommentEditAttachments.length > 0)
       && this.commentText.length <= this.commentMaxLength
       && pendingAttachmentsAllowSubmit(this.commentAttachments)
     );
   }
 
   async postComment() {
-    if (!this.gift || !this.canPostComment() || this.posting || this.crewId <= 0) {
+    const hasContent = this.commentText.trim() || this.commentAttachments.length > 0 || this.keptCommentEditAttachments.length > 0;
+    if (!this.gift || !hasContent || this.posting || this.crewId <= 0) {
       return;
     }
     if (!pendingAttachmentsAllowSubmit(this.commentAttachments)) {
@@ -481,6 +569,7 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
     const body = this.commentText.trim();
     const pendingAttachments = [...this.commentAttachments];
     const parentCommentId = this.replyParentId;
+    const editingCommentId = this.editingCommentId;
 
     this.posting = true;
     try {
@@ -490,36 +579,47 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
           body,
           authorDisplayName: this.authorDisplayName
         },
-        pendingAttachments
+        pendingAttachments,
+        this.keptCommentEditAttachments
       );
 
-      this.giftService.createGiftComment(this.gift.id, {
-        parentCommentId,
-        ...encrypted,
-        notificationPreview: truncateNotificationPreview(body),
-        mentionedUserIds: this.mentionedUserIds
-      }).subscribe({
+      const request$ = editingCommentId
+        ? this.giftService.updateGiftComment(this.gift.id, editingCommentId, {
+          ...encrypted,
+          mentionedUserIds: this.mentionedUserIds
+        })
+        : this.giftService.createGiftComment(this.gift.id, {
+          parentCommentId,
+          ...encrypted,
+          notificationPreview: truncateNotificationPreview(body),
+          mentionedUserIds: this.mentionedUserIds
+        });
+
+      request$.subscribe({
         next: result => {
           this.posting = false;
           if (result.success) {
-            if (result.commentId) {
+            if (!editingCommentId && result.commentId) {
               this.insertPostedComment(result.commentId, body, pendingAttachments, parentCommentId);
             } else {
-              this.loadGift({ silent: true });
+              this.refreshGiftPreservingScroll();
             }
             this.commentText = '';
             this.mentionedUserIds = [];
             this.commentAttachments = [];
+            this.keptCommentEditAttachments = [];
             this.commentFocused = false;
             this.replyParentId = null;
-            this.toastService.success('Comment posted');
+            this.editingCommentId = null;
+            this.editingCommentParentId = null;
+            this.toastService.success(editingCommentId ? 'Comment updated' : 'Comment posted');
             return;
           }
-          this.toastService.error(result.message || 'Failed to post comment');
+          this.toastService.error(result.message || (editingCommentId ? 'Failed to update comment' : 'Failed to post comment'));
         },
         error: () => {
           this.posting = false;
-          this.toastService.error('Failed to post comment');
+          this.toastService.error(editingCommentId ? 'Failed to update comment' : 'Failed to post comment');
         }
       });
     } catch {
@@ -663,6 +763,40 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
     return { threadRootId: parentCommentId, replyToCommentId: null, replyToUsername: null };
   }
 
+  private refreshGiftPreservingScroll() {
+    const scrollEl = this.detailScroll?.nativeElement;
+    const scrollTop = scrollEl?.scrollTop ?? 0;
+    const expandedCommentIds = new Set(
+      this.gift?.comments
+        .filter(comment => comment.repliesExpanded)
+        .map(comment => comment.id) ?? []
+    );
+
+    this.loadGift({
+      silent: true,
+      preserveReplies: false,
+      onLoaded: () => {
+        if (!this.gift) {
+          return;
+        }
+
+        for (const commentId of expandedCommentIds) {
+          const comment = this.gift.comments.find(item => item.id === commentId);
+          if (!comment || comment.replyCount <= 0) {
+            continue;
+          }
+          this.loadCommentReplies(commentId);
+        }
+
+        requestAnimationFrame(() => {
+          if (scrollEl) {
+            scrollEl.scrollTop = scrollTop;
+          }
+        });
+      }
+    });
+  }
+
   private patchComment(commentId: number, patch: Partial<GiftComment>) {
     if (!this.gift) {
       return;
@@ -767,13 +901,13 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
     tryNext(0);
   }
 
-  private loadGift(options?: { silent?: boolean }) {
+  private loadGift(options?: { silent?: boolean; onLoaded?: () => void; preserveReplies?: boolean }) {
     if (!options?.silent) {
       this.loading = true;
       this.loadError = '';
     }
 
-    const preservedReplies = options?.silent
+    const preservedReplies = options?.silent && options.preserveReplies !== false
       ? new Map(
         (this.gift?.comments ?? [])
           .filter(comment => comment.replies?.length)
@@ -825,6 +959,7 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
             this.completionPlatformSelection = entry.completionPlatformOptions![0].id;
           }
           this.expandHighlightedReply();
+          options?.onLoaded?.();
         } catch (error: unknown) {
           if (!options?.silent) {
             this.gift = null;

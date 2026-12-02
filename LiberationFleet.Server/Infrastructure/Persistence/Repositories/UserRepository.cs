@@ -24,8 +24,14 @@ public class UserRepository : IUserRepository
 
     public Task<User?> GetByEmailOrUsernameAsync(string emailOrUsername, CancellationToken cancellationToken = default)
     {
+        var normalized = emailOrUsername.Trim();
+        if (normalized.Length == 0)
+        {
+            return Task.FromResult<User?>(null);
+        }
+
         return _context.Users.FirstOrDefaultAsync(
-            u => u.Email == emailOrUsername || u.Username == emailOrUsername,
+            u => u.Email == normalized || u.Username == normalized,
             cancellationToken);
     }
 

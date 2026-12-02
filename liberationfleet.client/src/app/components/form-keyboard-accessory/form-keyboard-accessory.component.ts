@@ -40,6 +40,8 @@ const MIRROR_INPUT_TYPES = new Set([
 /**
  * Native form accessory: mirrors the focused field above the keyboard and
  * offers a checkmark control to dismiss (done with this field, not submit).
+ * Multiline uses enterkeyhint=enter so the soft keyboard keeps a newline key;
+ * the checkmark is the dismiss control (avoid a redundant Done/Go key).
  */
 @Component({
   selector: 'app-form-keyboard-accessory',

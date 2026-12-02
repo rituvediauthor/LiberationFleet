@@ -12,6 +12,9 @@
             formControlName="usernameOrEmail"
             class="form-input"
             autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             placeholder="Enter your username or email"
             (keydown.enter)="onUsernameEnter($event)"
             [attr.aria-invalid]="isInvalid('usernameOrEmail')"
@@ -34,6 +37,7 @@
             formControlName="password"
             class="form-input"
             autocomplete="current-password"
+            spellcheck="false"
             placeholder="Enter your password"
             [attr.aria-invalid]="isInvalid('password')"
             [attr.aria-describedby]="isInvalid('password') ? 'password-error' : null">

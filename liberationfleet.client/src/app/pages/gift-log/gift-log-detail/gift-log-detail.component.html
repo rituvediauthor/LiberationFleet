@@ -1,3 +1,4 @@
+<ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
 <div class="gift-detail-page" *ngIf="loading || loadError">
   <div class="detail-action-bar">
     <button type="button" class="back-btn" (click)="goBack()" aria-label="Go back">
@@ -15,7 +16,7 @@
 <div class="gift-detail-page" *ngIf="!loading && !loadError && gift as g">
   <app-location-header *ngIf="locationHeaderInfo" [info]="locationHeaderInfo"></app-location-header>
 
-  <div class="detail-scroll" #detailScroll>
+  <div class="detail-scroll" #detailScroll [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body">
       <div class="detail-body">
         <div class="gift-content-card"
@@ -120,6 +121,26 @@
                     (likeClick)="toggleCommentLike(comment)"
                     (viewLikesClick)="openCommentLikers(comment)">
                   </app-forum-comment-like>
+                  <div class="menu-wrap" *ngIf="isOwnComment(comment)">
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      aria-label="Comment options"
+                      [attr.aria-expanded]="openCommentMenuId === comment.id"
+                      aria-haspopup="menu"
+                      (click)="toggleCommentMenu(comment.id, $event)">
+                      <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                    </button>
+                    <div
+                      class="dropdown-menu"
+                      role="menu"
+                      *ngIf="openCommentMenuId === comment.id"
+                      (click)="$event.stopPropagation()"
+                      (keydown.escape)="closeMenus()">
+                      <button type="button" role="menuitem" (click)="startEditComment(comment, null, $event)">Edit</button>
+                      <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(comment, $event)">Delete</button>
+                    </div>
+                  </div>
                 </div>
               </div>
                   <p class="comment-body" *ngIf="comment.body"><app-mention-text [text]="comment.body" /></p>
@@ -168,6 +189,26 @@
                         (likeClick)="toggleCommentLike(reply)"
                         (viewLikesClick)="openCommentLikers(reply)">
                       </app-forum-comment-like>
+                      <div class="menu-wrap" *ngIf="isOwnComment(reply)">
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          aria-label="Reply options"
+                          [attr.aria-expanded]="openCommentMenuId === reply.id"
+                          aria-haspopup="menu"
+                          (click)="toggleCommentMenu(reply.id, $event)">
+                          <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                        </button>
+                        <div
+                          class="dropdown-menu"
+                          role="menu"
+                          *ngIf="openCommentMenuId === reply.id"
+                          (click)="$event.stopPropagation()"
+                          (keydown.escape)="closeMenus()">
+                          <button type="button" role="menuitem" (click)="startEditComment(reply, comment.id, $event)">Edit</button>
+                          <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(reply, $event)">Delete</button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <p class="comment-body" *ngIf="reply.body"><app-mention-text [text]="reply.body" /></p>
@@ -211,8 +252,8 @@
           [(mentionedUserIds)]="mentionedUserIds"
           (focus)="onCommentFocus()"
           (blur)="onCommentBlur()"
-          [placeholder]="replyParentId ? 'Write a reply...' : 'Comment...'"
-          [attr.aria-label]="replyParentId ? 'Write a reply' : 'Comment'"
+          [placeholder]="editingCommentId ? 'Edit comment...' : (replyParentId ? 'Write a reply...' : 'Comment...')"
+          [attr.aria-label]="editingCommentId ? 'Edit comment' : (replyParentId ? 'Write a reply' : 'Comment')"
           [attr.maxlength]="commentMaxLength"
           rows="1"></textarea>
 
@@ -222,9 +263,24 @@
             class="composer-send-btn"
             [disabled]="posting || !canPostComment()"
             (click)="postComment()"
-            aria-label="Post">
+            [attr.aria-label]="editingCommentId ? 'Save' : 'Post'">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
           </button>
+          <button
+            type="button"
+            class="composer-cancel-btn"
+            *ngIf="editingCommentId"
+            [disabled]="posting"
+            (click)="cancelEditComment()">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div class="kept-attachments" *ngIf="keptCommentEditAttachments.length > 0">
+        <div class="kept-attachment" *ngFor="let attachment of keptCommentEditAttachments; let i = index">
+          <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : 'Attachment') }}</span>
+          <button type="button" class="link-btn" (click)="removeKeptCommentAttachment(i)">Remove</button>
         </div>
       </div>
 

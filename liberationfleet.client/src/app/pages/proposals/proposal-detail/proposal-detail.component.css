@@ -11,11 +11,16 @@
   background: var(--lf-color-bg-page);
 }
 
+.detail-scroll.scope-fleet {
+  border: 4px solid var(--lf-color-fleet-indicator);
+}
+
 .detail-scroll {
   flex: 1;
   overflow-y: auto;
   padding: 20px var(--lf-content-gutter, 20px);
   padding-bottom: 140px;
+  box-sizing: border-box;
 }
 
 .detail-hero {

@@ -40,15 +40,28 @@ public class CompleteMiddlemanGiftCommandHandler(
             return new GiftOperationResponse { Success = false, Message = "You are not in a crew." };
         }
 
-        if (!await crewPaymentPlatformRepository.ExistsForCrewAsync(membership.CrewId, request.PaymentPlatformId, cancellationToken))
-        {
-            return new GiftOperationResponse { Success = false, Message = "Invalid payment platform." };
-        }
-
         var initiated = await giftRepository.GetByIdWithUsersAsync(request.GiftId, cancellationToken);
-        if (initiated is null || initiated.CrewId != membership.CrewId || initiated.Type != GiftType.Initiated)
+        if (initiated is null || initiated.Type != GiftType.Initiated)
         {
             return new GiftOperationResponse { Success = false, Message = "Pending gift not found." };
+        }
+
+        if (initiated.CrewId != membership.CrewId && initiated.MiddlemanUserId != userId)
+        {
+            return new GiftOperationResponse { Success = false, Message = "Pending gift not found." };
+        }
+
+        var platformOk = await crewPaymentPlatformRepository.ExistsForCrewAsync(
+                initiated.CrewId,
+                request.PaymentPlatformId,
+                cancellationToken)
+            || await crewPaymentPlatformRepository.ExistsForCrewAsync(
+                membership.CrewId,
+                request.PaymentPlatformId,
+                cancellationToken);
+        if (!platformOk)
+        {
+            return new GiftOperationResponse { Success = false, Message = "Invalid payment platform." };
         }
 
         var isSeasonLocked = GiftSeasonAccess.IsSeasonLocked(
@@ -94,7 +107,7 @@ public class CompleteMiddlemanGiftCommandHandler(
 
         var gift = new Gift
         {
-            CrewId = membership.CrewId,
+            CrewId = initiated.CrewId,
             GiverUserId = initiated.GiverUserId,
             RecipientUserId = initiated.RecipientUserId,
             MiddlemanUserId = userId,
@@ -109,6 +122,8 @@ public class CompleteMiddlemanGiftCommandHandler(
             CountsTowardReception = true,
             CountsTowardContribution = true,
             SeasonCycleId = initiated.SeasonCycleId,
+            EmergencyRequestId = initiated.EmergencyRequestId,
+            MonthlySurvivalThresholdId = initiated.MonthlySurvivalThresholdId,
             VerificationStatus = GiftVerificationStatus.AwaitingRecipientVerification,
             CreatedAt = DateTime.UtcNow
         };

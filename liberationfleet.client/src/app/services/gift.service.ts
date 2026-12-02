@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, map } from 'rxjs';
@@ -39,6 +39,7 @@ import {
   SeasonStatus,
   UpdateSeasonProfileRequest
 } from '../models/gift.model';
+import { ToastService } from '../components/toast/toast.component';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +48,7 @@ export class GiftService {
   private readonly apiUrl = '/api/gifts';
   private readonly seasonUrl = '/api/season';
   private readonly paymentPlatformsUrl = '/api/payment-platforms';
+  private readonly toastService = inject(ToastService);
 
   constructor(private http: HttpClient) {}
 
@@ -99,20 +101,51 @@ export class GiftService {
     });
   }
 
-  /** From the Next Aid widget: record gift if in season, otherwise join season. */
+  /**
+   * From the Next Aid widget: record gift if in season, otherwise join season.
+   * Fleet scope: when the viewer's crew disallows cross-crew giving and the next
+   * recipient is a fellow crewmate, open the crew record-gift page instead of fleet.
+   */
   navigateToNextAidAction(
     router: Router,
     scope: 'crew' | 'fleet' = 'crew',
-    known?: { seasonStarted?: boolean | null; userInSeason?: boolean | null }
+    known?: {
+      seasonStarted?: boolean | null;
+      userInSeason?: boolean | null;
+      allowCrossCrewGiving?: boolean | null;
+      nextAidIsSameCrew?: boolean | null;
+    }
   ): void {
+    const resolveRecordPath = (): string | null => {
+      if (scope !== 'fleet') {
+        return '/app/crew/gift-log/record';
+      }
+
+      const allowCross = known?.allowCrossCrewGiving === true;
+      // Default same-crew when unknown so we never bounce fellow crewmates into the fleet gate.
+      const sameCrew = known?.nextAidIsSameCrew !== false;
+
+      if (allowCross) {
+        return '/app/fleet/gift-log/record';
+      }
+
+      if (sameCrew) {
+        return '/app/crew/gift-log/record';
+      }
+
+      this.toastService.error('Your crew does not allow giving aid to other crews in the fleet.');
+      return null;
+    };
+
     const go = (seasonStarted: boolean, userInSeason: boolean) => {
       if (!seasonStarted || !userInSeason) {
         void router.navigate(['/app/crew/join-season']);
         return;
       }
-      void router.navigate([
-        scope === 'fleet' ? '/app/fleet/gift-log/record' : '/app/crew/gift-log/record'
-      ]);
+      const path = resolveRecordPath();
+      if (path) {
+        void router.navigate([path]);
+      }
     };
 
     // Prefer live status: cached seasonStarted/userInSeason can lag after a mid-session season start.
@@ -292,6 +325,23 @@ export class GiftService {
       mentionedUserIds: payload.mentionedUserIds ?? [],
       notificationPreview: payload.notificationPreview ?? payload.body ?? null
     });
+  }
+
+  updateGiftComment(
+    giftId: number,
+    commentId: number,
+    payload: EncryptedContentSendPayload
+  ): Observable<GiftEngagementOperationResponse> {
+    return this.http.put<GiftEngagementOperationResponse>(`${this.apiUrl}/log/${giftId}/comments/${commentId}`, {
+      nonce: payload.nonce,
+      ciphertext: payload.ciphertext,
+      keyVersion: payload.keyVersion ?? 1,
+      mentionedUserIds: payload.mentionedUserIds ?? []
+    });
+  }
+
+  deleteGiftComment(giftId: number, commentId: number): Observable<GiftEngagementOperationResponse> {
+    return this.http.delete<GiftEngagementOperationResponse>(`${this.apiUrl}/log/${giftId}/comments/${commentId}`);
   }
 
   toggleGiftLike(

@@ -431,7 +431,10 @@ export class FleetHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goToNextAidAction() {
-    this.giftService.navigateToNextAidAction(this.router, 'fleet');
+    this.giftService.navigateToNextAidAction(this.router, 'fleet', {
+      allowCrossCrewGiving: this.status?.allowCrossCrewGiving,
+      nextAidIsSameCrew: this.nextAid?.isSameCrew
+    });
   }
 
   goToLibrary() {

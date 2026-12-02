@@ -71,6 +71,27 @@ describe('SignInComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/app/crew']);
   });
 
+  it('should trim username or email before login', () => {
+    authService.login.and.returnValue(of({
+      success: true,
+      token: 'jwt',
+      user: { id: 1, username: 'user', email: 'user@example.com' }
+    }));
+
+    component.form.setValue({
+      usernameOrEmail: '  user@example.com  ',
+      password: 'password123',
+      rememberMe: true
+    });
+    component.onSubmit();
+
+    expect(authService.login).toHaveBeenCalledWith(jasmine.objectContaining({
+      usernameOrEmail: 'user@example.com',
+      password: 'password123'
+    }));
+    expect(component.form.get('usernameOrEmail')?.value).toBe('user@example.com');
+  });
+
   it('should persist remember-me preference as off when unchecked', () => {
     authService.login.and.returnValue(of({
       success: true,

@@ -2,8 +2,10 @@ using LiberationFleet.Server.Application.Features.Gifts.Commands.RecordGift;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.RecordGifts;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.CompleteMiddlemanGift;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.CreateGiftComment;
+using LiberationFleet.Server.Application.Features.Gifts.Commands.DeleteGiftComment;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.ToggleGiftCommentLike;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.ToggleGiftLike;
+using LiberationFleet.Server.Application.Features.Gifts.Commands.UpdateGiftComment;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.UpdateSeasonProfile;
 using LiberationFleet.Server.Application.Features.Gifts.Commands.VerifyGift;
 using LiberationFleet.Server.Application.Features.Gifts.Queries.ExportCrewGiftLog;
@@ -114,6 +116,27 @@ public class GiftsController : ControllerBase
             body.KeyVersion,
             body.MentionedUserIds,
             body.NotificationPreview));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPut("log/{giftId:int}/comments/{commentId:int}")]
+    public async Task<IActionResult> UpdateComment(int giftId, int commentId, [FromBody] UpdateGiftCommentRequest body)
+    {
+        body ??= new UpdateGiftCommentRequest();
+        var result = await _mediator.Send(new UpdateGiftCommentCommand(
+            giftId,
+            commentId,
+            body.Nonce,
+            body.Ciphertext,
+            body.KeyVersion,
+            body.MentionedUserIds));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpDelete("log/{giftId:int}/comments/{commentId:int}")]
+    public async Task<IActionResult> DeleteComment(int giftId, int commentId)
+    {
+        var result = await _mediator.Send(new DeleteGiftCommentCommand(giftId, commentId));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

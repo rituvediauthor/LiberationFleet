@@ -1,9 +1,14 @@
+using LiberationFleet.Server.Application.Common;
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.EmergencyRequests.Contracts;
+using LiberationFleet.Server.Application.Features.Gifts.Commands.RecordGifts;
+using LiberationFleet.Server.Application.Features.Notifications;
+using LiberationFleet.Server.Application.Features.Notifications.Contracts;
 using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace LiberationFleet.Server.Application.Features.EmergencyRequests.Commands.RecordEmergencyGift;
 
@@ -21,9 +26,12 @@ public class RecordEmergencyGiftCommandHandler(
     IFleetRepository fleetRepository,
     ICrewPaymentPlatformRepository crewPaymentPlatformRepository,
     IGiftRepository giftRepository,
+    IUserRepository userRepository,
     IMutualAidService mutualAidService,
     EmergencyReconciliationService reconciliationService,
-    IUnitOfWork unitOfWork) : IRequestHandler<RecordEmergencyGiftCommand, EmergencyRequestOperationResponse>
+    NotificationService notificationService,
+    IUnitOfWork unitOfWork,
+    ILogger<RecordEmergencyGiftCommandHandler> logger) : IRequestHandler<RecordEmergencyGiftCommand, EmergencyRequestOperationResponse>
 {
     public async Task<EmergencyRequestOperationResponse> Handle(
         RecordEmergencyGiftCommand request,
@@ -123,7 +131,7 @@ public class RecordEmergencyGiftCommandHandler(
             var seasonCycleId = await reconciliationService.GetFirstOpenEmergencySegmentIdAsync(
                 emergencyRequest,
                 cancellationToken);
-            // Pending like other reception gifts: recipient confirms, then cycles / AmountReceived update.
+            // Pending like other reception gifts: recipient / intermediary confirms, then cycles update.
             var countsTowardReception = !request.MiddlemanId.HasValue;
             emergencyGift = CreateEmergencyGift(
                 requestCrewId,
@@ -177,6 +185,15 @@ public class RecordEmergencyGiftCommandHandler(
             }
         }
 
+        if (emergencyGift is { Id: > 0 })
+        {
+            await NotifyEmergencyGiftRecordedAsync(
+                emergencyGift,
+                requestCrewId,
+                membership.CrewId,
+                cancellationToken);
+        }
+
         return new EmergencyRequestOperationResponse
         {
             Success = true,
@@ -187,6 +204,103 @@ public class RecordEmergencyGiftCommandHandler(
                 : "Emergency gift recorded; awaiting confirmation.",
             RequestId = emergencyRequest.Id
         };
+    }
+
+    private async Task NotifyEmergencyGiftRecordedAsync(
+        Gift gift,
+        int requestCrewId,
+        int giverCrewId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var giver = await userRepository.GetByIdWithProfileAsync(gift.GiverUserId, cancellationToken);
+            var recipient = await userRepository.GetByIdWithProfileAsync(gift.RecipientUserId, cancellationToken);
+            if (recipient is null || recipient.IsUnclaimedPlaceholder)
+            {
+                return;
+            }
+
+            var giverName = UserDisplay.Name(giver);
+            var recipientName = UserDisplay.Name(recipient);
+            var actionUrl = $"/app/crew/gift-log?highlightId={gift.Id}";
+
+            var memberIds = new HashSet<int>();
+            foreach (var member in await membershipRepository.GetActiveMembersByCrewIdAsync(
+                         requestCrewId,
+                         cancellationToken))
+            {
+                if (member.User is null || member.User.IsUnclaimedPlaceholder)
+                {
+                    continue;
+                }
+
+                memberIds.Add(member.UserId);
+            }
+
+            // Cross-crew intermediary / giver crew: ensure parties still get action-required inbox rows.
+            if (giverCrewId != requestCrewId)
+            {
+                foreach (var member in await membershipRepository.GetActiveMembersByCrewIdAsync(
+                             giverCrewId,
+                             cancellationToken))
+                {
+                    if (member.User is null || member.User.IsUnclaimedPlaceholder)
+                    {
+                        continue;
+                    }
+
+                    memberIds.Add(member.UserId);
+                }
+            }
+
+            if (gift.MiddlemanUserId is int middlemanId)
+            {
+                memberIds.Add(middlemanId);
+            }
+
+            memberIds.Add(gift.RecipientUserId);
+
+            var requests = new List<CreateNotificationRequest>();
+            foreach (var viewerId in memberIds)
+            {
+                var kind = GiftEventNotificationKinds.ResolveForViewer(
+                    viewerId,
+                    gift.GiverUserId,
+                    gift.RecipientUserId,
+                    gift.MiddlemanUserId,
+                    fleet: false);
+                if (kind is null)
+                {
+                    continue;
+                }
+
+                requests.Add(GiftEventNotificationKinds.BuildRequest(
+                    kind.Value,
+                    viewerId,
+                    requestCrewId,
+                    giverName,
+                    recipientName,
+                    actionUrl,
+                    gift.Id,
+                    gift.RecipientUserId,
+                    gift.GiverUserId,
+                    fleet: false));
+            }
+
+            if (requests.Count > 0)
+            {
+                await notificationService.NotifyUsersAsync(requests, cancellationToken);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex,
+                "Failed to notify after recording emergency gift {GiftId} for request crew {CrewId}",
+                gift.Id,
+                requestCrewId);
+        }
     }
 
     private static Gift CreateEmergencyGift(

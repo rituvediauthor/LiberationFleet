@@ -9,7 +9,8 @@ public record GetFleetNextAidQuery : IRequest<NextAidDto?>;
 
 public class GetFleetNextAidQueryHandler(
     IMediator mediator,
-    ICurrentUserService currentUser) : IRequestHandler<GetFleetNextAidQuery, NextAidDto?>
+    ICurrentUserService currentUser,
+    ICrewMembershipRepository membershipRepository) : IRequestHandler<GetFleetNextAidQuery, NextAidDto?>
 {
     public async Task<NextAidDto?> Handle(GetFleetNextAidQuery request, CancellationToken cancellationToken)
     {
@@ -19,6 +20,12 @@ public class GetFleetNextAidQueryHandler(
         }
 
         var userId = currentUser.UserId.Value;
+        var membership = await membershipRepository.GetActiveMembershipAsync(userId, cancellationToken);
+        if (membership is null)
+        {
+            return null;
+        }
+
         var entries = await mediator.Send(
             new GetFleetReceptionOrderQuery(Limit: 1, ForRecordGift: false, ExcludeSelfAsRecipient: false),
             cancellationToken);
@@ -35,6 +42,9 @@ public class GetFleetNextAidQueryHandler(
             RecipientName = first.Username,
             Amount = first.AmountNeeded,
             IsCurrentUserRecipient = first.UserId == userId,
+            IsSameCrew = first.CrewId == membership.CrewId,
+            RecipientUserId = first.UserId,
+            RecipientCrewId = first.CrewId,
             PlatformDisplayKind = platformDisplay.Kind,
             PlatformName = platformDisplay.Name,
             PlatformHandle = platformDisplay.Handle,
@@ -44,7 +54,7 @@ public class GetFleetNextAidQueryHandler(
     }
 
     private static (string Kind, string? Name, string? Handle) ResolveNextAidPlatformDisplay(
-        ReceptionOrderEntryDto entry,
+        FleetReceptionOrderEntryDto entry,
         int viewerUserId)
     {
         if (entry.UserId == viewerUserId)
