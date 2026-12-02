@@ -97,7 +97,7 @@ export class AccountRecoveryComponent implements OnInit {
       return;
     }
 
-    const password = this.password.trim();
+    const password = this.password;
     const code = this.code.trim();
     if (!password || !code || !this.challengeToken) {
       this.errorMessage = 'Enter the old account password and the email recovery code.';

@@ -33,7 +33,7 @@ public class CompleteAccountRecoveryCommandHandler(
 
         var newUserId = currentUser.UserId.Value;
         var oldUserId = request.Request.OldUserId;
-        var password = request.Request.Password?.Trim() ?? string.Empty;
+        var password = request.Request.Password ?? string.Empty;
         var code = request.Request.Code?.Trim() ?? string.Empty;
         var challengeToken = request.Request.ChallengeToken?.Trim() ?? string.Empty;
 
@@ -42,7 +42,7 @@ public class CompleteAccountRecoveryCommandHandler(
             return Fail("Select a different crewmate account to recover.");
         }
 
-        if (string.IsNullOrEmpty(password))
+        if (password.Length == 0)
         {
             return Fail("Enter the password for the old account.");
         }

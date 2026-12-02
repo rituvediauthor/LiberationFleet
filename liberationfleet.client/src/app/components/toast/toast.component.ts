@@ -11,6 +11,10 @@ export interface Toast {
   duration?: number;
 }
 
+export interface ToastOptions {
+  bypassPause?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -45,9 +49,14 @@ export class ToastService {
     }
   }
 
-  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info', duration?: number) {
+  show(
+    message: string,
+    type: 'success' | 'error' | 'info' | 'warning' = 'info',
+    duration?: number,
+    options?: ToastOptions
+  ) {
     const resolvedDuration = duration ?? 3000;
-    if (this.paused) {
+    if (this.paused && !options?.bypassPause) {
       this.queued.push({ message, type, duration: resolvedDuration });
       return;
     }
@@ -64,20 +73,20 @@ export class ToastService {
     this.toastSubject.next([...this.toasts]);
   }
 
-  success(message: string, duration?: number) {
-    this.show(message, 'success', duration);
+  success(message: string, duration?: number, options?: ToastOptions) {
+    this.show(message, 'success', duration, options);
   }
 
-  error(message: string, duration?: number) {
-    this.show(message, 'error', duration);
+  error(message: string, duration?: number, options?: ToastOptions) {
+    this.show(message, 'error', duration, options);
   }
 
-  info(message: string, duration?: number) {
-    this.show(message, 'info', duration);
+  info(message: string, duration?: number, options?: ToastOptions) {
+    this.show(message, 'info', duration, options);
   }
 
-  warning(message: string, duration?: number) {
-    this.show(message, 'warning', duration);
+  warning(message: string, duration?: number, options?: ToastOptions) {
+    this.show(message, 'warning', duration, options);
   }
 
   private enqueue(message: string, type: Toast['type'], duration: number) {

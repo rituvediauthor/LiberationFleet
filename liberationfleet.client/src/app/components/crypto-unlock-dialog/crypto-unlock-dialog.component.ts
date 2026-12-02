@@ -48,7 +48,7 @@ export class CryptoUnlockDialogComponent implements OnChanges {
       const message = error instanceof Error
         ? error.message
         : 'Invalid recovery key. Check all 12 words and try again.';
-      this.toastService.error(message);
+      this.toastService.error(message, undefined, { bypassPause: true });
     } finally {
       this.unlocking = false;
     }

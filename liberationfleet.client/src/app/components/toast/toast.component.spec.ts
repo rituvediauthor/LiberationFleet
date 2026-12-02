@@ -28,10 +28,10 @@ describe('ToastService', () => {
     service.info('note');
     service.warning('careful');
 
-    expect(service.show).toHaveBeenCalledWith('ok', 'success', undefined);
-    expect(service.show).toHaveBeenCalledWith('bad', 'error', undefined);
-    expect(service.show).toHaveBeenCalledWith('note', 'info', undefined);
-    expect(service.show).toHaveBeenCalledWith('careful', 'warning', undefined);
+    expect(service.show).toHaveBeenCalledWith('ok', 'success', undefined, undefined);
+    expect(service.show).toHaveBeenCalledWith('bad', 'error', undefined, undefined);
+    expect(service.show).toHaveBeenCalledWith('note', 'info', undefined, undefined);
+    expect(service.show).toHaveBeenCalledWith('careful', 'warning', undefined, undefined);
   });
 
   it('remove should remove toast by id', () => {
@@ -65,6 +65,15 @@ describe('ToastService', () => {
     tick(3000);
     expect(service['toasts'].length).toBe(0);
   }));
+
+  it('should allow bypassing pause for critical toasts', () => {
+    service.setPaused(true);
+
+    service.error('show now', undefined, { bypassPause: true });
+
+    expect(service['toasts'].length).toBe(1);
+    expect(service['toasts'][0].message).toBe('show now');
+  });
 });
 
 describe('ToastContainerComponent', () => {

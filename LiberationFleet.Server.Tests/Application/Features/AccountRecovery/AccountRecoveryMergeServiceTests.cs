@@ -1,6 +1,7 @@
 using LiberationFleet.Server.Application.Features.AccountRecovery;
 using LiberationFleet.Server.Application.Features.Crews;
 using LiberationFleet.Server.Application.Features.Fleets;
+using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.Library;
 using LiberationFleet.Server.Application.Services;
 using LiberationFleet.Server.Domain.Entities;
@@ -249,7 +250,100 @@ public class AccountRecoveryMergeServiceTests
             .CountAsync(e => e.ResourceId == $"dm-{oldConvo.Id}-1")).Should().Be(1);
     }
 
-    private static AccountRecoveryMergeService CreateMergeService(MutualAidSeasonFixture fixture)
+    [Fact]
+    public async Task MergeAsync_WhenStepFailsAfterKeyTransfer_RollsBackEarlierChanges()
+    {
+        await using var fixture = await MutualAidSeasonFixture.CreateActiveSeasonAsync(useSqlite: true);
+        var oldUser = fixture.Alice;
+        var newUser = fixture.Bob;
+
+        fixture.Context.UserKeyBundles.AddRange(
+            new UserKeyBundle
+            {
+                UserId = oldUser.Id,
+                IdentityPublicKey = "old-pub",
+                KeyVersion = 1,
+                UpdatedAt = DateTime.UtcNow
+            },
+            new UserKeyBundle
+            {
+                UserId = newUser.Id,
+                IdentityPublicKey = "new-pub",
+                KeyVersion = 2,
+                UpdatedAt = DateTime.UtcNow
+            });
+        fixture.Context.UserPrivateKeyBackups.AddRange(
+            new UserPrivateKeyBackup
+            {
+                UserId = oldUser.Id,
+                Salt = "old-salt",
+                Iv = "old-iv",
+                Ciphertext = "old-ct",
+                KeyVersion = 1
+            },
+            new UserPrivateKeyBackup
+            {
+                UserId = newUser.Id,
+                Salt = "new-salt",
+                Iv = "new-iv",
+                Ciphertext = "new-ct",
+                KeyVersion = 2
+            });
+        fixture.Context.EncryptedContentEnvelopes.Add(new EncryptedContentEnvelope
+        {
+            ContentType = EncryptedContentType.ProfileAvatar,
+            ResourceId = "avatar-old",
+            AuthorUserId = oldUser.Id,
+            KeyVersion = 1,
+            Nonce = "n",
+            Ciphertext = "c",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        });
+        oldUser.AvatarResourceId = "avatar-old";
+        oldUser.LocationCiphertext = "loc-ct";
+        oldUser.LocationNonce = "loc-n";
+        oldUser.LocationKeyVersion = 1;
+        await fixture.Context.SaveChangesAsync();
+
+        var service = CreateMergeService(
+            fixture,
+            new FailingAccountRecoveryRepository(
+                new AccountRecoveryRepository(fixture.Context),
+                failOnReassignGiftRoles: true));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.MergeAsync(
+            fixture.Crew.Id,
+            newUserId: newUser.Id,
+            oldUserId: oldUser.Id,
+            CancellationToken.None));
+
+        var bundle = await fixture.Context.UserKeyBundles.SingleAsync(b => b.UserId == oldUser.Id);
+        bundle.IdentityPublicKey.Should().Be("old-pub");
+        bundle.KeyVersion.Should().Be(1);
+
+        var newBundle = await fixture.Context.UserKeyBundles.SingleAsync(b => b.UserId == newUser.Id);
+        newBundle.IdentityPublicKey.Should().Be("new-pub");
+        newBundle.KeyVersion.Should().Be(2);
+
+        var backup = await fixture.Context.UserPrivateKeyBackups.SingleAsync(b => b.UserId == oldUser.Id);
+        backup.Ciphertext.Should().Be("old-ct");
+
+        (await fixture.Context.EncryptedContentEnvelopes
+            .CountAsync(e => e.ResourceId == "avatar-old")).Should().Be(1);
+
+        var surviving = await fixture.Context.Users.SingleAsync(u => u.Id == oldUser.Id);
+        surviving.AvatarResourceId.Should().Be("avatar-old");
+        surviving.LocationCiphertext.Should().Be("loc-ct");
+
+        (await fixture.Context.CrewMemberships
+            .CountAsync(m => m.UserId == newUser.Id && m.CrewId == fixture.Crew.Id && m.LeftAt == null))
+            .Should().Be(1);
+    }
+
+    private static AccountRecoveryMergeService CreateMergeService(
+        MutualAidSeasonFixture fixture,
+        IAccountRecoveryRepository? accountRecoveryRepository = null)
     {
         var membershipRepository = new CrewMembershipRepository(fixture.Context);
         var fleetRepository = new FleetRepository(fixture.Context);
@@ -280,12 +374,51 @@ public class AccountRecoveryMergeServiceTests
             new GiftRepository(fixture.Context),
             new MutualAidRepository(fixture.Context),
             fixture.Service,
-            new AccountRecoveryRepository(fixture.Context),
+            accountRecoveryRepository ?? new AccountRecoveryRepository(fixture.Context),
             libraryCleanup,
             emptyCrewCleanup,
             fleetMembership,
             contentTenure,
             HandlerTestFixture.CreatePasswordHasherMock("scrambled").Object,
             fixture.Context);
+    }
+
+    private sealed class FailingAccountRecoveryRepository(
+        IAccountRecoveryRepository inner,
+        bool failOnReassignGiftRoles = false) : IAccountRecoveryRepository
+    {
+        public Task TransferEncryptionIdentityAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.TransferEncryptionIdentityAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task DropUndecryptablePersonalContentAsync(int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.DropUndecryptablePersonalContentAsync(oldUserId, cancellationToken);
+
+        public Task ReassignAuthoredContentAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.ReassignAuthoredContentAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task ReassignGiftRolesAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default)
+        {
+            if (failOnReassignGiftRoles)
+            {
+                throw new InvalidOperationException("Simulated failure after key transfer.");
+            }
+
+            return inner.ReassignGiftRolesAsync(newUserId, oldUserId, cancellationToken);
+        }
+
+        public Task MergeDirectMessagesAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.MergeDirectMessagesAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task MergeFriendshipsAndBlocksAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.MergeFriendshipsAndBlocksAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task ReassignLibraryOwnershipAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.ReassignLibraryOwnershipAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task ReassignNotificationsAndPrefsAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.ReassignNotificationsAndPrefsAsync(newUserId, oldUserId, cancellationToken);
+
+        public Task ReassignMiscOwnershipAsync(int newUserId, int oldUserId, CancellationToken cancellationToken = default) =>
+            inner.ReassignMiscOwnershipAsync(newUserId, oldUserId, cancellationToken);
     }
 }

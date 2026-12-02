@@ -52,125 +52,128 @@ public class AccountRecoveryMergeService(
             return AccountRecoveryMergeResult.Fail("Cannot recover an account into itself.");
         }
 
-        var newUser = await userRepository.GetByIdWithProfileAsync(newUserId, cancellationToken);
-        var oldUser = await userRepository.GetByIdWithProfileAsync(oldUserId, cancellationToken);
-        if (newUser is null || oldUser is null)
+        return await unitOfWork.ExecuteInTransactionAsync(async ct =>
         {
-            return AccountRecoveryMergeResult.Fail("One of the accounts was not found.");
-        }
+            var newUser = await userRepository.GetByIdWithProfileAsync(newUserId, ct);
+            var oldUser = await userRepository.GetByIdWithProfileAsync(oldUserId, ct);
+            if (newUser is null || oldUser is null)
+            {
+                return AccountRecoveryMergeResult.Fail("One of the accounts was not found.");
+            }
 
-        if (!newUser.IsActive || !oldUser.IsActive
-            || newUser.IsUnclaimedPlaceholder
-            || oldUser.IsUnclaimedPlaceholder)
-        {
-            return AccountRecoveryMergeResult.Fail("Both accounts must be active non-placeholder users.");
-        }
+            if (!newUser.IsActive || !oldUser.IsActive
+                || newUser.IsUnclaimedPlaceholder
+                || oldUser.IsUnclaimedPlaceholder)
+            {
+                return AccountRecoveryMergeResult.Fail("Both accounts must be active non-placeholder users.");
+            }
 
-        var newMembership = await membershipRepository.GetMembershipAsync(newUserId, crewId, cancellationToken);
-        var oldMembership = await membershipRepository.GetMembershipAsync(oldUserId, crewId, cancellationToken);
-        if (newMembership is null || newMembership.LeftAt is not null || newMembership.IsBanned
-            || oldMembership is null || oldMembership.LeftAt is not null || oldMembership.IsBanned)
-        {
-            return AccountRecoveryMergeResult.Fail("Both accounts must be active members of the same crew.");
-        }
+            var newMembership = await membershipRepository.GetMembershipAsync(newUserId, crewId, ct);
+            var oldMembership = await membershipRepository.GetMembershipAsync(oldUserId, crewId, ct);
+            if (newMembership is null || newMembership.LeftAt is not null || newMembership.IsBanned
+                || oldMembership is null || oldMembership.LeftAt is not null || oldMembership.IsBanned)
+            {
+                return AccountRecoveryMergeResult.Fail("Both accounts must be active members of the same crew.");
+            }
 
-        var crew = await mutualAidRepository.GetCrewAsync(crewId, cancellationToken);
-        var seasonStart = crew?.CurrentSeasonStartDate;
-        var newStats = await giftRepository.GetCrewmateGiftStatsAsync(newUserId, crewId, seasonStart, cancellationToken);
-        var oldStats = await giftRepository.GetCrewmateGiftStatsAsync(oldUserId, crewId, seasonStart, cancellationToken);
+            var crew = await mutualAidRepository.GetCrewAsync(crewId, ct);
+            var seasonStart = crew?.CurrentSeasonStartDate;
+            var newStats = await giftRepository.GetCrewmateGiftStatsAsync(newUserId, crewId, seasonStart, ct);
+            var oldStats = await giftRepository.GetCrewmateGiftStatsAsync(oldUserId, crewId, seasonStart, ct);
 
-        // 1. Drop old avatar/location ciphertext (personal). DMs are preserved.
-        await accountRecoveryRepository.DropUndecryptablePersonalContentAsync(oldUserId, cancellationToken);
+            // 1. Drop old avatar/location ciphertext (personal). DMs are preserved.
+            await accountRecoveryRepository.DropUndecryptablePersonalContentAsync(oldUserId, ct);
 
-        // 2. Adopt new encryption identity on the surviving user id.
-        await accountRecoveryRepository.TransferEncryptionIdentityAsync(newUserId, oldUserId, cancellationToken);
+            // 2. Adopt new encryption identity on the surviving user id.
+            await accountRecoveryRepository.TransferEncryptionIdentityAsync(newUserId, oldUserId, ct);
 
-        // 3. Ownership remaps (new → old).
-        await accountRecoveryRepository.ReassignGiftRolesAsync(newUserId, oldUserId, cancellationToken);
-        await mutualAidRepository.MergePlaceholderIdentityDataAsync(crewId, newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.MergeDirectMessagesAsync(newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.ReassignAuthoredContentAsync(newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.MergeFriendshipsAndBlocksAsync(newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.ReassignLibraryOwnershipAsync(newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.ReassignNotificationsAndPrefsAsync(newUserId, oldUserId, cancellationToken);
-        await accountRecoveryRepository.ReassignMiscOwnershipAsync(newUserId, oldUserId, cancellationToken);
+            // 3. Ownership remaps (new → old).
+            await accountRecoveryRepository.ReassignGiftRolesAsync(newUserId, oldUserId, ct);
+            await mutualAidRepository.MergePlaceholderIdentityDataAsync(crewId, newUserId, oldUserId, ct);
+            await accountRecoveryRepository.MergeDirectMessagesAsync(newUserId, oldUserId, ct);
+            await accountRecoveryRepository.ReassignAuthoredContentAsync(newUserId, oldUserId, ct);
+            await accountRecoveryRepository.MergeFriendshipsAndBlocksAsync(newUserId, oldUserId, ct);
+            await accountRecoveryRepository.ReassignLibraryOwnershipAsync(newUserId, oldUserId, ct);
+            await accountRecoveryRepository.ReassignNotificationsAndPrefsAsync(newUserId, oldUserId, ct);
+            await accountRecoveryRepository.ReassignMiscOwnershipAsync(newUserId, oldUserId, ct);
 
-        // 4. Crew membership: fold new onto old, then remove new.
-        oldMembership.LifetimeContributionOverride =
-            oldStats.LifetimeContributions + newStats.LifetimeContributions;
-        oldMembership.ReceptionThisYearOverride =
-            oldStats.ReceptionThisYear + newStats.ReceptionThisYear;
-        if (newMembership.IsInSeason || newMembership.IsSeasonReady)
-        {
-            oldMembership.IsInSeason = true;
-            oldMembership.IsSeasonReady = true;
-            oldMembership.GivingSeasonJoinedAt ??=
-                newMembership.GivingSeasonJoinedAt ?? seasonStart ?? DateTime.UtcNow;
-        }
+            // 4. Crew membership: fold new onto old, then remove new.
+            oldMembership.LifetimeContributionOverride =
+                oldStats.LifetimeContributions + newStats.LifetimeContributions;
+            oldMembership.ReceptionThisYearOverride =
+                oldStats.ReceptionThisYear + newStats.ReceptionThisYear;
+            if (newMembership.IsInSeason || newMembership.IsSeasonReady)
+            {
+                oldMembership.IsInSeason = true;
+                oldMembership.IsSeasonReady = true;
+                oldMembership.GivingSeasonJoinedAt ??=
+                    newMembership.GivingSeasonJoinedAt ?? seasonStart ?? DateTime.UtcNow;
+            }
 
-        if (newMembership.AutoJoinSeasonOnStart)
-        {
-            oldMembership.AutoJoinSeasonOnStart = true;
-        }
+            if (newMembership.AutoJoinSeasonOnStart)
+            {
+                oldMembership.AutoJoinSeasonOnStart = true;
+            }
 
-        if (oldMembership.EstimatedMonthlyContribution is null
-            && newMembership.EstimatedMonthlyContribution is decimal estimate)
-        {
-            oldMembership.EstimatedMonthlyContribution = estimate;
-        }
+            if (oldMembership.EstimatedMonthlyContribution is null
+                && newMembership.EstimatedMonthlyContribution is decimal estimate)
+            {
+                oldMembership.EstimatedMonthlyContribution = estimate;
+            }
 
-        InheritMissingPaymentPlatforms(newUser, oldUser);
-        if (string.IsNullOrWhiteSpace(oldUser.AvatarResourceId)
-            && !string.IsNullOrWhiteSpace(newUser.AvatarResourceId))
-        {
-            oldUser.AvatarResourceId = newUser.AvatarResourceId;
-        }
+            InheritMissingPaymentPlatforms(newUser, oldUser);
+            if (string.IsNullOrWhiteSpace(oldUser.AvatarResourceId)
+                && !string.IsNullOrWhiteSpace(newUser.AvatarResourceId))
+            {
+                oldUser.AvatarResourceId = newUser.AvatarResourceId;
+            }
 
-        InheritMissingAidProfileFields(newUser, oldUser);
+            InheritMissingAidProfileFields(newUser, oldUser);
 
-        await libraryMemberCleanupService.CleanupForDepartingMemberAsync(crewId, newUserId, cancellationToken);
-        await contentTenureService.OnLeftCrewAsync(newUserId, crewId, cancellationToken);
-        membershipRepository.Remove(newMembership);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+            await libraryMemberCleanupService.CleanupForDepartingMemberAsync(crewId, newUserId, ct);
+            await contentTenureService.OnLeftCrewAsync(newUserId, crewId, ct);
+            membershipRepository.Remove(newMembership);
+            await unitOfWork.SaveChangesAsync(ct);
 
-        // 5. Fleet membership for the discarded account.
-        var newFleetMembership = await fleetRepository.GetFleetMembershipForUserAsync(newUserId, cancellationToken);
-        if (newFleetMembership is not null)
-        {
-            await contentTenureService.PauseFleetAsync(newUserId, newFleetMembership.FleetId, cancellationToken);
-            await fleetMembershipService.ClearFleetMembershipAsync(newUserId, newFleetMembership.FleetId, cancellationToken);
-        }
+            // 5. Fleet membership for the discarded account.
+            var newFleetMembership = await fleetRepository.GetFleetMembershipForUserAsync(newUserId, ct);
+            if (newFleetMembership is not null)
+            {
+                await contentTenureService.PauseFleetAsync(newUserId, newFleetMembership.FleetId, ct);
+                await fleetMembershipService.ClearFleetMembershipAsync(newUserId, newFleetMembership.FleetId, ct);
+            }
 
-        // 6. Soft-delete the stripped new account (login identity of old survives).
-        newUser.Username = $"deleted{newUserId}";
-        newUser.Email = $"deleted-{newUserId}@deleted.invalid";
-        newUser.PasswordHash = passwordHasher.Hash(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
-        newUser.IsActive = false;
-        newUser.AvatarResourceId = null;
-        newUser.SettingsLockPasswordHash = null;
-        newUser.LockSettingsWithPassword = false;
-        newUser.TwoFactorEnabled = false;
-        newUser.NeedsSurvivalAid = false;
-        newUser.InNeedOfAid = false;
-        newUser.IdentityGroups = null;
-        newUser.LocationNonce = null;
-        newUser.LocationCiphertext = null;
-        newUser.LocationKeyVersion = null;
-        foreach (var platform in newUser.PaymentPlatforms.ToList())
-        {
-            newUser.PaymentPlatforms.Remove(platform);
-        }
+            // 6. Soft-delete the stripped new account (login identity of old survives).
+            newUser.Username = $"deleted{newUserId}";
+            newUser.Email = $"deleted-{newUserId}@deleted.invalid";
+            newUser.PasswordHash = passwordHasher.Hash(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"));
+            newUser.IsActive = false;
+            newUser.AvatarResourceId = null;
+            newUser.SettingsLockPasswordHash = null;
+            newUser.LockSettingsWithPassword = false;
+            newUser.TwoFactorEnabled = false;
+            newUser.NeedsSurvivalAid = false;
+            newUser.InNeedOfAid = false;
+            newUser.IdentityGroups = null;
+            newUser.LocationNonce = null;
+            newUser.LocationCiphertext = null;
+            newUser.LocationKeyVersion = null;
+            foreach (var platform in newUser.PaymentPlatforms.ToList())
+            {
+                newUser.PaymentPlatforms.Remove(platform);
+            }
 
-        SecurityStampHelper.Bump(newUser);
-        await userRepository.UpdateAsync(newUser, cancellationToken);
-        await userRepository.UpdateAsync(oldUser, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+            SecurityStampHelper.Bump(newUser);
+            await userRepository.UpdateAsync(newUser, ct);
+            await userRepository.UpdateAsync(oldUser, ct);
+            await unitOfWork.SaveChangesAsync(ct);
 
-        await emptyCrewCleanupService.TryCleanupIfNoActiveMembersAsync(crewId, cancellationToken);
-        await mutualAidService.OnCrewmatePriorityChangedAsync(oldUserId, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+            await emptyCrewCleanupService.TryCleanupIfNoActiveMembersAsync(crewId, ct);
+            await mutualAidService.OnCrewmatePriorityChangedAsync(oldUserId, ct);
+            await unitOfWork.SaveChangesAsync(ct);
 
-        return AccountRecoveryMergeResult.Ok("Account recovered. You are now signed in as your recovered account.");
+            return AccountRecoveryMergeResult.Ok("Account recovered. You are now signed in as your recovered account.");
+        }, cancellationToken);
     }
 
     private static void InheritMissingAidProfileFields(User fromUser, User toUser)
