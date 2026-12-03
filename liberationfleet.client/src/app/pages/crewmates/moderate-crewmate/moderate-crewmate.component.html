@@ -1,0 +1,89 @@
+<app-page-layout [backButton]="backButton">
+  <p *ngIf="loading" class="state-text">Loading moderation options...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+
+  <div class="moderation-page" *ngIf="!loading && profile">
+    <section class="section" *ngIf="!profile.isPlaceholderMember">
+      <h2>Safety</h2>
+      <p class="hint-text">
+        Blocking hides all comments and messages between you and this crewmate. Neither of you will see the other's content.
+        Use Report for illegal or abusive content — a snapshot may be retained for safety review.
+      </p>
+      <div class="section-actions">
+        <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="onReportCrewmate()">
+          Report user
+        </button>
+        <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="onBlockCrewmate()">
+          {{ isBlocked ? 'Unblock crewmate' : 'Block crewmate' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Removal</h2>
+      <p class="hint-text">
+        Season kicks and crew kicks create proposals for the crew to vote on.
+      </p>
+      <div class="section-actions">
+        <button
+          type="button"
+          class="danger-btn"
+          *ngIf="profile.isInSeason"
+          [disabled]="actionLoading"
+          (click)="onKickCrewmateFromSeason()">
+          Kick from season
+        </button>
+        <button
+          type="button"
+          class="danger-btn"
+          *ngIf="!profile.isPlaceholderMember"
+          [disabled]="actionLoading"
+          (click)="onKickCrewmate()">
+          Kick crewmate
+        </button>
+      </div>
+    </section>
+  </div>
+</app-page-layout>
+
+<app-confirm-dialog
+  [visible]="showBlockDialog"
+  title="Block crewmate?"
+  message="Are you sure you want to block this crewmate? Comments, messages, and other content will be hidden from each of you."
+  confirmLabel="Block"
+  cancelLabel="Cancel"
+  (confirmed)="onConfirmBlock()"
+  (cancelled)="onCancelBlock()"
+  (dismissed)="onCancelBlock()">
+</app-confirm-dialog>
+
+<app-kick-reason-dialog
+  [visible]="showKickDialog"
+  title="Kick crewmate?"
+  [message]="profile ? 'Submit a proposal to remove ' + profile.username + ' from the crew. The crew will vote on whether to remove them.' : 'Submit a kick proposal?'"
+  (confirmed)="onConfirmKick($event)"
+  (cancelled)="onCancelKick()"
+  (dismissed)="onCancelKick()">
+</app-kick-reason-dialog>
+
+<app-kick-reason-dialog
+  [visible]="showKickFromSeasonDialog"
+  title="Kick from season?"
+  [message]="profile ? 'Submit a proposal to remove ' + profile.username + ' from the season (not the crew). The crew will vote on whether to remove them from the season.' : 'Submit a season kick proposal?'"
+  confirmLabel="Submit season kick proposal"
+  (confirmed)="onConfirmKickFromSeason($event)"
+  (cancelled)="onCancelKickFromSeason()"
+  (dismissed)="onCancelKickFromSeason()">
+</app-kick-reason-dialog>
+
+<app-report-content-dialog
+  [visible]="showReportDialog"
+  targetType="UserProfile"
+  [targetResourceId]="userId"
+  [targetAuthorUserId]="userId"
+  [evidenceTitle]="profile?.username || ''"
+  [evidenceText]="profile ? ('Profile report for ' + profile.username) : 'Profile report'"
+  [evidenceAuthorUsername]="profile?.username || ''"
+  (dismissed)="onReportDismissed()"
+  (submitted)="onReportSubmitted()">
+</app-report-content-dialog>

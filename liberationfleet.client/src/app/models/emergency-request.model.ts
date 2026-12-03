@@ -28,10 +28,17 @@ export interface EmergencyPlatform {
   isSharedWithViewer: boolean;
 }
 
+export interface EmergencyPlatformAccount {
+  platformId: number;
+  name: string;
+  handle: string;
+}
+
 export interface EmergencyMiddlemanOption {
   userId: number;
   username: string;
   commonPlatformIds: number[];
+  platformAccounts?: EmergencyPlatformAccount[];
 }
 
 export interface EmergencyRequestDetail {

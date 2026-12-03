@@ -1,0 +1,271 @@
+<app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="loading" class="state-text">Loading giving season settings...</p>
+  <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="settings-child-page" *ngIf="!loading && !loadError && form" [formGroup]="form">
+    <section class="panel">
+      <h2 class="panel-title">Aid thresholds</h2>
+      <p class="panel-hint">Controls who is treated as in need and what counts as financial membership.</p>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="allowSurvivalThresholds">
+          Allow survival thresholds
+        </label>
+        <span class="hint-text">
+          Survival thresholds are small monthly gifts for crewmates who opt into “Needs survival aid.”
+          Each month the crew sets aside a chosen percent of monthly giving capacity (default 50%) and
+          splits that pool evenly among those crewmates (rounded up). Turn this off if your crew only
+          wants concentrated-cycle and emergency aid.
+        </span>
+      </div>
+
+      <div class="survival-threshold-settings" *ngIf="allowSurvivalThresholds">
+        <div class="form-group">
+          <div class="label-with-info">
+            <label for="survivalThresholdContributionPercent">
+              Percent of monthly contributions for survival thresholds
+            </label>
+            <button
+              type="button"
+              class="field-info-btn"
+              aria-label="How survival threshold amounts are calculated"
+              (click)="openThresholdInfo()">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            </button>
+          </div>
+          <input
+            id="survivalThresholdContributionPercent"
+            type="number"
+            formControlName="survivalThresholdContributionPercent"
+            class="form-input"
+            min="1"
+            max="100"
+            step="1"
+            [attr.aria-invalid]="isInvalid('survivalThresholdContributionPercent')">
+          <span class="error-text" role="alert" *ngIf="isInvalid('survivalThresholdContributionPercent')">
+            Percent must be between 1 and 100
+          </span>
+        </div>
+
+        <div class="preview-block survival-preview-row">
+          <ng-container *ngIf="survivalThresholdRecipientCount > 0; else noSurvivalRecipients">
+            <p class="preview-text survival-preview-copy">
+              Survival threshold recipients will receive
+              <span class="survival-preview-amount">${{ survivalThresholdPreviewAmount | number:'1.0-0' }}</span>
+            </p>
+            <p class="survival-preview-formula">
+              {{ contributionPercent }}% of ${{ monthlyGivingCapacity | number:'1.0-2' }}
+              ÷ {{ survivalThresholdRecipientCount }}
+              recipient{{ survivalThresholdRecipientCount === 1 ? '' : 's' }}, rounded up
+            </p>
+          </ng-container>
+          <ng-template #noSurvivalRecipients>
+            <p class="preview-text survival-preview-copy survival-preview-empty">
+              No crewmates currently need survival aid
+            </p>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inNeedDefaultThreshold">In-need threshold ($)</label>
+        <input
+          id="inNeedDefaultThreshold"
+          type="number"
+          formControlName="inNeedDefaultThreshold"
+          class="form-input"
+          min="0"
+          step="1"
+          [attr.aria-invalid]="isInvalid('inNeedDefaultThreshold')">
+        <span class="hint-text">
+          Crewmates whose 3-month average contributions (excluding Library of Things) are at or below this
+          cannot opt out of in-need and are automatically marked in need of aid.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('inNeedDefaultThreshold')">
+          Threshold must be 0 or greater
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="financialMembershipContributionFloor">Financial membership contribution floor ($)</label>
+        <input
+          id="financialMembershipContributionFloor"
+          type="number"
+          formControlName="financialMembershipContributionFloor"
+          class="form-input"
+          min="0"
+          step="1"
+          [attr.aria-invalid]="isInvalid('financialMembershipContributionFloor')">
+        <span class="hint-text">
+          Crewmates without a crew role must keep a 3-month average contribution (including Library of Things)
+          at or above this amount to remain financial members. Set to 0 to require any positive average.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('financialMembershipContributionFloor')">
+          Floor must be 0 or greater
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Member cycle cap</h2>
+      <p class="panel-hint">Limits how much financial members can receive in a concentrated cycle.</p>
+
+      <div class="form-group">
+        <label for="memberCycleCapMode">Cap mode</label>
+        <select id="memberCycleCapMode" formControlName="memberCycleCapMode" class="form-input">
+          <option value="CapacityBased">Capacity based</option>
+          <option value="Fixed">Fixed amount</option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="!isMemberCapacityBased">
+        <label for="memberCycleCapFixedAmount">Fixed member cycle cap ($)</label>
+        <input
+          id="memberCycleCapFixedAmount"
+          type="number"
+          formControlName="memberCycleCapFixedAmount"
+          class="form-input"
+          min="0"
+          step="0.01">
+      </div>
+
+      <div class="form-group" *ngIf="isMemberCapacityBased">
+        <label for="memberCycleCapMultiplier">Capacity multiplier</label>
+        <div class="capacity-input-row">
+          <span class="capacity-prefix">${{ monthlyGivingCapacity | number:'1.0-2' }} ×</span>
+          <input
+            id="memberCycleCapMultiplier"
+            type="number"
+            formControlName="memberCycleCapMultiplier"
+            class="form-input"
+            min="0"
+            step="0.01">
+        </div>
+        <span class="hint-text">
+          Current crew-wide monthly giving capacity (3-month gift average excluding Library of Things) × multiplier.
+        </span>
+      </div>
+
+      <div class="preview-block">
+        <p class="preview-text">
+          Next-season / live preview: ${{ memberCycleCapPreview | number:'1.0-2' }}
+        </p>
+        <p class="preview-text" *ngIf="memberCycleCapInSeason != null">
+          In-season freeze: ${{ memberCycleCapInSeason | number:'1.0-2' }}
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Non-member cycle cap</h2>
+      <p class="panel-hint">Limits how much non-financial members can receive in a concentrated cycle.</p>
+
+      <div class="form-group">
+        <label for="nonMemberCycleCapMode">Cap mode</label>
+        <select id="nonMemberCycleCapMode" formControlName="nonMemberCycleCapMode" class="form-input">
+          <option value="CapacityBased">Capacity based</option>
+          <option value="Fixed">Fixed amount</option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="!isNonMemberCapacityBased">
+        <label for="nonMemberCycleCapFixedAmount">Fixed non-member cycle cap ($)</label>
+        <input
+          id="nonMemberCycleCapFixedAmount"
+          type="number"
+          formControlName="nonMemberCycleCapFixedAmount"
+          class="form-input"
+          min="0"
+          step="0.01">
+      </div>
+
+      <div class="form-group" *ngIf="isNonMemberCapacityBased">
+        <label for="nonMemberCycleCapMultiplier">Capacity multiplier</label>
+        <div class="capacity-input-row">
+          <span class="capacity-prefix">${{ monthlyGivingCapacity | number:'1.0-2' }} ×</span>
+          <input
+            id="nonMemberCycleCapMultiplier"
+            type="number"
+            formControlName="nonMemberCycleCapMultiplier"
+            class="form-input"
+            min="0"
+            step="0.01">
+        </div>
+        <span class="hint-text">
+          Current crew-wide monthly giving capacity (3-month gift average excluding Library of Things) × multiplier.
+        </span>
+      </div>
+
+      <div class="preview-block">
+        <p class="preview-text">
+          Next-season / live preview: ${{ nonMemberCycleCapPreview | number:'1.0-2' }}
+        </p>
+        <p class="preview-text" *ngIf="nonMemberCycleCapInSeason != null">
+          In-season freeze: ${{ nonMemberCycleCapInSeason | number:'1.0-2' }}
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Cross-crew giving</h2>
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="allowCrossCrewGiving">
+          Allow cross-crew giving
+        </label>
+        <span class="hint-text">
+          When enabled, crewmates in this crew can give aid to crewmates in other crews in the same fleet.
+          Your crew can still receive aid from other crews when this is off.
+        </span>
+      </div>
+    </section>
+  </div>
+</app-page-layout>
+
+<div
+  class="threshold-info-backdrop"
+  *ngIf="thresholdInfoOpen"
+  (click)="onThresholdBackdropClick($event)">
+  <div
+    class="threshold-info-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="threshold-info-title"
+    [appAccessibleDialog]="thresholdInfoOpen"
+    [appAccessibleDialogEscape]="closeThresholdInfoBound">
+    <div class="threshold-info-header">
+      <h2 id="threshold-info-title">Survival threshold amount</h2>
+      <button type="button" class="threshold-info-close" aria-label="Close" (click)="closeThresholdInfo()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <dl class="threshold-breakdown">
+      <div>
+        <dt>Monthly giving capacity</dt>
+        <dd>${{ monthlyGivingCapacity | number:'1.0-2' }}</dd>
+      </div>
+      <div>
+        <dt>Dedicated percent</dt>
+        <dd>{{ contributionPercent }}%</dd>
+      </div>
+      <div>
+        <dt>Pool for survival thresholds</dt>
+        <dd>${{ survivalPoolAmount | number:'1.0-2' }}</dd>
+      </div>
+      <div>
+        <dt>Recipients needing survival aid</dt>
+        <dd>{{ survivalThresholdRecipientCount }}</dd>
+      </div>
+      <div class="threshold-breakdown-result">
+        <dt>Amount per recipient</dt>
+        <dd>${{ survivalThresholdPreviewAmount | number:'1.0-0' }}</dd>
+      </div>
+    </dl>
+    <p class="threshold-info-copy">
+      Each month, {{ contributionPercent }}% of the crew’s monthly giving capacity is set aside and split
+      evenly among crewmates who need survival aid. The per-person target is rounded up to the next whole dollar.
+    </p>
+    <button type="button" class="threshold-info-dismiss" (click)="closeThresholdInfo()">Close</button>
+  </div>
+</div>

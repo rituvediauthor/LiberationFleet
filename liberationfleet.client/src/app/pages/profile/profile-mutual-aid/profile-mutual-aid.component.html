@@ -1,0 +1,141 @@
+<app-page-layout [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="isLoading" class="state-text">Loading mutual aid preferences...</p>
+  <p *ngIf="!isLoading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="profile-child-page" *ngIf="form && profile && !isLoading" [formGroup]="form">
+    <section class="panel">
+      <h2 class="panel-title">Aid status</h2>
+      <p class="panel-hint">Whether you can receive survival-threshold and concentrated cycle aid.</p>
+
+      <label class="check-row">
+        <input type="checkbox" formControlName="inNeedOfAid">
+        <span>
+          <span class="check-title">In need of aid</span>
+          <span class="check-copy">Can receive survival-threshold and concentrated cycle aid.</span>
+        </span>
+      </label>
+      <p class="panel-hint warning-text" *ngIf="!canToggleInNeedOff">
+        Your monthly contribution average (3 mo, excluding Library of Things) must exceed
+        ${{ inNeedToggleThreshold }} to toggle this setting off
+      </p>
+
+      <label class="check-row">
+        <input type="checkbox" formControlName="needsSurvivalAid">
+        <span>
+          <span class="check-title">Needs survival aid</span>
+          <span class="check-copy">Eligible for a small monthly survival-threshold gift.</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Payment &amp; giving</h2>
+      <p class="panel-hint" *ngIf="crewId > 0">
+        Platforms used to send or receive gifts, plus your estimated monthly contribution.
+      </p>
+      <p class="panel-hint" *ngIf="crewId <= 0">
+        Payment platforms unlock after you join a crew.
+      </p>
+
+      <div class="form-group" *ngIf="crewId > 0">
+        <label>Payment platforms</label>
+        <p class="hint-text">Choose from platforms used by your crew, or add a custom platform.</p>
+        <app-payment-platform-editor
+          [platforms]="paymentPlatforms"
+          [platformOptions]="platformOptions"
+          [showPreferred]="true"
+          (changed)="onPaymentPlatformChange()"
+          (add)="addPaymentPlatform()"
+          (remove)="removePaymentPlatform($event)"
+          (preferredChange)="setPreferredPlatform($event)">
+        </app-payment-platform-editor>
+      </div>
+
+      <div class="form-group" *ngIf="crewId > 0">
+        <label for="estimatedMonthlyContribution">Estimated monthly contribution ($)</label>
+        <input
+          id="estimatedMonthlyContribution"
+          type="number"
+          formControlName="estimatedMonthlyContribution"
+          class="form-input"
+          min="0"
+          step="0.01">
+        <span class="hint-text">
+          Used for mutual aid season planning. $0 is allowed if you do not expect to give cash.
+          Edit further mid-season from Gift log → My giving info.
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Priority factors</h2>
+      <p class="panel-hint">These values affect your priority score for receiving aid.</p>
+
+      <div class="form-group">
+        <label for="emergencyLevel">Emergency level (0–3)</label>
+        <input
+          id="emergencyLevel"
+          type="number"
+          formControlName="emergencyLevel"
+          class="form-input"
+          min="0"
+          max="3"
+          step="1"
+          [attr.aria-invalid]="isInvalid('emergencyLevel')">
+        <span class="hint-text">{{ emergencyLevelHint }}</span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('emergencyLevel')">
+          Emergency level must be between 0 and 3
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="peopleRepresentedCount">Number of people represented</label>
+        <input
+          id="peopleRepresentedCount"
+          type="number"
+          formControlName="peopleRepresentedCount"
+          class="form-input"
+          min="1"
+          max="99"
+          step="1"
+          [attr.aria-invalid]="isInvalid('peopleRepresentedCount')">
+        <span class="hint-text">
+          Individuals you provide for, including partner, children, or elders. Affects priority score.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('peopleRepresentedCount')">
+          Must be between 1 and 99
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="disabilityLevel">Level of disability (0–3)</label>
+        <input
+          id="disabilityLevel"
+          type="number"
+          formControlName="disabilityLevel"
+          class="form-input"
+          min="0"
+          max="3"
+          step="1"
+          [attr.aria-invalid]="isInvalid('disabilityLevel')">
+        <span class="hint-text">
+          0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
+          3 = reliance on service workers or animals for daily life. Affects priority score.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('disabilityLevel')">
+          Disability level must be between 0 and 3
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Targeted minority groups</h2>
+      <p class="panel-hint">Optional identity groups that can affect priority scoring.</p>
+      <app-identity-groups-editor
+        [selected]="form.get('identityGroups')?.value || []"
+        [showHeading]="false"
+        (selectedChange)="onIdentityGroupsChange($event)">
+      </app-identity-groups-editor>
+    </section>
+  </div>
+</app-page-layout>

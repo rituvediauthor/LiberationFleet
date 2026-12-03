@@ -37,6 +37,11 @@ public static class CrewUpdateValidator
             return Failure($"Crew size cannot be less than the current member count ({memberCount}).");
         }
 
+        if (request.SurvivalThresholdContributionPercent is < 1 or > 100)
+        {
+            return Failure("Survival threshold contribution percent must be between 1 and 100.");
+        }
+
         if (request.InNeedDefaultThreshold < 0)
         {
             return Failure("In-need threshold cannot be negative.");

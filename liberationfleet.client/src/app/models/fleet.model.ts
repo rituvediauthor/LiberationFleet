@@ -53,6 +53,12 @@ export interface Fleet {
   imageResourceId?: string | null;
   libraryPriorityAverage?: number;
   libraryPriorityTierCounts?: number[];
+  memberCount?: number;
+  givingSeasonContributions?: number;
+  libraryOfThingsContributions?: number;
+  totalContributions?: number;
+  emergencyMemberCount?: number;
+  emergencyLevelSum?: number;
 }
 
 export interface CreateFleetRequest {

@@ -268,7 +268,7 @@ export const HOW_TO_USE_TOPICS: HowToGuideTopic[] = [
       {
         type: 'paragraph',
         text:
-          'The “Needs survival aid” toggle determines if you will receive monthly survival threshold aid. The amount of aid received monthly is equal to the crew\'s monthly giving capacity times the modifier (default .5) in the crew settings divided by the number of crewmates who need survival aid.'
+          'The “Needs survival aid” toggle determines if you will receive monthly survival threshold aid. The amount is the crew’s monthly giving capacity times the survival-threshold contribution percent from crew settings (default 50%), divided by the number of crewmates who need survival aid, then rounded up to the next whole dollar.'
       },
       { type: 'heading', text: 'Emergency level' },
       {
@@ -322,7 +322,13 @@ export const HOW_TO_USE_TOPICS: HowToGuideTopic[] = [
       {
         type: 'paragraph',
         text:
-          'This setting determines whether or not the crew will include survival threshold amounts in the giving season. Survival thresholds renew every month, pausing any active cycle of concentrated giving to help towards the monthly needs of crewmates who have them. Once each crewmate with a survival threshold has received an amount equal to (by default) half of the crew’s monthly giving capacity divided by each crewmate who needs a survival threshold, cycle giving will resume for the month.'
+          'This setting determines whether or not the crew will include survival threshold amounts in the giving season. Survival thresholds renew every month, pausing any active cycle of concentrated giving to help towards the monthly needs of crewmates who have them. Once each crewmate with a survival threshold has received their monthly target, cycle giving will resume for the month.'
+      },
+      { type: 'heading', text: 'Percent of monthly contributions for survival thresholds' },
+      {
+        type: 'paragraph',
+        text:
+          'When survival thresholds are allowed, this setting chooses what percent of the crew’s monthly giving capacity is dedicated to them (1–100, default 50%). That pool is split evenly among crewmates who need survival aid and rounded up to the next whole dollar for each recipient. Changing this value follows the same save or proposal-approval flow as other crew settings.'
       },
       { type: 'heading', text: 'Allow cross crew giving' },
       {

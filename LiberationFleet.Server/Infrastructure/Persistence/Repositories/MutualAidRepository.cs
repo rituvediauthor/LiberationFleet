@@ -470,6 +470,115 @@ public class MutualAidRepository : IMutualAidRepository
         return giftTotal;
     }
 
+    public async Task<(decimal GivingSeasonContributions, decimal LibraryOfThingsContributions, decimal CrossCrewGiving)> GetCrewIdCardContributionStatsAsync(
+        int crewId,
+        CancellationToken cancellationToken = default)
+    {
+        var memberUserIds = await _context.CrewMemberships
+            .AsNoTracking()
+            .Where(m => m.CrewId == crewId && !m.IsBanned && m.LeftAt == null)
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
+
+        var homeCrewGifts = await _context.Gifts
+            .AsNoTracking()
+            .Where(g =>
+                g.CrewId == crewId
+                && g.CountsTowardContribution
+                && g.VerificationStatus == GiftVerificationStatus.Verified
+                && (g.Type == GiftType.Direct || g.Type == GiftType.Completed))
+            .Select(g => new
+            {
+                g.Amount,
+                IsLot = g.CrewPaymentPlatform != null && g.CrewPaymentPlatform.IsLibraryOfThings
+            })
+            .ToListAsync(cancellationToken);
+
+        var givingSeason = homeCrewGifts.Where(g => !g.IsLot).Sum(g => g.Amount);
+        var lot = homeCrewGifts.Where(g => g.IsLot).Sum(g => g.Amount);
+
+        decimal crossCrew = 0m;
+        if (memberUserIds.Count > 0)
+        {
+            crossCrew = await _context.Gifts
+                .AsNoTracking()
+                .Where(g =>
+                    g.CrewId != crewId
+                    && memberUserIds.Contains(g.GiverUserId)
+                    && g.CountsTowardContribution
+                    && g.VerificationStatus == GiftVerificationStatus.Verified
+                    && (g.Type == GiftType.Direct || g.Type == GiftType.Completed))
+                .SumAsync(g => (decimal?)g.Amount, cancellationToken) ?? 0m;
+        }
+
+        return (givingSeason, lot, crossCrew);
+    }
+
+    public async Task<(int MemberCount, int EmergencyLevelSum)> GetCrewEmergencyAggregateAsync(
+        int crewId,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await _context.CrewMemberships
+            .AsNoTracking()
+            .Where(m => m.CrewId == crewId && !m.IsBanned && m.LeftAt == null)
+            .Select(m => m.User.EmergencyLevel)
+            .ToListAsync(cancellationToken);
+
+        return (rows.Count, rows.Sum());
+    }
+
+    public async Task<(int MemberCount, int EmergencyLevelSum, decimal GivingSeasonContributions, decimal LibraryOfThingsContributions)> GetFleetIdCardStatsAsync(
+        int fleetId,
+        CancellationToken cancellationToken = default)
+    {
+        var crewIds = await _context.FleetCrews
+            .AsNoTracking()
+            .Where(fc => fc.FleetId == fleetId)
+            .Select(fc => fc.CrewId)
+            .ToListAsync(cancellationToken);
+
+        var crewMemberLevels = crewIds.Count == 0
+            ? []
+            : await _context.CrewMemberships
+                .AsNoTracking()
+                .Where(m => crewIds.Contains(m.CrewId) && !m.IsBanned && m.LeftAt == null)
+                .Select(m => m.User.EmergencyLevel)
+                .ToListAsync(cancellationToken);
+
+        var noCrewLevels = await _context.FleetMemberships
+            .AsNoTracking()
+            .Where(m => m.FleetId == fleetId)
+            .Select(m => m.User.EmergencyLevel)
+            .ToListAsync(cancellationToken);
+
+        var memberCount = crewMemberLevels.Count + noCrewLevels.Count;
+        var emergencySum = crewMemberLevels.Sum() + noCrewLevels.Sum();
+
+        decimal givingSeason = 0m;
+        decimal lot = 0m;
+        if (crewIds.Count > 0)
+        {
+            var gifts = await _context.Gifts
+                .AsNoTracking()
+                .Where(g =>
+                    crewIds.Contains(g.CrewId)
+                    && g.CountsTowardContribution
+                    && g.VerificationStatus == GiftVerificationStatus.Verified
+                    && (g.Type == GiftType.Direct || g.Type == GiftType.Completed))
+                .Select(g => new
+                {
+                    g.Amount,
+                    IsLot = g.CrewPaymentPlatform != null && g.CrewPaymentPlatform.IsLibraryOfThings
+                })
+                .ToListAsync(cancellationToken);
+
+            givingSeason = gifts.Where(g => !g.IsLot).Sum(g => g.Amount);
+            lot = gifts.Where(g => g.IsLot).Sum(g => g.Amount);
+        }
+
+        return (memberCount, emergencySum, givingSeason, lot);
+    }
+
     public async Task<bool> HasContributedSinceAsync(int userId, int crewId, DateTime since, DateTime? until = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Gifts.Where(g =>

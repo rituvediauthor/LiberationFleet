@@ -1,0 +1,33 @@
+<app-page-layout [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="isLoading" class="state-text">Loading profile picture...</p>
+  <p *ngIf="!isLoading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="profile-child-page" *ngIf="!isLoading && profile">
+    <section class="panel">
+      <h2 class="panel-title">Profile picture</h2>
+      <p class="panel-hint">
+        One image. Encrypted with your personal key until you join a crew, then with your crew key.
+        It will not appear in crew spaces until you have file attachment privileges.
+      </p>
+
+      <div *ngIf="displayAvatarUrl && (canEditAvatar || avatarResourceId)">
+        <img class="avatar-preview" [src]="displayAvatarUrl" alt="Profile picture preview">
+        <button type="button" class="text-btn" (click)="clearAvatar()">Remove</button>
+      </div>
+
+      <app-proposal-attachment-picker
+        *ngIf="canEditAvatar"
+        [attachments]="avatarAttachments"
+        [allowedKinds]="['image']"
+        [maxAttachments]="1"
+        [allowAudioRecording]="false"
+        [showEncryptToggle]="false"
+        (attachmentsChange)="onAvatarAttachmentsChange()">
+      </app-proposal-attachment-picker>
+
+      <p class="hint-text" *ngIf="!canEditAvatar">
+        Unlock encryption to upload or view your profile picture.
+      </p>
+    </section>
+  </div>
+</app-page-layout>

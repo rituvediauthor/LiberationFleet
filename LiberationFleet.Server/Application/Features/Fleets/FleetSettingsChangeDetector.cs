@@ -184,75 +184,115 @@ public static class FleetSettingsChangeDescriber
     public static string BuildTitle(FleetSettingChangeItem change) =>
         change.Field switch
         {
-            FleetSettingField.Name => "Change fleet name",
-            FleetSettingField.Privacy => "Change fleet privacy",
-            FleetSettingField.Scope => "Change fleet location type",
-            FleetSettingField.CountryCode => "Change fleet country",
-            FleetSettingField.AllowedZipCodes => "Change allowed postal codes",
-            FleetSettingField.RadiusMiles => "Change distance setting (legacy)",
-            FleetSettingField.RequireApprovalForEdits => "Change edit-approval requirement",
-            FleetSettingField.DuoVoteTimeoutMode => "Change tied-vote timeout",
-            FleetSettingField.AutoResolveOverTime => "Change auto-resolve over time",
-            FleetSettingField.BaseAutoResolveHours => "Change initial auto-resolve window",
-            FleetSettingField.ChangeAutoResolveTimerOnFirstReject => "Change timer-on-first-reject setting",
-            FleetSettingField.AutoResolveHoursAfterFirstReject => "Change post-reject auto-resolve window",
-            FleetSettingField.LibraryOfThingsEnabled => "Change Library of Things setting",
-            FleetSettingField.AllowCrewmateFileAttachments => "Change file-attachment permission",
-            FleetSettingField.MinimumCrewmateTenureDaysForAttachments => "Change attachment tenure requirement",
-            FleetSettingField.MinimumContributionForAttachments => "Change attachment contribution requirement",
-            FleetSettingField.MinimumCrewmateTenureDaysForProposals => "Change proposal tenure requirement",
-            FleetSettingField.MinimumContributionForProposals => "Change proposal contribution requirement",
             FleetSettingField.ImageResourceId => string.IsNullOrEmpty(change.NewValue)
                 ? "Remove fleet image"
                 : "Change fleet image",
-            _ => DefaultTitle
+            _ => $"Change {FormatFieldLabel(change.Field).ToLowerInvariant()}"
         };
 
-    public static string BuildDescription(FleetSettingChangeItem change) =>
-        change.Field switch
+    public static string BuildDescription(FleetSettingChangeItem change)
+    {
+        var label = FormatFieldLabel(change.Field);
+        var oldDisplay = FormatDisplayValue(change.Field, change.OldValue);
+        var newDisplay = FormatDisplayValue(change.Field, change.NewValue);
+        var purpose = BuildPurpose(change.Field);
+
+        return string.IsNullOrEmpty(purpose)
+            ? $"{label}\n{oldDisplay} → {newDisplay}"
+            : $"{label}\n{oldDisplay} → {newDisplay}\n\n{purpose}";
+    }
+
+    public static string FormatFieldLabel(FleetSettingField field) =>
+        field switch
         {
-            FleetSettingField.Name =>
-                $"Change the fleet name from \"{change.OldValue}\" to \"{change.NewValue}\".",
-            FleetSettingField.Privacy =>
-                $"Change fleet privacy from {change.OldValue} to {change.NewValue}.",
-            FleetSettingField.Scope =>
-                $"Change fleet location type from {change.OldValue} to {change.NewValue}.",
-            FleetSettingField.CountryCode =>
-                $"Change country from \"{FormatCountry(change.OldValue)}\" to \"{FormatCountry(change.NewValue)}\".",
-            FleetSettingField.AllowedZipCodes =>
-                $"Change allowed postal codes from \"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(change.OldValue))}\" to \"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(change.NewValue))}\".",
-            FleetSettingField.RadiusMiles =>
-                $"Change distance from {change.OldValue} to {change.NewValue} miles (legacy; no longer applied).",
-            FleetSettingField.RequireApprovalForEdits =>
-                $"Turn \"Require approval for fleet edits\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
-            FleetSettingField.DuoVoteTimeoutMode =>
-                $"Change tied-vote timeout (equal approve/reject when the timer expires) from \"{FormatDuoMode(change.OldValue)}\" to \"{FormatDuoMode(change.NewValue)}\".",
-            FleetSettingField.AutoResolveOverTime =>
-                $"Turn \"Auto-resolve over time\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}. " +
-                "When enabled, the side with more votes wins at timer expiry; equal counts use tied-vote timeout.",
-            FleetSettingField.BaseAutoResolveHours =>
-                $"Change the initial auto-resolve window from {change.OldValue} to {change.NewValue} hours.",
+            FleetSettingField.Name => "Fleet name",
+            FleetSettingField.Privacy => "Fleet privacy",
+            FleetSettingField.Scope => "Location type",
+            FleetSettingField.CountryCode => "Country",
+            FleetSettingField.AllowedZipCodes => "Allowed postal codes",
+            FleetSettingField.RadiusMiles => "Distance (legacy)",
+            FleetSettingField.RequireApprovalForEdits => "Require approval for fleet edits",
+            FleetSettingField.DuoVoteTimeoutMode => "Tied vote timeout",
+            FleetSettingField.AutoResolveOverTime => "Auto-resolve over time",
+            FleetSettingField.BaseAutoResolveHours => "Base auto-resolve (hours)",
             FleetSettingField.ChangeAutoResolveTimerOnFirstReject =>
-                $"Turn \"Change auto-resolve timer on first reject\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
+                "Change auto-resolve timer on first reject",
             FleetSettingField.AutoResolveHoursAfterFirstReject =>
-                $"Change the post-reject auto-resolve window from {change.OldValue} to {change.NewValue} hours.",
-            FleetSettingField.LibraryOfThingsEnabled =>
-                $"Turn \"Library of Things\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
+                "Auto-resolve after first reject (hours)",
+            FleetSettingField.LibraryOfThingsEnabled => "Library of Things",
             FleetSettingField.AllowCrewmateFileAttachments =>
-                $"Turn \"Allow crewmate file attachments\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
+                "Allow crewmates to attach files to fleet content",
             FleetSettingField.MinimumCrewmateTenureDaysForAttachments =>
-                $"Change minimum tenure for attachments from {change.OldValue} to {change.NewValue} days.",
+                "Minimum tenure for attachments (days)",
             FleetSettingField.MinimumContributionForAttachments =>
-                $"Change minimum contribution for attachments from ${change.OldValue} to ${change.NewValue}.",
+                "Minimum lifetime contribution for attachments",
             FleetSettingField.MinimumCrewmateTenureDaysForProposals =>
-                $"Change minimum tenure for proposals from {change.OldValue} to {change.NewValue} days.",
+                "Minimum tenure to create proposals (days)",
             FleetSettingField.MinimumContributionForProposals =>
-                $"Change minimum contribution for proposals from ${change.OldValue} to ${change.NewValue}.",
+                "Minimum lifetime contribution to create proposals",
+            FleetSettingField.ImageResourceId => "Fleet image",
+            _ => field.ToString()
+        };
+
+    public static string BuildPurpose(FleetSettingField field) =>
+        field switch
+        {
+            FleetSettingField.RequireApprovalForEdits =>
+                "When enabled, changes made to fleet settings go through the proposal approval process.",
+            FleetSettingField.AutoResolveOverTime =>
+                "When enabled, pending proposals resolve automatically when the approval timer expires. "
+                + "The side with more votes wins; equal counts use tied vote timeout.",
+            FleetSettingField.DuoVoteTimeoutMode =>
+                "Proposals can settle early once approve or reject reaches a majority of eligible voters "
+                + "(half, rounded up). When the timer expires instead, whichever side has more votes wins. "
+                + "Equal approve/reject counts follow this tied-vote timeout setting.",
+            FleetSettingField.BaseAutoResolveHours =>
+                "Initial approval window before a pending proposal auto-resolves. If a reject vote is cast and "
+                + "“Change auto-resolve timer on first reject” is on, the timer switches to the post-reject duration instead.",
+            FleetSettingField.ChangeAutoResolveTimerOnFirstReject =>
+                "After the first reject vote, replace the remaining base timer with the post-reject duration.",
+            FleetSettingField.AutoResolveHoursAfterFirstReject =>
+                "When the first reject vote is cast, the approval timer resets to this duration.",
+            FleetSettingField.AllowCrewmateFileAttachments =>
+                "Applies to fleet chats, forums, comments, and library offerings.",
             FleetSettingField.ImageResourceId =>
-                string.IsNullOrEmpty(change.NewValue)
-                    ? "Remove the fleet image."
-                    : "Replace the fleet image with a new one.",
-            _ => "Change a fleet setting."
+                "The image shown on the fleet ID card and related fleet surfaces.",
+            FleetSettingField.RadiusMiles =>
+                "Legacy distance setting; no longer applied.",
+            _ => string.Empty
+        };
+
+    private static string FormatDisplayValue(FleetSettingField field, string? value) =>
+        field switch
+        {
+            FleetSettingField.RequireApprovalForEdits
+                or FleetSettingField.AutoResolveOverTime
+                or FleetSettingField.ChangeAutoResolveTimerOnFirstReject
+                or FleetSettingField.LibraryOfThingsEnabled
+                or FleetSettingField.AllowCrewmateFileAttachments =>
+                FormatBool(value),
+            FleetSettingField.CountryCode =>
+                $"\"{FormatCountry(value)}\"",
+            FleetSettingField.AllowedZipCodes =>
+                $"\"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(value))}\"",
+            FleetSettingField.DuoVoteTimeoutMode =>
+                FormatDuoMode(value),
+            FleetSettingField.MinimumContributionForAttachments
+                or FleetSettingField.MinimumContributionForProposals =>
+                $"${value}",
+            FleetSettingField.BaseAutoResolveHours
+                or FleetSettingField.AutoResolveHoursAfterFirstReject =>
+                $"{value} hours",
+            FleetSettingField.MinimumCrewmateTenureDaysForAttachments
+                or FleetSettingField.MinimumCrewmateTenureDaysForProposals =>
+                $"{value} days",
+            FleetSettingField.RadiusMiles =>
+                $"{value} miles",
+            FleetSettingField.Name =>
+                $"\"{value}\"",
+            FleetSettingField.ImageResourceId =>
+                string.IsNullOrWhiteSpace(value) ? "(none)" : "(image set)",
+            _ => string.IsNullOrWhiteSpace(value) ? "(none)" : value!
         };
 
     private static string FormatBool(string? value) =>

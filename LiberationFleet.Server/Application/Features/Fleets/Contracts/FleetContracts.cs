@@ -27,6 +27,13 @@ public class FleetDto
     public string? ImageResourceId { get; set; }
     public decimal LibraryPriorityAverage { get; set; }
     public int[] LibraryPriorityTierCounts { get; set; } = [0, 0, 0, 0, 0, 0];
+    /// <summary>Active crewmate count across the fleet (crew members + no-crew), including placeholders.</summary>
+    public int MemberCount { get; set; }
+    public decimal GivingSeasonContributions { get; set; }
+    public decimal LibraryOfThingsContributions { get; set; }
+    public decimal TotalContributions { get; set; }
+    public int EmergencyMemberCount { get; set; }
+    public int EmergencyLevelSum { get; set; }
 }
 
 public class UpdateFleetRequest

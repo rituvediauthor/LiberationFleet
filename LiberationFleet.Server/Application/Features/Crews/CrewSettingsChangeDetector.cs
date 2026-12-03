@@ -82,6 +82,14 @@ public static class CrewSettingsChangeDetector
                 request.AllowSurvivalThresholds.ToString()));
         }
 
+        if (crew.SurvivalThresholdContributionPercent != request.SurvivalThresholdContributionPercent)
+        {
+            changes.Add(new CrewSettingChangeItem(
+                CrewSettingField.SurvivalThresholdContributionPercent,
+                crew.SurvivalThresholdContributionPercent.ToString(),
+                request.SurvivalThresholdContributionPercent.ToString()));
+        }
+
         if (crew.RequireApprovalForEdits != request.RequireApprovalForEdits)
         {
             changes.Add(new CrewSettingChangeItem(
@@ -280,110 +288,170 @@ public static class CrewSettingsChangeDescriber
     public static string BuildTitle(CrewSettingChangeItem change) =>
         change.Field switch
         {
-            CrewSettingField.Name => "Change crew name",
-            CrewSettingField.MaxSize => "Change crew size limit",
-            CrewSettingField.Privacy => "Change crew privacy",
-            CrewSettingField.Scope => "Change crew location type",
-            CrewSettingField.CountryCode => "Change crew country",
-            CrewSettingField.AllowedZipCodes => "Change allowed postal codes",
-            CrewSettingField.RadiusMiles => "Change distance setting (legacy)",
-            CrewSettingField.AllowSurvivalThresholds => "Change survival thresholds setting",
-            CrewSettingField.RequireApprovalForEdits => "Change edit-approval requirement",
-            CrewSettingField.DuoVoteTimeoutMode => "Change tied-vote timeout",
-            CrewSettingField.AutoResolveOverTime => "Change auto-resolve over time",
-            CrewSettingField.BaseAutoResolveHours => "Change initial auto-resolve window",
-            CrewSettingField.ChangeAutoResolveTimerOnFirstReject => "Change timer-on-first-reject setting",
-            CrewSettingField.AutoResolveHoursAfterFirstReject => "Change post-reject auto-resolve window",
-            CrewSettingField.InNeedDefaultThreshold => "Change in-need threshold",
-            CrewSettingField.FinancialMembershipContributionFloor => "Change financial membership floor",
-            CrewSettingField.LibraryOfThingsEnabled => "Change Library of Things setting",
-            CrewSettingField.MemberCycleCapMode => "Change member cycle cap mode",
-            CrewSettingField.MemberCycleCapFixedAmount => "Change member cycle cap amount",
-            CrewSettingField.MemberCycleCapMultiplier => "Change member cycle cap multiplier",
-            CrewSettingField.NonMemberCycleCapMode => "Change non-member cycle cap mode",
-            CrewSettingField.NonMemberCycleCapFixedAmount => "Change non-member cycle cap amount",
-            CrewSettingField.NonMemberCycleCapMultiplier => "Change non-member cycle cap multiplier",
-            CrewSettingField.AllowCrewmateFileAttachments => "Change file-attachment permission",
-            CrewSettingField.MinimumCrewmateTenureDaysForAttachments => "Change attachment tenure requirement",
-            CrewSettingField.MinimumContributionForAttachments => "Change attachment contribution requirement",
-            CrewSettingField.MinimumCrewmateTenureDaysForProposals => "Change proposal tenure requirement",
-            CrewSettingField.MinimumContributionForProposals => "Change proposal contribution requirement",
-            CrewSettingField.AllowCrossCrewGiving => "Change cross-crew giving setting",
             CrewSettingField.ImageResourceId => string.IsNullOrEmpty(change.NewValue)
                 ? "Remove crew image"
                 : "Change crew image",
-            _ => DefaultTitle
+            _ => $"Change {FormatFieldLabel(change.Field).ToLowerInvariant()}"
         };
 
-    public static string BuildDescription(CrewSettingChangeItem change) =>
-        change.Field switch
+    public static string BuildDescription(CrewSettingChangeItem change)
+    {
+        var label = FormatFieldLabel(change.Field);
+        var oldDisplay = FormatDisplayValue(change.Field, change.OldValue);
+        var newDisplay = FormatDisplayValue(change.Field, change.NewValue);
+        var purpose = BuildPurpose(change.Field);
+
+        if (change.Field == CrewSettingField.ImageResourceId)
         {
-            CrewSettingField.Name =>
-                $"Change the crew name from \"{change.OldValue}\" to \"{change.NewValue}\".",
-            CrewSettingField.MaxSize =>
-                $"Change the crew size limit from {change.OldValue} to {change.NewValue} members.",
-            CrewSettingField.Privacy =>
-                $"Change crew privacy from {change.OldValue} to {change.NewValue}.",
-            CrewSettingField.Scope =>
-                $"Change crew location type from {change.OldValue} to {change.NewValue}.",
-            CrewSettingField.CountryCode =>
-                $"Change country from \"{FormatCountry(change.OldValue)}\" to \"{FormatCountry(change.NewValue)}\".",
-            CrewSettingField.AllowedZipCodes =>
-                $"Change allowed postal codes from \"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(change.OldValue))}\" to \"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(change.NewValue))}\".",
-            CrewSettingField.RadiusMiles =>
-                $"Change distance from {change.OldValue} to {change.NewValue} miles (legacy; no longer applied).",
-            CrewSettingField.AllowSurvivalThresholds =>
-                $"Turn \"Allow survival thresholds\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
-            CrewSettingField.RequireApprovalForEdits =>
-                $"Turn \"Require approval for crew edits\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
-            CrewSettingField.DuoVoteTimeoutMode =>
-                $"Change tied-vote timeout (equal approve/reject when the timer expires) from \"{FormatDuoMode(change.OldValue)}\" to \"{FormatDuoMode(change.NewValue)}\".",
-            CrewSettingField.AutoResolveOverTime =>
-                $"Turn \"Auto-resolve over time\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}. " +
-                "When enabled, the side with more votes wins at timer expiry; equal counts use tied-vote timeout.",
-            CrewSettingField.BaseAutoResolveHours =>
-                $"Change the initial auto-resolve window from {change.OldValue} to {change.NewValue} hours.",
+            return string.IsNullOrEmpty(purpose)
+                ? $"{label}\n{oldDisplay} → {newDisplay}"
+                : $"{label}\n{oldDisplay} → {newDisplay}\n\n{purpose}";
+        }
+
+        return string.IsNullOrEmpty(purpose)
+            ? $"{label}\n{oldDisplay} → {newDisplay}"
+            : $"{label}\n{oldDisplay} → {newDisplay}\n\n{purpose}";
+    }
+
+    public static string FormatFieldLabel(CrewSettingField field) =>
+        field switch
+        {
+            CrewSettingField.Name => "Crew name",
+            CrewSettingField.MaxSize => "Crew size limit",
+            CrewSettingField.Privacy => "Crew privacy",
+            CrewSettingField.Scope => "Location type",
+            CrewSettingField.CountryCode => "Country",
+            CrewSettingField.AllowedZipCodes => "Allowed postal codes",
+            CrewSettingField.RadiusMiles => "Distance (legacy)",
+            CrewSettingField.AllowSurvivalThresholds => "Allow survival thresholds",
+            CrewSettingField.SurvivalThresholdContributionPercent =>
+                "Percent of monthly contributions for survival thresholds",
+            CrewSettingField.RequireApprovalForEdits => "Require approval for crew edits",
+            CrewSettingField.DuoVoteTimeoutMode => "Tied vote timeout",
+            CrewSettingField.AutoResolveOverTime => "Auto-resolve over time",
+            CrewSettingField.BaseAutoResolveHours => "Base auto-resolve (hours)",
             CrewSettingField.ChangeAutoResolveTimerOnFirstReject =>
-                $"Turn \"Change auto-resolve timer on first reject\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
+                "Change auto-resolve timer on first reject",
             CrewSettingField.AutoResolveHoursAfterFirstReject =>
-                $"Change the post-reject auto-resolve window from {change.OldValue} to {change.NewValue} hours.",
+                "Auto-resolve after first reject (hours)",
+            CrewSettingField.InNeedDefaultThreshold => "In-need threshold",
+            CrewSettingField.FinancialMembershipContributionFloor =>
+                "Financial membership contribution floor",
+            CrewSettingField.LibraryOfThingsEnabled => "Library of Things",
+            CrewSettingField.MemberCycleCapMode => "Member cycle cap mode",
+            CrewSettingField.MemberCycleCapFixedAmount => "Member cycle cap amount",
+            CrewSettingField.MemberCycleCapMultiplier => "Member cycle cap multiplier",
+            CrewSettingField.NonMemberCycleCapMode => "Non-member cycle cap mode",
+            CrewSettingField.NonMemberCycleCapFixedAmount => "Non-member cycle cap amount",
+            CrewSettingField.NonMemberCycleCapMultiplier => "Non-member cycle cap multiplier",
+            CrewSettingField.AllowCrewmateFileAttachments =>
+                "Allow crewmates to attach files to crew content",
+            CrewSettingField.MinimumCrewmateTenureDaysForAttachments =>
+                "Minimum crewmate tenure for attachments (days)",
+            CrewSettingField.MinimumContributionForAttachments =>
+                "Minimum lifetime contribution for attachments",
+            CrewSettingField.MinimumCrewmateTenureDaysForProposals =>
+                "Minimum crewmate tenure to create proposals (days)",
+            CrewSettingField.MinimumContributionForProposals =>
+                "Minimum lifetime contribution to create proposals",
+            CrewSettingField.AllowCrossCrewGiving => "Allow cross-crew giving",
+            CrewSettingField.ImageResourceId => "Crew image",
+            _ => field.ToString()
+        };
+
+    public static string BuildPurpose(CrewSettingField field) =>
+        field switch
+        {
+            CrewSettingField.AllowSurvivalThresholds =>
+                "Survival thresholds are small monthly gifts for crewmates who opt into “Needs survival aid.” "
+                + "Each month the crew sets aside a chosen percent of monthly giving capacity and splits that pool "
+                + "evenly among those crewmates (rounded up). Turn this off if your crew only wants concentrated-cycle "
+                + "and emergency aid.",
+            CrewSettingField.SurvivalThresholdContributionPercent =>
+                "When survival thresholds are allowed, this chooses what percent of the crew’s monthly giving capacity "
+                + "is dedicated to them (1–100, default 50%). That pool is split evenly among crewmates who need "
+                + "survival aid and rounded up to the next whole dollar for each recipient.",
+            CrewSettingField.RequireApprovalForEdits =>
+                "When enabled, changes made to crew settings go through the proposal approval process.",
+            CrewSettingField.AutoResolveOverTime =>
+                "When enabled, pending proposals resolve automatically when the approval timer expires. "
+                + "The side with more votes wins; equal counts use tied vote timeout.",
+            CrewSettingField.DuoVoteTimeoutMode =>
+                "Proposals can settle early once approve or reject reaches a majority of eligible voters "
+                + "(half, rounded up). When the timer expires instead, whichever side has more votes wins. "
+                + "Equal approve/reject counts follow this tied-vote timeout setting.",
+            CrewSettingField.BaseAutoResolveHours =>
+                "Initial approval window before a pending proposal auto-resolves. If a reject vote is cast and "
+                + "“Change auto-resolve timer on first reject” is on, the timer switches to the post-reject duration instead.",
+            CrewSettingField.ChangeAutoResolveTimerOnFirstReject =>
+                "After the first reject vote, replace the remaining base timer with the post-reject duration.",
+            CrewSettingField.AutoResolveHoursAfterFirstReject =>
+                "When the first reject vote is cast, the approval timer resets to this duration.",
             CrewSettingField.InNeedDefaultThreshold =>
-                $"Change the in-need threshold from ${change.OldValue} to ${change.NewValue}. " +
                 "Crewmates whose 3-month average (excluding Library of Things) is at or below this cannot opt out of in-need.",
             CrewSettingField.FinancialMembershipContributionFloor =>
-                $"Change the financial membership contribution floor from ${change.OldValue} to ${change.NewValue}. " +
-                "Average includes Library of Things gifts.",
-            CrewSettingField.LibraryOfThingsEnabled =>
-                $"Turn \"Library of Things\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
-            CrewSettingField.MemberCycleCapMode =>
-                $"Change member cycle cap mode from {change.OldValue} to {change.NewValue}.",
-            CrewSettingField.MemberCycleCapFixedAmount =>
-                $"Change member fixed cycle cap from ${change.OldValue} to ${change.NewValue}.",
-            CrewSettingField.MemberCycleCapMultiplier =>
-                $"Change member cycle cap multiplier from {change.OldValue} to {change.NewValue}.",
-            CrewSettingField.NonMemberCycleCapMode =>
-                $"Change non-member cycle cap mode from {change.OldValue} to {change.NewValue}.",
-            CrewSettingField.NonMemberCycleCapFixedAmount =>
-                $"Change non-member fixed cycle cap from ${change.OldValue} to ${change.NewValue}.",
-            CrewSettingField.NonMemberCycleCapMultiplier =>
-                $"Change non-member cycle cap multiplier from {change.OldValue} to {change.NewValue}.",
+                "Average monthly contribution floor for financial membership. Average includes Library of Things gifts.",
             CrewSettingField.AllowCrewmateFileAttachments =>
-                $"Turn \"Allow crewmate file attachments\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
-            CrewSettingField.MinimumCrewmateTenureDaysForAttachments =>
-                $"Change minimum crewmate tenure for attachments from {change.OldValue} to {change.NewValue} days.",
-            CrewSettingField.MinimumContributionForAttachments =>
-                $"Change minimum contribution for attachments from ${change.OldValue} to ${change.NewValue}.",
-            CrewSettingField.MinimumCrewmateTenureDaysForProposals =>
-                $"Change minimum crewmate tenure for proposals from {change.OldValue} to {change.NewValue} days.",
-            CrewSettingField.MinimumContributionForProposals =>
-                $"Change minimum contribution for proposals from ${change.OldValue} to ${change.NewValue}.",
+                "Applies to chats, posts, comments, and library offerings. Does not affect friend DMs.",
             CrewSettingField.AllowCrossCrewGiving =>
-                $"Turn \"Allow cross-crew giving\" from {FormatBool(change.OldValue)} to {FormatBool(change.NewValue)}.",
+                "When on, crewmates can contribute financially to other crews in the fleet. When off, they can only give "
+                + "within this crew (others may still give to this crew).",
+            CrewSettingField.MemberCycleCapMode =>
+                "Whether the member cycle cap is a fixed dollar amount or derived from monthly giving capacity × multiplier.",
+            CrewSettingField.NonMemberCycleCapMode =>
+                "Whether the non-member cycle cap is a fixed dollar amount or derived from monthly giving capacity × multiplier.",
+            CrewSettingField.MemberCycleCapMultiplier =>
+                "Current crew-wide monthly giving capacity (3-month gift average excluding Library of Things) × multiplier.",
+            CrewSettingField.NonMemberCycleCapMultiplier =>
+                "Current crew-wide monthly giving capacity (3-month gift average excluding Library of Things) × multiplier.",
             CrewSettingField.ImageResourceId =>
-                string.IsNullOrEmpty(change.NewValue)
-                    ? "Remove the crew image."
-                    : "Replace the crew image with a new one.",
-            _ => "Change a crew setting."
+                "The image shown on the crew ID card and related crew surfaces.",
+            CrewSettingField.RadiusMiles =>
+                "Legacy distance setting; no longer applied.",
+            _ => string.Empty
+        };
+
+    private static string FormatDisplayValue(CrewSettingField field, string? value) =>
+        field switch
+        {
+            CrewSettingField.AllowSurvivalThresholds
+                or CrewSettingField.RequireApprovalForEdits
+                or CrewSettingField.AutoResolveOverTime
+                or CrewSettingField.ChangeAutoResolveTimerOnFirstReject
+                or CrewSettingField.LibraryOfThingsEnabled
+                or CrewSettingField.AllowCrewmateFileAttachments
+                or CrewSettingField.AllowCrossCrewGiving =>
+                FormatBool(value),
+            CrewSettingField.CountryCode =>
+                $"\"{FormatCountry(value)}\"",
+            CrewSettingField.AllowedZipCodes =>
+                $"\"{ZipCodeList.FormatDisplay(ZipCodeList.Deserialize(value))}\"",
+            CrewSettingField.DuoVoteTimeoutMode =>
+                FormatDuoMode(value),
+            CrewSettingField.SurvivalThresholdContributionPercent =>
+                $"{value}%",
+            CrewSettingField.InNeedDefaultThreshold
+                or CrewSettingField.FinancialMembershipContributionFloor
+                or CrewSettingField.MemberCycleCapFixedAmount
+                or CrewSettingField.NonMemberCycleCapFixedAmount
+                or CrewSettingField.MinimumContributionForAttachments
+                or CrewSettingField.MinimumContributionForProposals =>
+                $"${value}",
+            CrewSettingField.BaseAutoResolveHours
+                or CrewSettingField.AutoResolveHoursAfterFirstReject =>
+                $"{value} hours",
+            CrewSettingField.MinimumCrewmateTenureDaysForAttachments
+                or CrewSettingField.MinimumCrewmateTenureDaysForProposals =>
+                $"{value} days",
+            CrewSettingField.MaxSize =>
+                $"{value} members",
+            CrewSettingField.RadiusMiles =>
+                $"{value} miles",
+            CrewSettingField.Name =>
+                $"\"{value}\"",
+            CrewSettingField.ImageResourceId =>
+                string.IsNullOrWhiteSpace(value) ? "(none)" : "(image set)",
+            _ => string.IsNullOrWhiteSpace(value) ? "(none)" : value!
         };
 
     private static string FormatBool(string? value) =>

@@ -1,11 +1,21 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
+import { PriorityScoreAlgorithmsComponent } from '../priority-score-algorithms/priority-score-algorithms.component';
+import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
+import { PriorityScoreBreakdown } from '../../models/profile.model';
 
 @Component({
   selector: 'app-crewmate-id-card',
   standalone: true,
-  imports: [CommonModule, UserAvatarComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    UserAvatarComponent,
+    PriorityScoreAlgorithmsComponent,
+    AccessibleDialogDirective
+  ],
   templateUrl: './crewmate-id-card.component.html',
   styleUrl: './crewmate-id-card.component.css'
 })
@@ -20,9 +30,58 @@ export class CrewmateIdCardComponent {
   @Input() libraryPriorityTier: number | null = null;
   @Input() inNeedOfAid: boolean | null = null;
   @Input() isSurvivalThresholdRecipient: boolean | null = null;
+  @Input() votesInCrewProposals: boolean | null = null;
   @Input() crewName: string | null | undefined;
   @Input() fleetName: string | null | undefined;
   @Input() isPlaceholderMember = false;
+  @Input() isHonoraryMember = false;
+  @Input() showHonoraryActions = false;
+  @Input() honoraryActionDisabled = false;
+  @Input() libraryOfThingsPriority: PriorityScoreBreakdown | null | undefined;
+  @Input() givingSeasonPriority: PriorityScoreBreakdown | null | undefined;
+  /** When true, show an edit control overlapping the avatar (profile hub only). */
+  @Input() showAvatarEdit = false;
+  /** When true, Votes in crew proposals is an editable checkbox (profile hub). */
+  @Input() votesEditable = false;
+  @Input() votesToggleDisabled = false;
+
+  @Output() honoraryPromote = new EventEmitter<void>();
+  @Output() honoraryRevert = new EventEmitter<void>();
+  @Output() avatarEdit = new EventEmitter<void>();
+  @Output() votesInCrewProposalsChange = new EventEmitter<boolean>();
+
+  priorityInfoOpen = false;
+  honoraryInfoOpen = false;
+  votesInfoOpen = false;
+  readonly closePriorityInfoBound = () => this.closePriorityInfo();
+  readonly closeHonoraryInfoBound = () => this.closeHonoraryInfo();
+  readonly closeVotesInfoBound = () => this.closeVotesInfo();
+
+  get showPriorityInfoButton(): boolean {
+    return !!(this.libraryOfThingsPriority || this.givingSeasonPriority);
+  }
+
+  get membershipDisplay(): string {
+    if (this.isHonoraryMember) {
+      return 'Honorary Member';
+    }
+    if (this.membershipStatus == null) {
+      return '—';
+    }
+    return this.membershipStatus ? 'Active' : 'Inactive';
+  }
+
+  get showHonoraryPromote(): boolean {
+    return this.showHonoraryActions && !this.isHonoraryMember && this.membershipStatus === false;
+  }
+
+  get showHonoraryRevert(): boolean {
+    return this.showHonoraryActions && this.isHonoraryMember;
+  }
+
+  get honoraryPromoteLabel(): string {
+    return this.isPlaceholderMember ? 'Mark as financial member' : 'Propose honorary membership';
+  }
 
   get roleDisplay(): string {
     if (this.isPlaceholderMember) {
@@ -45,17 +104,76 @@ export class CrewmateIdCardComponent {
     return String(this.libraryPriorityTier);
   }
 
+  openPriorityInfo(): void {
+    if (!this.showPriorityInfoButton) {
+      return;
+    }
+    this.priorityInfoOpen = true;
+  }
+
+  closePriorityInfo(): void {
+    this.priorityInfoOpen = false;
+  }
+
+  onPriorityBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closePriorityInfo();
+    }
+  }
+
+  openHonoraryInfo(): void {
+    this.honoraryInfoOpen = true;
+  }
+
+  closeHonoraryInfo(): void {
+    this.honoraryInfoOpen = false;
+  }
+
+  onHonoraryBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeHonoraryInfo();
+    }
+  }
+
+  openVotesInfo(): void {
+    this.votesInfoOpen = true;
+  }
+
+  closeVotesInfo(): void {
+    this.votesInfoOpen = false;
+  }
+
+  onVotesBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeVotesInfo();
+    }
+  }
+
+  onVotesToggle(checked: boolean): void {
+    if (!this.votesEditable || this.votesToggleDisabled) {
+      return;
+    }
+    this.votesInCrewProposalsChange.emit(!!checked);
+  }
+
+  onHonoraryPromote(): void {
+    if (this.honoraryActionDisabled || !this.showHonoraryPromote) {
+      return;
+    }
+    this.honoraryPromote.emit();
+  }
+
+  onHonoraryRevert(): void {
+    if (this.honoraryActionDisabled || !this.showHonoraryRevert) {
+      return;
+    }
+    this.honoraryRevert.emit();
+  }
+
   yesNo(value: boolean | null | undefined): string {
     if (value == null) {
       return '—';
     }
     return value ? 'Yes' : 'No';
-  }
-
-  activeInactive(value: boolean | null | undefined): string {
-    if (value == null) {
-      return '—';
-    }
-    return value ? 'Active' : 'Inactive';
   }
 }

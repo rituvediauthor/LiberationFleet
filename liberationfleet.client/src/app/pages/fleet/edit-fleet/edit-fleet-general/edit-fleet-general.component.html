@@ -1,0 +1,94 @@
+<app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="loading" class="state-text">Loading general settings...</p>
+  <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="settings-child-page" *ngIf="!loading && !loadError && form">
+    <section class="panel">
+      <h2 class="panel-title">General</h2>
+      <form [formGroup]="form">
+        <div class="form-group">
+          <label>Join code</label>
+          <div class="join-code-row">
+            <p class="join-code">{{ joinCode }}</p>
+            <button type="button" class="copy-btn" (click)="copyJoinCode()">Copy</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Fleet name</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            class="form-input"
+            [maxlength]="nameMaxLength"
+            [attr.aria-invalid]="isInvalid('name')">
+          <app-char-counter [current]="form.get('name')?.value?.length || 0" [max]="nameMaxLength"></app-char-counter>
+          <span class="error-text" role="alert" *ngIf="isInvalid('name')">Fleet name is required</span>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">Fleet image</span>
+          <p class="hint-text">One image shown on the fleet hub. Requires file attachment permission.</p>
+          <div class="entity-image-preview" *ngIf="displayImageUrl">
+            <img [src]="displayImageUrl" alt="Fleet image preview">
+            <button type="button" class="text-btn" *ngIf="canAttachFiles" (click)="clearImage()">Remove</button>
+          </div>
+          <app-proposal-attachment-picker
+            *ngIf="canAttachFiles"
+            [attachments]="imageAttachments"
+            [allowedKinds]="['image']"
+            [maxAttachments]="1"
+            [allowAudioRecording]="false"
+            [showEncryptToggle]="false"
+            (attachmentsChange)="onImageAttachmentsChange()">
+          </app-proposal-attachment-picker>
+          <p class="hint-text" *ngIf="!canAttachFiles">
+            You need fleet file attachment permission to change the fleet image.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="privacy">Fleet privacy</label>
+          <select id="privacy" formControlName="privacy" class="form-input">
+            <option value="Public">Public</option>
+            <option value="Private">Private</option>
+            <option value="InviteOnly">Invite Only</option>
+          </select>
+          <span class="hint-text">
+            Public appears in search. Private is findable only with the full join code. Invite Only cannot be searched — a crew must be invited.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="scope">Fleet location type</label>
+          <select id="scope" formControlName="scope" class="form-input">
+            <option value="Online">Online</option>
+            <option value="Local">Local</option>
+          </select>
+        </div>
+
+        <ng-container *ngIf="isLocal">
+          <div class="form-group">
+            <app-country-select
+              [countryCode]="form.get('countryCode')?.value"
+              (countryCodeChange)="onCountryCodeChange($event)"
+              [required]="true"
+              [allowClear]="false"
+              [showError]="isInvalid('countryCode')"
+              hint="Must match members' profile country for Local discovery.">
+            </app-country-select>
+          </div>
+          <div class="form-group">
+            <app-zip-code-list-editor
+              [zipCodes]="form.get('allowedZipCodes')?.value || []"
+              (zipCodesChange)="onAllowedZipCodesChange($event)"
+              [showError]="isInvalid('allowedZipCodes')"
+              hint="People whose profile country and postal code match an entry in this list can find and join this Local fleet.">
+            </app-zip-code-list-editor>
+          </div>
+        </ng-container>
+      </form>
+    </section>
+  </div>
+</app-page-layout>

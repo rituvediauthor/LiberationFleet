@@ -442,6 +442,11 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
 
+                    b.Property<int>("SurvivalThresholdContributionPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(50);
+
                     b.Property<int>("SurvivalThresholdRefreshMonth")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -4302,6 +4307,11 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
 
                     b.Property<bool>("NeedsSurvivalAid")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("VotesInCrewProposals")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

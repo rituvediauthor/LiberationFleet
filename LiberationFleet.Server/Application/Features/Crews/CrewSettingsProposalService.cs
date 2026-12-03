@@ -144,6 +144,7 @@ public class CrewSettingsProposalService(
             AllowedZipCodeSync.SetCrewZips(crew, Array.Empty<string>());
         }
         crew.AllowSurvivalThresholds = request.AllowSurvivalThresholds;
+        crew.SurvivalThresholdContributionPercent = request.SurvivalThresholdContributionPercent;
         crew.RequireApprovalForEdits = request.RequireApprovalForEdits;
         crew.DuoVoteTimeoutMode = Enum.TryParse<DuoVoteTimeoutMode>(request.DuoVoteTimeoutMode, true, out var duo)
             && Enum.IsDefined(duo)
@@ -211,6 +212,9 @@ public class CrewSettingsProposalService(
                 break;
             case CrewSettingField.AllowSurvivalThresholds:
                 crew.AllowSurvivalThresholds = bool.Parse(change.NewValue);
+                break;
+            case CrewSettingField.SurvivalThresholdContributionPercent:
+                crew.SurvivalThresholdContributionPercent = int.Parse(change.NewValue);
                 break;
             case CrewSettingField.RequireApprovalForEdits:
                 crew.RequireApprovalForEdits = bool.Parse(change.NewValue);

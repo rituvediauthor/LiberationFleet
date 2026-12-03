@@ -1,0 +1,13 @@
+.roles-page{width:100%;max-width:var(--lf-content-max-width,560px);margin:0 auto}
+.state-text{color:var(--lf-color-text-secondary);font-size:14px}
+.state-text.error{color:var(--lf-color-danger)}
+.hint-text{margin:0;font-size:13px;line-height:1.45;color:var(--lf-color-text-secondary)}
+.section{margin:0 0 28px;padding:0 0 24px;border-bottom:1px solid var(--lf-color-border)}
+.section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.section h2{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--lf-color-text-body)}
+.empty-text{margin:0;color:var(--lf-color-text-muted);font-size:14px}
+.role-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.role-list li{font-size:13px;font-weight:600;color:var(--lf-color-text-body);background:var(--lf-color-bg-muted);border-radius:999px;padding:4px 10px}
+.elected-role-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.role-pill{border:1px solid var(--lf-color-border);border-radius:999px;background:var(--lf-color-bg-muted);color:var(--lf-color-text-body);font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer}
+.role-pill.selected{border-color:var(--lf-color-danger);background:var(--lf-color-danger-soft-bg);color:var(--lf-color-danger)}

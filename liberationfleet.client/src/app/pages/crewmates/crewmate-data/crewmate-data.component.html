@@ -1,0 +1,157 @@
+<app-page-layout
+  [backButton]="backButton"
+  [primaryButton]="primaryButton">
+  <p *ngIf="loading" class="state-text">Loading crewmate data...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+  <div class="crewmate-data-page" *ngIf="!loading && profile">
+    <section class="panel">
+      <h2 class="panel-title">Profile</h2>
+      <div class="stat-list">
+        <div class="stat-row">
+          <span class="stat-label">Username</span>
+          <span class="stat-value">{{ profile.username || '—' }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Crewmate tenure</span>
+          <span class="stat-value">
+            {{ profile.crewmateTenureDays }} day{{ profile.crewmateTenureDays === 1 ? '' : 's' }}
+          </span>
+        </div>
+        <div class="stat-row" *ngIf="identityGroupLabels.length">
+          <span class="stat-label">Identity groups</span>
+          <span class="stat-value">{{ identityGroupLabels.join(', ') }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Mutual aid preferences</h2>
+      <p class="panel-hint" *ngIf="!canEdit">
+        View only — you do not have permission to change these values.
+      </p>
+      <p class="panel-hint" *ngIf="canEdit && !canDirectAidStatEdits">
+        Changes are proposed for crew review before they take effect.
+      </p>
+      <p class="panel-hint" *ngIf="canDirectAidStatEdits">
+        Placeholder changes save immediately and do not require a crew vote.
+      </p>
+
+      <div class="field-stack">
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [(ngModel)]="preferenceDraft.inNeedOfAid"
+            [disabled]="!canEdit || actionLoading" />
+          <span>
+            <span class="check-title">In need of aid</span>
+            <span class="check-copy">Can receive survival-threshold and concentrated cycle aid.</span>
+          </span>
+        </label>
+
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [(ngModel)]="preferenceDraft.needsSurvivalAid"
+            [disabled]="!canEdit || actionLoading" />
+          <span>
+            <span class="check-title">Needs survival aid</span>
+            <span class="check-copy">Eligible for a small monthly survival-threshold gift.</span>
+          </span>
+        </label>
+
+        <div class="check-row readonly-check">
+          <span>
+            <span class="check-title">Votes in crew proposals</span>
+            <span class="check-copy">{{ votesInCrewProposalsDisplay }}</span>
+          </span>
+        </div>
+
+        <label class="input-row">
+          <span class="input-label">Emergency level (0–3)</span>
+          <span class="input-hint">{{ emergencyLevelHint }}</span>
+          <input
+            *ngIf="canEdit; else emergencyReadonly"
+            type="number"
+            min="0"
+            max="3"
+            step="1"
+            class="form-input"
+            [(ngModel)]="preferenceDraft.emergencyLevel"
+            [disabled]="actionLoading" />
+          <ng-template #emergencyReadonly>
+            <span class="readonly-value">{{ preferenceDraft.emergencyLevel }}</span>
+          </ng-template>
+        </label>
+
+        <label class="input-row">
+          <span class="input-label">People represented</span>
+          <input
+            *ngIf="canEdit; else peopleReadonly"
+            type="number"
+            min="1"
+            max="99"
+            step="1"
+            class="form-input"
+            [(ngModel)]="preferenceDraft.peopleRepresentedCount"
+            [disabled]="actionLoading" />
+          <ng-template #peopleReadonly>
+            <span class="readonly-value">{{ preferenceDraft.peopleRepresentedCount }}</span>
+          </ng-template>
+        </label>
+
+        <label class="input-row">
+          <span class="input-label">Disability level (0–3)</span>
+          <input
+            *ngIf="canEdit; else disabilityReadonly"
+            type="number"
+            min="0"
+            max="3"
+            step="1"
+            class="form-input"
+            [(ngModel)]="preferenceDraft.disabilityLevel"
+            [disabled]="actionLoading" />
+          <ng-template #disabilityReadonly>
+            <span class="readonly-value">{{ preferenceDraft.disabilityLevel }}</span>
+          </ng-template>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Payment platforms</h2>
+
+      <ng-container *ngIf="canEdit; else platformsReadonly">
+        <app-payment-platform-editor
+          [platforms]="preferencePaymentPlatforms"
+          [platformOptions]="platformOptions"
+          [showPreferred]="true"
+          (add)="addPreferencePaymentPlatform()"
+          (remove)="removePreferencePaymentPlatform($event)"
+          (preferredChange)="setPreferredPreferencePlatform($event)">
+        </app-payment-platform-editor>
+      </ng-container>
+
+      <ng-template #platformsReadonly>
+        <p *ngIf="preferencePaymentPlatforms.length === 0" class="empty-state">
+          No payment platforms on file.
+        </p>
+        <div class="platform-list" *ngIf="preferencePaymentPlatforms.length > 0">
+          <div class="platform-row" *ngFor="let account of preferencePaymentPlatforms">
+            <div class="platform-main">
+              <span class="platform-name">{{ account.platform || 'Platform' }}</span>
+              <span class="platform-handle">{{ account.handle || '—' }}</span>
+            </div>
+            <div class="platform-actions">
+              <span class="preferred-badge" *ngIf="account.isPreferred">Preferred</span>
+              <app-copy-text-button
+                *ngIf="account.handle"
+                [value]="account.handle"
+                label="payment handle">
+              </app-copy-text-button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</app-page-layout>

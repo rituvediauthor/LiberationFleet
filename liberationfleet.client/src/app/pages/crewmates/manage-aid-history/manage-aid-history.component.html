@@ -1,0 +1,108 @@
+<app-page-layout
+  [backButton]="backButton"
+  [primaryButton]="primaryButton">
+  <p *ngIf="loading" class="state-text">Loading aid history...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+  <div class="aid-history-page" *ngIf="!loading && profile">
+    <section class="panel">
+      <h2 class="panel-title">Crewmate stats</h2>
+      <div class="stat-list">
+        <div class="stat-row">
+          <span class="stat-label">Sacrifices last season</span>
+          <span class="stat-value">{{ profile.sacrificeCountLastSeason }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Sacrifices this season</span>
+          <span class="stat-value">{{ profile.sacrificeCountThisSeason }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Average monthly contributions</span>
+          <span class="stat-value">${{ profile.averageMonthlyContributions }}</span>
+        </div>
+        <div class="stat-row" *ngIf="profile.totalReceptionAmount != null">
+          <span class="stat-label">Total reception</span>
+          <span class="stat-value">${{ profile.totalReceptionAmount }}</span>
+        </div>
+        <div class="stat-row" *ngIf="profile.survivalThresholdReceived != null">
+          <span class="stat-label">Survival threshold received</span>
+          <span class="stat-value">${{ profile.survivalThresholdReceived }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Aid given and received</h2>
+      <p class="panel-hint" *ngIf="!canEdit">
+        View only — you do not have permission to change these values.
+      </p>
+      <p class="panel-hint" *ngIf="canEdit && !canDirectAidStatEdits">
+        Changes create an aid-stat proposal for crew approval.
+      </p>
+      <p class="panel-hint" *ngIf="canDirectAidStatEdits">
+        Placeholder updates save immediately.
+      </p>
+
+      <ng-container *ngIf="canEdit; else readonlyHistory">
+        <div class="field-stack">
+          <label class="input-row">
+            <span class="input-label">Percent boost this season (%)</span>
+            <span class="input-hint">
+              Active sacrifice boost applied to priority score. Usually +10% per sacrifice last season.
+            </span>
+            <input type="number" min="0" max="1000" step="1" [(ngModel)]="aidDraft.percentBoost" class="form-input">
+          </label>
+
+          <label class="input-row">
+            <span class="input-label">Estimated monthly contribution ($)</span>
+            <input type="number" min="0" step="0.01" [(ngModel)]="aidDraft.estimatedMonthlyContribution" class="form-input">
+          </label>
+
+          <label class="input-row">
+            <span class="input-label">Lifetime contributions ($)</span>
+            <input type="number" min="0" step="0.01" [(ngModel)]="aidDraft.lifetimeContributions" class="form-input">
+          </label>
+
+          <label class="input-row">
+            <span class="input-label">Reception this year ($)</span>
+            <input type="number" min="0" step="0.01" [(ngModel)]="aidDraft.receptionThisYear" class="form-input">
+          </label>
+
+          <label class="check-row" *ngIf="!profile.seasonStarted">
+            <input type="checkbox" [(ngModel)]="aidDraft.autoJoinSeasonOnStart">
+            <span>
+              <span class="check-title">Auto-join when the season starts</span>
+              <span class="check-copy">Include this crewmate automatically at season start.</span>
+            </span>
+          </label>
+        </div>
+      </ng-container>
+
+      <ng-template #readonlyHistory>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-label">Percent boost</span>
+            <span class="stat-value">+{{ profile.percentBoost ?? 0 }}%</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Estimated monthly contribution</span>
+            <span class="stat-value">
+              {{ profile.estimatedMonthlyContribution != null ? ('$' + profile.estimatedMonthlyContribution) : '—' }}
+            </span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Lifetime contributions</span>
+            <span class="stat-value">${{ profile.lifetimeContributions }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Reception this year</span>
+            <span class="stat-value">${{ profile.receptionThisYear }}</span>
+          </div>
+          <div class="stat-row" *ngIf="!profile.seasonStarted">
+            <span class="stat-label">Auto-join on season start</span>
+            <span class="stat-value">{{ aidDraft.autoJoinSeasonOnStart ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</app-page-layout>

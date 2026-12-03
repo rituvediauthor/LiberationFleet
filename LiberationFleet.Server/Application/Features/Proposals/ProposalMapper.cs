@@ -297,6 +297,14 @@ public static class ProposalMapper
         };
     }
 
+    public static void ApplyCrewVoteEligibility(ProposalDetailDto dto, bool viewerVotesInCrewProposals)
+    {
+        if (!viewerVotesInCrewProposals)
+        {
+            dto.CanVote = false;
+        }
+    }
+
     public static ProposalCommentDto MapComment(
         ProposalComment comment,
         EncryptedContentEnvelope? envelope,

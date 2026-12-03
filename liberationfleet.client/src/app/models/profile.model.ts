@@ -50,6 +50,7 @@ export interface UserProfile {
   disabilityLevel: number;
   identityGroups: string[];
   needsSurvivalAid: boolean;
+  votesInCrewProposals?: boolean;
   isSurvivalThresholdRecipient: boolean;
   canToggleInNeedOff: boolean;
   inNeedToggleThreshold: number;
@@ -99,6 +100,7 @@ export interface UpdateProfileRequest {
   disabilityLevel: number;
   identityGroups: string[];
   needsSurvivalAid: boolean;
+  votesInCrewProposals?: boolean;
   encryptedLocation?: EncryptedLocation | null;
   clearLocation?: boolean;
 }

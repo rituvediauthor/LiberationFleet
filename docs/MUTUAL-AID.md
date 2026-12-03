@@ -54,6 +54,7 @@ In-season priority for LoT requests excludes active-season contributions when th
 ## Survival thresholds and catch-up
 
 - When enabled, monthly survival thresholds are created for members with `NeedsSurvivalAid`.
+- Per-recipient amount is `Ceiling(monthlyGivingCapacity × SurvivalThresholdContributionPercent / 100 / recipientCount)`. The crew setting defaults to **50%** and can be changed in Giving Season settings (direct save or proposal when approval is required).
 - Catch-up rows appear only after the crew’s monthly catch-up snapshot, and never for non-needers.
 
 ## Library of Things gifts

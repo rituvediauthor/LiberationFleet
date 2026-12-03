@@ -70,6 +70,7 @@ public class UserProfileDto
     public int DisabilityLevel { get; set; }
     public IReadOnlyList<string> IdentityGroups { get; set; } = Array.Empty<string>();
     public bool NeedsSurvivalAid { get; set; }
+    public bool VotesInCrewProposals { get; set; } = true;
     public bool IsSurvivalThresholdRecipient { get; set; }
     public bool CanToggleInNeedOff { get; set; }
     public decimal InNeedToggleThreshold { get; set; }

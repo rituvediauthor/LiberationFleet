@@ -73,6 +73,16 @@ public class VoteProposalCommandHandler(
             return new ProposalOperationResponse { Success = false, Message = accessError ?? "Access denied." };
         }
 
+        if (!proposal.FleetId.HasValue
+            && await proposalRepository.UserVotesInCrewProposalsAsync(userId, cancellationToken) == false)
+        {
+            return new ProposalOperationResponse
+            {
+                Success = false,
+                Message = "You opted out of voting on crew proposals."
+            };
+        }
+
         if (proposal.Kind is ProposalKind.CrewmateKick or ProposalKind.CrewmateSeasonKick)
         {
             var kick = await proposalRepository.GetCrewmateKickByProposalIdAsync(proposal.Id, cancellationToken);

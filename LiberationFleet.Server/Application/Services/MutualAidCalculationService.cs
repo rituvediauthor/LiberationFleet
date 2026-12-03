@@ -50,14 +50,19 @@ public static class MutualAidCalculationService
     public static decimal GetTotalMonthlyContributions(IEnumerable<decimal> estimatedMonthlyContributions) =>
         estimatedMonthlyContributions.Sum();
 
-    public static decimal GetSurvivalThresholdAmount(decimal totalMonthlyContributions, int thresholdRecipientCount)
+    public static decimal GetSurvivalThresholdAmount(
+        decimal totalMonthlyContributions,
+        int thresholdRecipientCount,
+        int contributionPercent = 50)
     {
-        if (thresholdRecipientCount <= 0)
+        if (thresholdRecipientCount <= 0 || contributionPercent <= 0)
         {
             return 0m;
         }
 
-        return CeilingToWholeDollar(totalMonthlyContributions / 2m / thresholdRecipientCount);
+        var percent = Math.Clamp(contributionPercent, 1, 100);
+        return CeilingToWholeDollar(
+            totalMonthlyContributions * (percent / 100m) / thresholdRecipientCount);
     }
 
     public static decimal GetEffectiveMemberCycleCap(decimal seasonStartCap, decimal currentCalculatedCap) =>

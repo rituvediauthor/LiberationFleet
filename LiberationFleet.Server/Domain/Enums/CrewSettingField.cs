@@ -34,5 +34,7 @@ public enum CrewSettingField
     ChangeAutoResolveTimerOnFirstReject = 27,
     AutoResolveHoursAfterFirstReject = 28,
     /// <summary>ISO 3166-1 alpha-2 country for Local postal matching.</summary>
-    CountryCode = 29
+    CountryCode = 29,
+    /// <summary>Percent of monthly giving capacity dedicated to survival thresholds (1–100).</summary>
+    SurvivalThresholdContributionPercent = 30
 }

@@ -94,9 +94,27 @@ public class MutualAidCalculationServiceTests
 
     {
 
-        // 100 / 2 / 3 = 16.666... → $17
+        // 100 * 50% / 3 = 16.666... → $17
 
         MutualAidCalculationService.GetSurvivalThresholdAmount(100m, 3).Should().Be(17m);
+
+    }
+
+
+
+    [Fact]
+
+    public void GetSurvivalThresholdAmount_UsesContributionPercent()
+
+    {
+
+        // 400 * 25% / 2 = 50
+
+        MutualAidCalculationService.GetSurvivalThresholdAmount(400m, 2, 25).Should().Be(50m);
+
+        // 300 * 100% / 2 = 150
+
+        MutualAidCalculationService.GetSurvivalThresholdAmount(300m, 2, 100).Should().Be(150m);
 
     }
 

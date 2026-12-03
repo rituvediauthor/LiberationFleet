@@ -34,11 +34,21 @@ public class EmergencyPlatformDto
     public bool IsSharedWithViewer { get; set; }
 }
 
+public class EmergencyPlatformAccountDto
+{
+    public int PlatformId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Handle { get; set; } = string.Empty;
+}
+
 public class EmergencyMiddlemanOptionDto
 {
     public int UserId { get; set; }
     public string Username { get; set; } = string.Empty;
+    /// <summary>Platform ids shared between the viewer and this intermediary.</summary>
     public IReadOnlyList<int> CommonPlatformIds { get; set; } = Array.Empty<int>();
+    /// <summary>Intermediary payment accounts for platforms shared with the viewer.</summary>
+    public IReadOnlyList<EmergencyPlatformAccountDto> PlatformAccounts { get; set; } = Array.Empty<EmergencyPlatformAccountDto>();
 }
 
 public class EmergencyRequestDetailDto

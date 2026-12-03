@@ -1,0 +1,41 @@
+<app-page-layout
+  [backButton]="backButton"
+  [primaryButton]="primaryButton"
+  [secondaryButton]="secondaryButton">
+  <p *ngIf="loading" class="state-text">Loading roles...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+
+  <div class="roles-page" *ngIf="!loading && profile">
+    <section class="section">
+      <h2>Current roles</h2>
+      <p *ngIf="profile.roles.length === 0" class="empty-text">No special roles.</p>
+      <ul class="role-list" *ngIf="profile.roles.length > 0">
+        <li *ngFor="let role of profile.roles">{{ role }}</li>
+      </ul>
+    </section>
+
+    <section class="section" *ngIf="profile.electedRoles.length > 0">
+      <h2>Demote elected roles</h2>
+      <p class="hint-text" *ngIf="profile.isSelf">
+        Select your roles below, then use Demote selected to relinquish them immediately.
+      </p>
+      <p class="hint-text" *ngIf="!profile.isSelf">
+        Select elected roles below, then use Demote selected.
+      </p>
+      <div class="elected-role-pills">
+        <button
+          type="button"
+          class="role-pill"
+          *ngFor="let elected of profile.electedRoles"
+          [class.selected]="isRoleSelected(elected.role)"
+          (click)="toggleRoleSelection(elected.role)">
+          {{ elected.displayName }}
+        </button>
+      </div>
+      <p class="hint-text" *ngIf="profile.pendingRoleChangeProposalId">
+        A role-change proposal is pending for this crewmate.
+        <a [routerLink]="['/app/crew/proposals', profile.pendingRoleChangeProposalId]">View proposal</a>
+      </p>
+    </section>
+  </div>
+</app-page-layout>

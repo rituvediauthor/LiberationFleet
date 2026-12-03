@@ -14,6 +14,22 @@ const CHAT_OR_MENTION_KINDS = new Set<NotificationKind>([
   'FleetMention'
 ]);
 
+/** Calendar / automated events — no person avatar slot. */
+const SYSTEM_NOTIFICATION_KINDS = new Set<NotificationKind>([
+  'NewSeason',
+  'NewCycle',
+  'SurvivalThresholdsRefreshed'
+]);
+
+export function isSystemNotificationKind(kind: NotificationKind): boolean {
+  return SYSTEM_NOTIFICATION_KINDS.has(kind);
+}
+
+/** Left-side avatar for person-driven notifications (default glyph when no picture). */
+export function shouldShowNotificationAvatar(item: Pick<NotificationItem, 'kind'>): boolean {
+  return !isSystemNotificationKind(item.kind);
+}
+
 export function shouldOmitNotificationActor(item: Pick<NotificationItem, 'kind' | 'actionUrl' | 'title'>): boolean {
   if (ALWAYS_ANONYMOUS_KINDS.has(item.kind)) {
     return true;

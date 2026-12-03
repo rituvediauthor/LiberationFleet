@@ -1,0 +1,55 @@
+@import url('../../../styles/settings-panel.css');
+
+.platform-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.platform-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 10px;
+  background: var(--lf-color-bg-muted);
+}
+
+.platform-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.platform-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lf-color-text-body);
+}
+
+.platform-handle {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--lf-color-text-secondary);
+  word-break: break-word;
+}
+
+.platform-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.preferred-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--lf-color-accent);
+}
+
+.readonly-check {
+  cursor: default;
+}

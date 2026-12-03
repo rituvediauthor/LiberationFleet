@@ -1,450 +1,71 @@
-<app-page-layout [backButton]="backButton" [primaryButton]="saveButton">
-  <div class="form-container" *ngIf="isLoading">
-    <p class="status-message">Loading profile...</p>
-  </div>
+<app-page-layout [backButton]="backButton">
+  <div class="profile-hub-page">
+    <p *ngIf="isLoading" class="state-text">Loading profile...</p>
+    <p *ngIf="!isLoading && loadError" class="state-text error">{{ loadError }}</p>
 
-  <div class="form-container" *ngIf="!isLoading && loadError">
-    <p class="status-message error">{{ loadError }}</p>
-  </div>
-
-  <div class="form-container" *ngIf="form && profile && !isLoading">
-    <div class="form-card">
+    <div class="profile-card" *ngIf="!isLoading && profile">
       <app-crewmate-id-card
         [username]="profile.username"
-        [avatarResourceId]="avatarResourceId"
-        [avatarPreviewUrl]="displayAvatarUrl"
+        [avatarResourceId]="profile.avatarResourceId"
+        [avatarPreviewUrl]="avatarPreviewUrl"
         [crewId]="crewId"
         [roles]="roles"
         [membershipStatus]="!!stats?.membershipStatus"
         [priorityScore]="stats?.priorityScore ?? 0"
         [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
-        [inNeedOfAid]="!!form.get('inNeedOfAid')?.value"
+        [inNeedOfAid]="!!profile.inNeedOfAid"
         [isSurvivalThresholdRecipient]="profile.isSurvivalThresholdRecipient"
+        [votesInCrewProposals]="profile.votesInCrewProposals ?? true"
+        [votesEditable]="true"
+        [votesToggleDisabled]="votesSaving"
         [crewName]="crewName"
-        [fleetName]="fleetName">
+        [fleetName]="fleetName"
+        [libraryOfThingsPriority]="profile.libraryOfThingsPriority"
+        [givingSeasonPriority]="profile.givingSeasonPriority"
+        [showAvatarEdit]="true"
+        (avatarEdit)="goTo('picture')"
+        (votesInCrewProposalsChange)="onVotesInCrewProposalsChange($event)">
       </app-crewmate-id-card>
 
-      <app-priority-score-algorithms
-        [libraryOfThings]="profile.libraryOfThingsPriority"
-        [givingSeason]="profile.givingSeasonPriority">
-      </app-priority-score-algorithms>
+      <nav class="settings-menu" aria-label="Edit profile">
+        <button type="button" class="menu-link" (click)="goTo('mutual-aid')">
+          <i class="fa-solid fa-gift menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Mutual Aid</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
 
-      <form [formGroup]="form">
-        <app-collapsible-section title="Mutual aid" [expanded]="true">
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" formControlName="inNeedOfAid">
-              In need of aid
-            </label>
-            <span class="hint-text">
-              When on, you can receive survival-threshold and concentrated cycle aid.
-            </span>
-            <span class="hint-text warning-text" *ngIf="!canToggleInNeedOff">
-              Your monthly contribution average (3 mo, excluding Library of Things) must exceed ${{ inNeedToggleThreshold }} to toggle this setting off
-            </span>
-          </div>
+        <button type="button" class="menu-link" (click)="goTo('stats')">
+          <i class="fa-solid fa-chart-simple menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">My Stats</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
 
-          <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-              <input type="checkbox" formControlName="needsSurvivalAid">
-              Needs survival aid
-            </label>
-            <span class="hint-text">
-              Survival aid is a small monthly gift to help cover basic needs. Turning this on can place you in the survival-threshold reception queue for your crew.
-            </span>
-          </div>
+        <button type="button" class="menu-link" (click)="goTo('account')">
+          <i class="fa-solid fa-user menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Account</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
 
-          <div class="form-group" *ngIf="crewId > 0">
-            <label>Payment platforms</label>
-            <p class="section-hint">Choose from platforms used by your crew, or add a custom platform.</p>
-            <app-payment-platform-editor
-              [platforms]="paymentPlatforms"
-              [platformOptions]="platformOptions"
-              [showPreferred]="true"
-              (changed)="onPaymentPlatformChange()"
-              (add)="addPaymentPlatform()"
-              (remove)="removePaymentPlatform($event)"
-              (preferredChange)="setPreferredPlatform($event)">
-            </app-payment-platform-editor>
-          </div>
+        <button type="button" class="menu-link" (click)="goTo('encryption')">
+          <i class="fa-solid fa-lock menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Encryption</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
 
-          <p class="section-hint" *ngIf="crewId <= 0">
-            Payment platforms unlock after you join a crew.
-          </p>
+        <button type="button" class="menu-link" (click)="goTo('password')">
+          <i class="fa-solid fa-key menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Password</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
 
-          <div class="form-group" *ngIf="crewId > 0">
-            <label for="estimatedMonthlyContribution">Estimated monthly contribution ($)</label>
-            <input
-              id="estimatedMonthlyContribution"
-              type="number"
-              formControlName="estimatedMonthlyContribution"
-              class="form-input"
-              min="0"
-              step="0.01">
-            <span class="hint-text">
-              Used for mutual aid season planning. $0 is allowed if you do not expect to give cash.
-              Edit further mid-season from Gift log → My giving info.
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label for="emergencyLevel">Emergency level (0–3)</label>
-            <input
-              id="emergencyLevel"
-              type="number"
-              formControlName="emergencyLevel"
-              class="form-input"
-              min="0"
-              max="3"
-              step="1"
-              [attr.aria-invalid]="isInvalid('emergencyLevel')"
-              [attr.aria-describedby]="isInvalid('emergencyLevel') ? 'emergencyLevel-hint emergencyLevel-error' : 'emergencyLevel-hint'">
-            <span class="hint-text" id="emergencyLevel-hint">{{ emergencyLevelHint }}</span>
-            <span id="emergencyLevel-error" class="error-text" role="alert" *ngIf="isInvalid('emergencyLevel')">
-              Emergency level must be between 0 and 3
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label for="peopleRepresentedCount">Number of people represented</label>
-            <input
-              id="peopleRepresentedCount"
-              type="number"
-              formControlName="peopleRepresentedCount"
-              class="form-input"
-              min="1"
-              max="99"
-              step="1"
-              [attr.aria-invalid]="isInvalid('peopleRepresentedCount')"
-              [attr.aria-describedby]="isInvalid('peopleRepresentedCount') ? 'peopleRepresentedCount-error peopleRepresentedCount-hint' : 'peopleRepresentedCount-hint'">
-            <span class="hint-text" id="peopleRepresentedCount-hint">Individuals you provide for, including partner, children, or elders. Affects priority score.</span>
-            <span id="peopleRepresentedCount-error" class="error-text" role="alert" *ngIf="isInvalid('peopleRepresentedCount')">
-              Must be between 1 and 99
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label for="disabilityLevel">Level of disability (0–3)</label>
-            <input
-              id="disabilityLevel"
-              type="number"
-              formControlName="disabilityLevel"
-              class="form-input"
-              min="0"
-              max="3"
-              step="1"
-              [attr.aria-invalid]="isInvalid('disabilityLevel')"
-              [attr.aria-describedby]="isInvalid('disabilityLevel') ? 'disabilityLevel-error disabilityLevel-hint' : 'disabilityLevel-hint'">
-            <span class="hint-text" id="disabilityLevel-hint">
-              0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
-              3 = reliance on service workers or animals for daily life. Affects priority score.
-            </span>
-            <span id="disabilityLevel-error" class="error-text" role="alert" *ngIf="isInvalid('disabilityLevel')">
-              Disability level must be between 0 and 3
-            </span>
-          </div>
-
-          <div class="form-group">
-            <label>Targeted minority groups</label>
-            <app-identity-groups-editor
-              [selected]="form.get('identityGroups')?.value || []"
-              [showHeading]="false"
-              (selectedChange)="onIdentityGroupsChange($event)">
-            </app-identity-groups-editor>
-          </div>
-        </app-collapsible-section>
-
-        <app-collapsible-section title="Crewmate stats">
-          <div class="readonly-grid" *ngIf="stats">
-            <div class="readonly-item">
-              <span class="readonly-label">Sacrifices last season</span>
-              <span class="readonly-value">{{ stats.sacrificeCountLastSeason }}</span>
-              <span class="hint-text">Explains your percent boost this season (+10% per sacrifice).</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">Sacrifices this season</span>
-              <span class="readonly-value">{{ stats.sacrificeCountThisSeason }}</span>
-              <span class="hint-text">Emergency responses this season; become next season’s percent boost.</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">Avg. monthly contributions (3 mo)</span>
-              <span class="readonly-value">${{ stats.averageMonthlyContributions }}</span>
-              <span class="hint-text">Last three completed calendar months of gifts, excluding Library of Things; emergency aid is included. The current month is not counted. Months before joining the season use your estimate; completed months after joining with no gifts count as $0.</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">Lifetime contributions</span>
-              <span class="readonly-value">${{ stats.lifetimeContributions }}</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">Reception this year</span>
-              <span class="readonly-value">${{ stats.receptionThisYear }}</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">Percent boost</span>
-              <span class="readonly-value">+{{ stats.percentBoost }}%</span>
-              <span class="hint-text">From sacrifices last season; multiplies your priority score.</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">App donations {{ stats.previousTaxYear || (currentYear - 1) }}</span>
-              <span class="readonly-value">${{ stats.donationsPreviousTaxYearUsd ?? 0 }}</span>
-            </div>
-            <div class="readonly-item">
-              <span class="readonly-label">App donations {{ stats.currentTaxYear || currentYear }}</span>
-              <span class="readonly-value">${{ stats.donationsCurrentTaxYearUsd ?? 0 }}</span>
-            </div>
-          </div>
-
-          <p class="section-hint donation-hint">
-            App donations support Liberation Fleet (hosting/development), not crew mutual aid.
-            <a href="/app/donate" (click)="goToDonate($event)">Donate</a>
-          </p>
-          <p class="hint-text priority-hint">
-            Live mutual-aid priority is on your Crewmate ID. Organizers use −1 for Giving Season cycle order so they receive concentrated aid last when in need. Library of Things uses the full formula as if you were not the organizer. Not-in-need members leave the active concentrated-aid queue without changing the formula score.
-          </p>
-        </app-collapsible-section>
-
-        <section class="section avatar-section">
-          <h2>Profile picture</h2>
-          <p class="section-hint">
-            One image. Encrypted with your personal key until you join a crew, then with your crew key.
-            It will not appear in crew spaces until you have file attachment privileges.
-          </p>
-
-          <div class="avatar-actions" *ngIf="displayAvatarUrl && (canEditAvatar || avatarResourceId)">
-            <button type="button" class="text-btn" (click)="clearAvatar()">Remove</button>
-          </div>
-
-          <app-proposal-attachment-picker
-            *ngIf="canEditAvatar"
-            [attachments]="avatarAttachments"
-            [allowedKinds]="['image']"
-            [maxAttachments]="1"
-            [allowAudioRecording]="false"
-            [showEncryptToggle]="false"
-            (attachmentsChange)="onAvatarAttachmentsChange()">
-          </app-proposal-attachment-picker>
-
-          <p class="hint-text" *ngIf="!canEditAvatar">
-            Unlock encryption to upload or view your profile picture.
-          </p>
-        </section>
-
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            type="text"
-            formControlName="username"
-            class="form-input"
-            [maxlength]="usernameMaxLength"
-            [attr.aria-invalid]="isInvalid('username')"
-            [attr.aria-describedby]="isInvalid('username') ? 'username-error username-hint' : 'username-hint'">
-          <app-char-counter [current]="form.get('username')?.value?.length || 0" [max]="usernameMaxLength"></app-char-counter>
-          <span class="hint-text" id="username-hint">Letters and numbers only. Must be unique across the platform.</span>
-          <span id="username-error" class="error-text" role="alert" *ngIf="isInvalid('username')">
-            <ng-container *ngIf="form.get('username')?.hasError('required')">Username is required</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('minlength')">Username must be at least 3 characters</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('pattern')">Username may contain letters and numbers only</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('usernameReserved')">That username is not allowed</ng-container>
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            class="form-input"
-            [attr.aria-invalid]="isInvalid('email')"
-            [attr.aria-describedby]="isInvalid('email') ? 'email-error' : null">
-          <span id="email-error" class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('required')">
-            Email is required
-          </span>
-          <span class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('email')">
-            Enter a valid email address
-          </span>
-        </div>
-
-        <div class="form-group">
-          <app-country-select
-            [countryCode]="form.get('countryCode')?.value"
-            (countryCodeChange)="onCountryCodeChange($event)"
-            [required]="hasPostalCode"
-            [showError]="countryRequiredForPostalError"
-            errorText="Select a country when a postal code is set."
-            hint="Encrypted on your device. Used only when you search for Local crews, fleets, or postal-gated offerings — others cannot find you by location.">
-          </app-country-select>
-        </div>
-
-        <div class="form-group">
-          <label for="zipCode">Postal code</label>
-          <input
-            id="zipCode"
-            type="text"
-            formControlName="zipCode"
-            class="form-input"
-            maxlength="20"
-            autocomplete="postal-code"
-            placeholder="Optional"
-            [attr.aria-invalid]="isInvalid('zipCode')"
-            [attr.aria-describedby]="isInvalid('zipCode') ? 'zipCode-error zipCode-hint' : 'zipCode-hint'">
-          <span class="hint-text" id="zipCode-hint">
-            Encrypted with your recovery key. Unlock encryption to view or save. Used one-way for Local search and offering access — you cannot be discovered by postal code.
-          </span>
-          <span id="zipCode-error" class="error-text" role="alert" *ngIf="isInvalid('zipCode')">
-            Enter a postal code of 2–12 letters or digits (spaces and hyphens OK), or leave blank
-          </span>
-        </div>
-
-        <section class="section encryption-section">
-          <h2>Encryption</h2>
-          <p class="section-hint">
-            Your 12-word recovery key decrypts crew posts, proposals, and encrypted gift messages.
-            It is separate from your login password.
-          </p>
-
-          <div class="form-group checkbox-group encryption-toggle">
-            <label class="checkbox-label">
-              <input
-                type="checkbox"
-                [checked]="encryptionUnlocked"
-                [disabled]="encryptionToggleBusy"
-                (change)="onEncryptionUnlockedToggle($event)">
-              Unlocked on this device
-            </label>
-            <span class="hint-text">
-              When checked, encryption stays unlocked and your recovery key can be saved on this device.
-              Uncheck to lock encryption and delete the key from this device.
-            </span>
-          </div>
-
-          <button
-            type="button"
-            class="text-btn"
-            [disabled]="!encryptionUnlocked || rotatingRecoveryKey"
-            (click)="startRecoveryKeyRotation()">
-            Generate new recovery key
-          </button>
-        </section>
-
-      </form>
-
-      <section class="section password-section" [formGroup]="passwordForm" autocomplete="off">
-        <h2>Password</h2>
-        <p class="section-hint">
-          Leave blank to keep your current password. Fill all three fields to change it when you save.
-        </p>
-
-        <div class="form-group">
-          <label for="currentPassword">Current password</label>
-          <input
-            id="currentPassword"
-            type="password"
-            formControlName="currentPassword"
-            class="form-input"
-            name="profile-current-password"
-            autocomplete="off"
-            [attr.aria-invalid]="isPasswordInvalid('currentPassword')"
-            [attr.aria-describedby]="isPasswordInvalid('currentPassword') ? 'currentPassword-error' : null">
-          <span
-            id="currentPassword-error"
-            class="error-text"
-            role="alert"
-            *ngIf="passwordForm.hasError('passwordIncomplete') && passwordForm.touched && !passwordForm.get('currentPassword')?.value">
-            Current password is required to change your password.
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="newPassword">New password</label>
-          <input
-            id="newPassword"
-            type="password"
-            formControlName="newPassword"
-            class="form-input"
-            name="profile-new-password"
-            autocomplete="new-password"
-            [attr.aria-invalid]="isPasswordInvalid('newPassword')"
-            [attr.aria-describedby]="isPasswordInvalid('newPassword') ? 'password-requirements newPassword-error' : 'password-requirements'">
-          <ul
-            class="password-requirements"
-            id="password-requirements"
-            *ngIf="passwordForm.get('newPassword')?.value || passwordForm.get('newPassword')?.touched">
-            <li [class.met]="hasPasswordRequirement('length')">At least 8 characters</li>
-            <li [class.met]="hasPasswordRequirement('uppercase')">One uppercase letter</li>
-            <li [class.met]="hasPasswordRequirement('lowercase')">One lowercase letter</li>
-            <li [class.met]="hasPasswordRequirement('number')">One number</li>
-            <li [class.met]="hasPasswordRequirement('special')">One special character</li>
-          </ul>
-          <span
-            id="newPassword-error"
-            class="error-text"
-            role="alert"
-            *ngIf="isPasswordInvalid('newPassword') && passwordForm.get('newPassword')?.hasError('passwordStrength')">
-            Password does not meet the requirements.
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="confirmPassword">Confirm new password</label>
-          <input
-            id="confirmPassword"
-            type="password"
-            formControlName="confirmPassword"
-            class="form-input"
-            name="profile-confirm-password"
-            autocomplete="new-password"
-            [attr.aria-invalid]="isPasswordInvalid('confirmPassword') || (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched)"
-            [attr.aria-describedby]="(isPasswordInvalid('confirmPassword') || passwordForm.hasError('passwordMismatch')) && passwordForm.get('confirmPassword')?.touched ? 'confirmPassword-error' : null">
-          <span
-            id="confirmPassword-error"
-            class="error-text"
-            role="alert"
-            *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched">
-            Passwords do not match.
-          </span>
-          <span
-            class="error-text"
-            role="alert"
-            *ngIf="passwordForm.hasError('passwordIncomplete') && passwordForm.get('confirmPassword')?.touched && !passwordForm.get('confirmPassword')?.value">
-            Confirm your new password.
-          </span>
-        </div>
-      </section>
+        <button type="button" class="menu-link" (click)="goTo('danger')">
+          <i class="fa-solid fa-triangle-exclamation menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Danger Zone</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </nav>
 
       <button type="button" class="logout-btn" (click)="onLogout()">Log out</button>
-
-      <section class="danger-zone" aria-labelledby="danger-zone-heading">
-        <h2 id="danger-zone-heading">Danger zone</h2>
-        <p class="section-hint">
-          Deleting your account removes you from your crew and fleet and permanently disables sign-in with this profile.
-        </p>
-        <button type="button" class="delete-account-btn" (click)="openDeleteAccountDialog()">
-          Delete account
-        </button>
-      </section>
     </div>
   </div>
 </app-page-layout>
-
-<app-delete-account-dialog
-  [visible]="showDeleteAccountDialog"
-  [errorMessage]="deleteAccountError"
-  [deleting]="deletingAccount"
-  (confirmed)="onDeleteAccountConfirmed($event)"
-  (dismissed)="onDeleteAccountDismissed()">
-</app-delete-account-dialog>
-
-<app-recovery-key-display
-  [visible]="showRecoveryKeyModal"
-  [recoveryPhrase]="pendingRecoveryPhrase"
-  title="Save your new recovery key"
-  confirmLabel="I have saved this recovery key in a safe place"
-  (confirmed)="onRecoveryKeyRotationConfirmed($event)">
-</app-recovery-key-display>
-
-<app-crypto-unlock-dialog
-  [visible]="showUnlockDialog"
-  (unlocked)="onEncryptionUnlockDialogCompleted()">
-</app-crypto-unlock-dialog>

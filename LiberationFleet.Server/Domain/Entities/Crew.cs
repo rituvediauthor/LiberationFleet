@@ -35,6 +35,10 @@ public class Crew
     /// <summary>UTC calendar month of the last survival-threshold monthly refresh announcement.</summary>
     public int SurvivalThresholdRefreshMonth { get; set; }
     public bool AllowSurvivalThresholds { get; set; } = true;
+    /// <summary>
+    /// Percent of monthly giving capacity dedicated to survival thresholds (1–100). Default 50.
+    /// </summary>
+    public int SurvivalThresholdContributionPercent { get; set; } = 50;
     public bool RequireApprovalForEdits { get; set; } = true;
     /// <summary>
     /// When the approval timer expires with equal approve/reject counts (any tie),

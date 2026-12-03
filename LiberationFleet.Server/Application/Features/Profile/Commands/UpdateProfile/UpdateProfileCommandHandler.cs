@@ -108,6 +108,7 @@ public class UpdateProfileCommandHandler : IRequestHandler<UpdateProfileCommand,
             user.DisabilityLevel = request.DisabilityLevel;
             user.IdentityGroups = IdentityGroupKeys.Serialize(request.IdentityGroups);
             user.NeedsSurvivalAid = request.NeedsSurvivalAid;
+            user.VotesInCrewProposals = request.VotesInCrewProposals;
 
             await _userRepository.UpdateAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -151,6 +152,7 @@ public class UpdateProfileCommandHandler : IRequestHandler<UpdateProfileCommand,
         user.DisabilityLevel = request.DisabilityLevel;
         user.IdentityGroups = IdentityGroupKeys.Serialize(request.IdentityGroups);
         user.NeedsSurvivalAid = request.NeedsSurvivalAid;
+        user.VotesInCrewProposals = request.VotesInCrewProposals;
 
         var paymentPlatforms = request.PaymentPlatforms
             .Where(p => !string.IsNullOrWhiteSpace(p.Handle)

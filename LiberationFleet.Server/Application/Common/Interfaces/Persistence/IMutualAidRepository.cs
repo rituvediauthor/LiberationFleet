@@ -82,6 +82,20 @@ public interface IMutualAidRepository
         DateTime? before = null,
         CancellationToken cancellationToken = default);
     Task<decimal> GetCrewLifetimeContributionsAsync(int crewId, DateTime? before = null, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Lifetime verified gift totals for a crew, split into Giving Season (non-LoT), LoT, and cross-crew giving by home members.
+    /// </summary>
+    Task<(decimal GivingSeasonContributions, decimal LibraryOfThingsContributions, decimal CrossCrewGiving)> GetCrewIdCardContributionStatsAsync(
+        int crewId,
+        CancellationToken cancellationToken = default);
+    /// <summary>Sum of EmergencyLevel for active (non-banned) members of a crew, including placeholders.</summary>
+    Task<(int MemberCount, int EmergencyLevelSum)> GetCrewEmergencyAggregateAsync(
+        int crewId,
+        CancellationToken cancellationToken = default);
+    /// <summary>Fleet-wide aggregates across all crews in the fleet (plus no-crew members for emergency/count).</summary>
+    Task<(int MemberCount, int EmergencyLevelSum, decimal GivingSeasonContributions, decimal LibraryOfThingsContributions)> GetFleetIdCardStatsAsync(
+        int fleetId,
+        CancellationToken cancellationToken = default);
     Task<bool> HasContributedSinceAsync(int userId, int crewId, DateTime since, DateTime? until = null, CancellationToken cancellationToken = default);
     Task<DateTime?> GetPreviousSeasonStartDateAsync(int crewId, DateTime currentSeasonStart, CancellationToken cancellationToken = default);
     Task<int> GetNextThresholdOrderPositionAsync(int crewId, CancellationToken cancellationToken = default);

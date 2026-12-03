@@ -75,6 +75,11 @@ public static class CrewmateAidStatChangeDescriber
         foreach (var item in changes.Where(c => c.Field != CrewmateAidStatField.SeasonAccounting))
         {
             AppendScalarChange(sb, item, current);
+            var purpose = BuildPurpose(item.Field);
+            if (!string.IsNullOrEmpty(purpose))
+            {
+                sb.AppendLine($"  {purpose}");
+            }
         }
 
         var seasonItem = changes.FirstOrDefault(c => c.Field == CrewmateAidStatField.SeasonAccounting);
@@ -119,6 +124,28 @@ public static class CrewmateAidStatChangeDescriber
             or CrewmateAidStatField.DisabilityLevel
             or CrewmateAidStatField.PeopleRepresentedCount
             or CrewmateAidStatField.PaymentPlatforms;
+
+    public static string BuildPurpose(CrewmateAidStatField field) =>
+        field switch
+        {
+            CrewmateAidStatField.InNeedOfAid =>
+                "Determines whether this crewmate can receive survival-threshold and concentrated cycle aid.",
+            CrewmateAidStatField.NeedsSurvivalAid =>
+                "Eligible for a small monthly survival-threshold gift from the crew’s dedicated percent of monthly giving capacity.",
+            CrewmateAidStatField.EmergencyLevel =>
+                "How close the crewmate is to debilitating hardship from insufficient finances (0–3).",
+            CrewmateAidStatField.DisabilityLevel =>
+                "Degree of hardship and dependency due to disability (0–3).",
+            CrewmateAidStatField.PeopleRepresentedCount =>
+                "Number of people this crewmate helps provide for, including themself.",
+            CrewmateAidStatField.PaymentPlatforms =>
+                "Platforms used to send or receive gifts.",
+            CrewmateAidStatField.EstimatedMonthlyContribution =>
+                "Used for mutual aid season planning and capacity.",
+            CrewmateAidStatField.PercentBoost =>
+                "Priority score percent boost for this season (from prior-season emergency sacrifices).",
+            _ => string.Empty
+        };
 
     private static void AppendScalarChange(
         StringBuilder sb,

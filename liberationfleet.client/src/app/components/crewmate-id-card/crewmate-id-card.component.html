@@ -5,19 +5,29 @@
 
   <div class="id-card-main">
     <div class="id-card-identity">
-      <img
-        *ngIf="avatarPreviewUrl"
-        class="id-card-avatar-img"
-        [src]="avatarPreviewUrl"
-        [alt]="username + ' avatar'">
-      <app-user-avatar
-        *ngIf="!avatarPreviewUrl"
-        [resourceId]="avatarResourceId"
-        [crewId]="crewId || null"
-        [fallbackInitial]="username"
-        size="lg"
-        [alt]="username + ' avatar'">
-      </app-user-avatar>
+      <div class="id-card-avatar-wrap">
+        <img
+          *ngIf="avatarPreviewUrl"
+          class="id-card-avatar-img"
+          [src]="avatarPreviewUrl"
+          [alt]="username + ' avatar'">
+        <app-user-avatar
+          *ngIf="!avatarPreviewUrl"
+          [resourceId]="avatarResourceId"
+          [crewId]="crewId || null"
+          [fallbackInitial]="username"
+          size="lg"
+          [alt]="username + ' avatar'">
+        </app-user-avatar>
+        <button
+          *ngIf="showAvatarEdit"
+          type="button"
+          class="avatar-edit-btn"
+          aria-label="Edit profile picture"
+          (click)="avatarEdit.emit()">
+          <i class="fa-solid fa-pen" aria-hidden="true"></i>
+        </button>
+      </div>
 
       <div class="id-card-name-block">
         <h2 class="id-card-username">{{ username }}</h2>
@@ -26,11 +36,44 @@
     </div>
 
     <dl class="id-card-fields">
-      <div class="id-card-field">
+      <div class="id-card-field id-card-field-membership">
         <dt>Membership</dt>
-        <dd>{{ activeInactive(membershipStatus) }}</dd>
+        <dd>{{ membershipDisplay }}</dd>
+        <div class="membership-actions" *ngIf="showHonoraryPromote || showHonoraryRevert">
+          <button
+            *ngIf="showHonoraryPromote"
+            type="button"
+            class="hm-action-btn"
+            [disabled]="honoraryActionDisabled"
+            (click)="onHonoraryPromote()">
+            {{ honoraryPromoteLabel }}
+          </button>
+          <button
+            *ngIf="showHonoraryRevert"
+            type="button"
+            class="hm-action-btn"
+            [disabled]="honoraryActionDisabled"
+            (click)="onHonoraryRevert()">
+            Revert HM status
+          </button>
+          <button
+            type="button"
+            class="field-info-btn"
+            aria-label="About honorary membership"
+            (click)="openHonoraryInfo()">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
-      <div class="id-card-field">
+      <div class="id-card-field id-card-field-priority">
+        <button
+          *ngIf="showPriorityInfoButton"
+          type="button"
+          class="priority-info-btn"
+          aria-label="Priority score breakdown"
+          (click)="openPriorityInfo()">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        </button>
         <dt>Priority score</dt>
         <dd>{{ priorityScoreDisplay }}</dd>
       </div>
@@ -46,6 +89,28 @@
         <dt>Survival threshold recipient</dt>
         <dd>{{ yesNo(isSurvivalThresholdRecipient) }}</dd>
       </div>
+      <div class="id-card-field id-card-field-votes">
+        <button
+          type="button"
+          class="field-info-btn votes-info-btn"
+          aria-label="About votes in crew proposals"
+          (click)="openVotesInfo()">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        </button>
+        <dt>Votes in crew proposals</dt>
+        <dd *ngIf="!votesEditable">{{ yesNo(votesInCrewProposals) }}</dd>
+        <dd *ngIf="votesEditable" class="votes-toggle-dd">
+          <label class="votes-toggle">
+            <input
+              type="checkbox"
+              [ngModel]="!!votesInCrewProposals"
+              [disabled]="votesToggleDisabled"
+              (ngModelChange)="onVotesToggle($event)"
+              aria-label="Votes in crew proposals">
+            <span>{{ votesInCrewProposals ? 'Yes' : 'No' }}</span>
+          </label>
+        </dd>
+      </div>
       <div class="id-card-field">
         <dt>Crew</dt>
         <dd>{{ crewName?.trim() || '—' }}</dd>
@@ -57,3 +122,79 @@
     </dl>
   </div>
 </article>
+
+<div
+  class="priority-info-backdrop"
+  *ngIf="priorityInfoOpen"
+  (click)="onPriorityBackdropClick($event)">
+  <div
+    class="priority-info-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="priority-info-title"
+    [appAccessibleDialog]="priorityInfoOpen"
+    [appAccessibleDialogEscape]="closePriorityInfoBound">
+    <div class="priority-info-header">
+      <h2 id="priority-info-title">Priority score breakdown</h2>
+      <button type="button" class="priority-info-close" aria-label="Close" (click)="closePriorityInfo()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <app-priority-score-algorithms
+      [libraryOfThings]="libraryOfThingsPriority"
+      [givingSeason]="givingSeasonPriority">
+    </app-priority-score-algorithms>
+    <button type="button" class="priority-info-dismiss" (click)="closePriorityInfo()">Close</button>
+  </div>
+</div>
+
+<div
+  class="priority-info-backdrop"
+  *ngIf="honoraryInfoOpen"
+  (click)="onHonoraryBackdropClick($event)">
+  <div
+    class="priority-info-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="honorary-info-title"
+    [appAccessibleDialog]="honoraryInfoOpen"
+    [appAccessibleDialogEscape]="closeHonoraryInfoBound">
+    <div class="priority-info-header">
+      <h2 id="honorary-info-title">Honorary membership</h2>
+      <button type="button" class="priority-info-close" aria-label="Close" (click)="closeHonoraryInfo()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="honorary-info-copy">
+      Honorary membership is for elderly, disabled, or otherwise incapable contributors the crew agrees
+      to fully include in aid and the Library of Things even below the contribution floor.
+    </p>
+    <button type="button" class="priority-info-dismiss" (click)="closeHonoraryInfo()">Close</button>
+  </div>
+</div>
+
+<div
+  class="priority-info-backdrop"
+  *ngIf="votesInfoOpen"
+  (click)="onVotesBackdropClick($event)">
+  <div
+    class="priority-info-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="votes-info-title"
+    [appAccessibleDialog]="votesInfoOpen"
+    [appAccessibleDialogEscape]="closeVotesInfoBound">
+    <div class="priority-info-header">
+      <h2 id="votes-info-title">Votes in crew proposals</h2>
+      <button type="button" class="priority-info-close" aria-label="Close" (click)="closeVotesInfo()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="honorary-info-copy">
+      When on, this crewmate counts as an eligible voter for crew proposals (including majority
+      thresholds and auto-resolve timing). When off, crew proposals ignore them for eligible-voter
+      counts and they cannot cast votes. They can still create proposals if they otherwise have permission.
+    </p>
+    <button type="button" class="priority-info-dismiss" (click)="closeVotesInfo()">Close</button>
+  </div>
+</div>

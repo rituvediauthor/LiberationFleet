@@ -21,7 +21,10 @@ import {
   isCrewJoinRequestApprovedNotification,
   isPendingCrewJoinSwitchOffer
 } from '../../utils/crew-join-approval.util';
-import { shouldOmitNotificationActor } from '../../utils/notification-actor-privacy.util';
+import {
+  shouldOmitNotificationActor,
+  shouldShowNotificationAvatar
+} from '../../utils/notification-actor-privacy.util';
 
 @Component({
   selector: 'app-notifications',
@@ -70,12 +73,14 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
-  /** Avatars only for notifications that have a known non-anonymous actor picture. */
+  /** Person-driven notifications get a left avatar; system kinds (season/cycle/etc.) do not. */
   showActorAvatar(item: NotificationItem): boolean {
-    if (shouldOmitNotificationActor(item)) {
-      return false;
-    }
-    return !!item.actorUserId && !!item.actorAvatarResourceId?.trim();
+    return shouldShowNotificationAvatar(item);
+  }
+
+  /** Hide the decrypted picture for anonymous proposal/chat actors (default glyph instead). */
+  isAnonymousActor(item: NotificationItem): boolean {
+    return shouldOmitNotificationActor(item);
   }
 
   isPendingSwitchOffer(item: NotificationItem): boolean {

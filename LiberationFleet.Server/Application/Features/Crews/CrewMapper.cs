@@ -12,7 +12,13 @@ public static class CrewMapper
         decimal monthlyGivingCapacity = 0m,
         decimal libraryPriorityAverage = 0m,
         int[]? libraryPriorityTierCounts = null,
-        int[]? homeCrewLibraryPriorityTierCounts = null) => new()
+        int[]? homeCrewLibraryPriorityTierCounts = null,
+        decimal givingSeasonContributions = 0m,
+        decimal libraryOfThingsContributions = 0m,
+        decimal crossCrewGiving = 0m,
+        int emergencyMemberCount = 0,
+        int emergencyLevelSum = 0,
+        int survivalThresholdRecipientCount = 0) => new()
     {
         Id = crew.Id,
         Name = crew.Name,
@@ -24,6 +30,8 @@ public static class CrewMapper
         AllowedZipCodes = AllowedZipCodeSync.GetCrewZips(crew).ToList(),
         JoinCode = crew.JoinCode,
         AllowSurvivalThresholds = crew.AllowSurvivalThresholds,
+        SurvivalThresholdContributionPercent = crew.SurvivalThresholdContributionPercent,
+        SurvivalThresholdRecipientCount = survivalThresholdRecipientCount,
         RequireApprovalForEdits = crew.RequireApprovalForEdits,
         DuoVoteTimeoutMode = crew.DuoVoteTimeoutMode.ToString(),
         AutoResolveOverTime = crew.AutoResolveOverTime,
@@ -54,6 +62,12 @@ public static class CrewMapper
         LibraryPriorityTierCounts = libraryPriorityTierCounts ?? [0, 0, 0, 0, 0, 0],
         HomeCrewLibraryPriorityTierCounts = homeCrewLibraryPriorityTierCounts
             ?? libraryPriorityTierCounts
-            ?? [0, 0, 0, 0, 0, 0]
+            ?? [0, 0, 0, 0, 0, 0],
+        GivingSeasonContributions = givingSeasonContributions,
+        LibraryOfThingsContributions = libraryOfThingsContributions,
+        TotalContributions = givingSeasonContributions + libraryOfThingsContributions,
+        CrossCrewGiving = crossCrewGiving,
+        EmergencyMemberCount = emergencyMemberCount,
+        EmergencyLevelSum = emergencyLevelSum
     };
 }

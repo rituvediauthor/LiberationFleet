@@ -58,6 +58,7 @@ public class CrewsController : ControllerBase
             body.CountryCode,
             body.AllowedZipCodes,
             body.AllowSurvivalThresholds,
+            body.SurvivalThresholdContributionPercent,
             body.RequireApprovalForEdits,
             body.DuoVoteTimeoutMode,
             body.AutoResolveOverTime,

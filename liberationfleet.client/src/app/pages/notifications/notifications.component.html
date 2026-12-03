@@ -32,7 +32,8 @@
         <app-user-avatar
           *ngIf="showActorAvatar(item)"
           class="notification-avatar"
-          [resourceId]="item.actorAvatarResourceId"
+          [resourceId]="isAnonymousActor(item) ? null : item.actorAvatarResourceId"
+          [anonymous]="isAnonymousActor(item)"
           [crewId]="crewId || null"
           size="sm"
           alt="">

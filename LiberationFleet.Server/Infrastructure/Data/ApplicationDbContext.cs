@@ -148,6 +148,7 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.Property(e => e.DisplayName).HasMaxLength(256);
             entity.Property(e => e.PasswordHash).IsRequired();
             entity.Property(e => e.InNeedOfAid).HasDefaultValue(true);
+            entity.Property(e => e.VotesInCrewProposals).HasDefaultValue(true);
             entity.Property(e => e.IsUnclaimedPlaceholder).HasDefaultValue(false);
             entity.Property(e => e.IsCrewGiftRecipient).HasDefaultValue(false);
             entity.Property(e => e.PercentBonus).HasDefaultValue(0);
@@ -283,6 +284,7 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.Property(e => e.SurvivalThresholdRefreshYear).HasDefaultValue(0);
             entity.Property(e => e.SurvivalThresholdRefreshMonth).HasDefaultValue(0);
             entity.Property(e => e.AllowSurvivalThresholds).HasDefaultValue(true);
+            entity.Property(e => e.SurvivalThresholdContributionPercent).HasDefaultValue(50);
             entity.Property(e => e.RequireApprovalForEdits).HasDefaultValue(true);
             entity.Property(e => e.DuoVoteTimeoutMode)
                 .HasDefaultValue(DuoVoteTimeoutMode.AutoReject)

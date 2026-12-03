@@ -1,0 +1,139 @@
+.entity-id-card {
+  margin-bottom: 20px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--lf-color-accent) 10%, var(--lf-color-bg-surface)) 0%,
+      var(--lf-color-bg-surface) 42%,
+      var(--lf-color-bg-muted) 100%
+    );
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.id-card-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--lf-color-accent) 18%, var(--lf-color-bg-surface));
+  border-bottom: 1px solid var(--lf-color-border);
+}
+
+.id-card-banner-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lf-color-text-secondary);
+}
+
+.id-card-main {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.id-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.id-card-avatar-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.id-card-avatar-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--lf-color-border);
+  background: var(--lf-color-bg-muted);
+  display: block;
+}
+
+.avatar-edit-btn {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--lf-color-bg-surface);
+  border-radius: 50%;
+  background: var(--lf-color-accent);
+  color: var(--lf-color-text-inverse);
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.avatar-edit-btn:hover {
+  filter: brightness(1.06);
+}
+
+.avatar-edit-btn:focus-visible {
+  outline: var(--lf-focus-ring-width, 3px) solid var(--lf-focus-ring-color, var(--lf-color-accent-strong));
+  outline-offset: 2px;
+}
+
+.id-card-name-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.id-card-username {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--lf-color-text-body);
+  word-break: break-word;
+}
+
+.id-card-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+
+.id-card-field {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lf-color-bg-surface) 80%, transparent);
+  border: 1px solid var(--lf-color-border);
+}
+
+.id-card-field-wide {
+  grid-column: 1 / -1;
+}
+
+.id-card-field dt {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lf-color-text-secondary);
+}
+
+.id-card-field dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lf-color-text-body);
+  word-break: break-word;
+}

@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<LibraryPriorityTierService>();
         services.AddScoped<LibraryMemberCleanupService>();
         services.AddScoped<NotificationService>();
+        services.AddScoped<NotificationAvatarHydrator>();
         services.AddScoped<ActionRequiredNotificationLiveness>();
         services.AddScoped<NotificationBadgeSummaryService>();
         services.AddScoped<ContentMentionService>();

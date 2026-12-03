@@ -832,7 +832,10 @@ public class EmergencySplitService(
         var participants = await mutualAidRepository.GetSeasonParticipantsAsync(crew.Id, cancellationToken);
         var totalMonthly = await mutualAidService.GetCrewMonthlyGivingCapacityAsync(crew.Id, cancellationToken);
         var thresholdRecipients = participants.Count(p => p.User.NeedsSurvivalAid);
-        var survivalAmount = MutualAidCalculationService.GetSurvivalThresholdAmount(totalMonthly, thresholdRecipients);
+        var survivalAmount = MutualAidCalculationService.GetSurvivalThresholdAmount(
+            totalMonthly,
+            thresholdRecipients,
+            crew.SurvivalThresholdContributionPercent);
 
         var liveMemberCap = MutualAidCalculationService.GetMemberCycleCap(crew, totalMonthly);
         var liveNonMemberCap = MutualAidCalculationService.GetNonMemberCycleCap(crew, totalMonthly);

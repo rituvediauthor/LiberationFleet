@@ -1,0 +1,21 @@
+<app-page-layout [backButton]="backButton">
+  <div class="profile-child-page">
+    <section class="panel">
+      <h2 class="panel-title" style="color: var(--lf-color-danger)">Danger zone</h2>
+      <p class="panel-hint">
+        Deleting your account removes you from your crew and fleet and permanently disables sign-in with this profile.
+      </p>
+      <button type="button" class="delete-account-btn" (click)="openDeleteAccountDialog()">
+        Delete account
+      </button>
+    </section>
+  </div>
+</app-page-layout>
+
+<app-delete-account-dialog
+  [visible]="showDeleteAccountDialog"
+  [errorMessage]="deleteAccountError"
+  [deleting]="deletingAccount"
+  (confirmed)="onDeleteAccountConfirmed($event)"
+  (dismissed)="onDeleteAccountDismissed()">
+</app-delete-account-dialog>

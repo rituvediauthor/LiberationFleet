@@ -1,6 +1,19 @@
-import { shouldOmitNotificationActor, stripAnonymousNotificationActor } from './notification-actor-privacy.util';
+import {
+  isSystemNotificationKind,
+  shouldOmitNotificationActor,
+  shouldShowNotificationAvatar,
+  stripAnonymousNotificationActor
+} from './notification-actor-privacy.util';
 
 describe('notification-actor-privacy.util', () => {
+  it('treats season/cycle/survival refresh as system notifications without avatars', () => {
+    expect(isSystemNotificationKind('NewSeason')).toBeTrue();
+    expect(isSystemNotificationKind('NewCycle')).toBeTrue();
+    expect(isSystemNotificationKind('SurvivalThresholdsRefreshed')).toBeTrue();
+    expect(shouldShowNotificationAvatar({ kind: 'NewSeason' })).toBeFalse();
+    expect(shouldShowNotificationAvatar({ kind: 'NewGiftComment' })).toBeTrue();
+  });
+
   it('omits actor identity for proposal notifications', () => {
     expect(shouldOmitNotificationActor({
       kind: 'NewProposal',

@@ -1,0 +1,47 @@
+<app-page-layout [backButton]="backButton">
+  <div class="profile-child-page">
+    <section class="panel">
+      <h2 class="panel-title">Encryption</h2>
+      <p class="panel-hint">
+        Your 12-word recovery key decrypts crew posts, proposals, and encrypted gift messages.
+        It is separate from your login password.
+      </p>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [checked]="encryptionUnlocked"
+            [disabled]="encryptionToggleBusy"
+            (change)="onEncryptionUnlockedToggle($event)">
+          Unlocked on this device
+        </label>
+        <span class="hint-text">
+          When checked, encryption stays unlocked and your recovery key can be saved on this device.
+          Uncheck to lock encryption and delete the key from this device.
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="text-btn"
+        [disabled]="!encryptionUnlocked || rotatingRecoveryKey"
+        (click)="startRecoveryKeyRotation()">
+        Generate new recovery key
+      </button>
+    </section>
+  </div>
+</app-page-layout>
+
+<app-recovery-key-display
+  [visible]="showRecoveryKeyModal"
+  [recoveryPhrase]="pendingRecoveryPhrase"
+  title="Save your new recovery key"
+  confirmLabel="I have saved this recovery key in a safe place"
+  (confirmed)="onRecoveryKeyRotationConfirmed($event)">
+</app-recovery-key-display>
+
+<app-crypto-unlock-dialog
+  [visible]="showUnlockDialog"
+  (unlocked)="onEncryptionUnlockDialogCompleted()">
+</app-crypto-unlock-dialog>

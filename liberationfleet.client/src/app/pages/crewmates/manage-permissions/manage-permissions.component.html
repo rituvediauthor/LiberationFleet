@@ -1,0 +1,63 @@
+<app-page-layout [backButton]="backButton" [primaryButton]="primaryButton">
+  <p *ngIf="loading" class="state-text">Loading permissions...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+
+  <div class="permissions-page" *ngIf="!loading && profile">
+    <section class="section">
+      <h2>Current status</h2>
+      <div class="stat-list">
+        <div class="stat-row">
+          <span class="stat-label">Crewmate tenure</span>
+          <span class="stat-value">{{ profile.crewmateTenureDays }} day{{ profile.crewmateTenureDays === 1 ? '' : 's' }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Can attach files to crew content</span>
+          <span class="stat-value">{{ profile.canAttachFilesToCrewContent ? 'Yes' : 'No' }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Can create proposals</span>
+          <span class="stat-value">{{ profile.canCreateCrewProposals ? 'Yes' : 'No' }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" *ngIf="canEditOverrides; else readonlyNotice">
+      <h2>Permission overrides</h2>
+      <p class="hint-text">
+        {{ canOverrideAlone
+          ? 'You can apply attachment overrides directly. Proposal overrides still create a crew proposal when selected.'
+          : 'Select the overrides to request. Changes are submitted as proposals for crew approval.' }}
+      </p>
+
+      <label class="override-row" [class.disabled]="!canEditAttachmentOverride">
+        <input
+          type="checkbox"
+          [(ngModel)]="overrideAttachments"
+          [disabled]="!canEditAttachmentOverride || actionLoading"
+          (ngModelChange)="onOverrideDraftChange()" />
+        <span>
+          <span class="override-title">Override file attachment restrictions</span>
+          <span class="override-copy">Allow attaching files even when tenure or contribution rules would block it.</span>
+        </span>
+      </label>
+
+      <label class="override-row" [class.disabled]="!profile.canProposeCreateProposalsGrant && !profile.canCreateProposals">
+        <input
+          type="checkbox"
+          [(ngModel)]="overrideProposals"
+          [disabled]="(!profile.canProposeCreateProposalsGrant && !profile.canCreateProposals) || actionLoading || (!!profile.canCreateProposals && !profile.canProposeCreateProposalsGrant)"
+          (ngModelChange)="onOverrideDraftChange()" />
+        <span>
+          <span class="override-title">Override proposal restrictions</span>
+          <span class="override-copy">Allow creating proposals even when tenure or contribution rules would block it.</span>
+        </span>
+      </label>
+    </section>
+
+    <ng-template #readonlyNotice>
+      <p class="empty-text">
+        You do not currently have permission-management actions for this crewmate.
+      </p>
+    </ng-template>
+  </div>
+</app-page-layout>

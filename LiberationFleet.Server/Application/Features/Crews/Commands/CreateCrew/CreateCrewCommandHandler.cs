@@ -98,6 +98,7 @@ public class CreateCrewCommandHandler : IRequestHandler<CreateCrewCommand, CrewO
             CreatedByUserId = userId.Value,
             CreatedAt = DateTime.UtcNow,
             AllowSurvivalThresholds = true,
+            SurvivalThresholdContributionPercent = 50,
             RequireApprovalForEdits = true,
             InNeedDefaultThreshold = 20m,
             AllowCrewmateFileAttachments = ContentPermissionDefaults.AllowCrewmateFileAttachments,

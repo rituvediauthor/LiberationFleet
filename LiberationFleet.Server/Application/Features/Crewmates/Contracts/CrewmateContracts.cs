@@ -86,6 +86,7 @@ public class CrewmateProfileDto
     public int PriorityScore { get; set; }
     public bool InNeedOfAid { get; set; }
     public bool NeedsSurvivalAid { get; set; }
+    public bool VotesInCrewProposals { get; set; } = true;
     public int EmergencyLevel { get; set; }
     public int PeopleRepresentedCount { get; set; }
     public int DisabilityLevel { get; set; }

@@ -106,19 +106,29 @@ public class GetEmergencyRequestDetailQueryHandler(
             viewerId,
             emergencyRequest.RequesterUserId,
             memberPlatforms);
+        // Intermediary options match record-gift: platforms shared with the viewer (who pays the intermediary).
         var middlemanOptions = memberPlatforms
             .Where(m => middlemanIds.Contains(m.UserId))
-            .Select(m => new EmergencyMiddlemanOptionDto
+            .Select(m =>
             {
-                UserId = m.UserId,
-                Username = m.Username,
-                CommonPlatformIds = m.PlatformIds
-                    .Where(id => viewerPlatformIds.Contains(id))
-                    .Intersect(emergencyRequest.RequesterUser?.PaymentPlatforms
-                        .Where(p => p.CrewPaymentPlatformId.HasValue)
-                        .Select(p => p.CrewPaymentPlatformId!.Value) ?? [])
-                    .ToList()
+                var sharedIds = m.PlatformIds.Where(id => viewerPlatformIds.Contains(id)).ToHashSet();
+                return new EmergencyMiddlemanOptionDto
+                {
+                    UserId = m.UserId,
+                    Username = m.Username,
+                    CommonPlatformIds = sharedIds.ToList(),
+                    PlatformAccounts = m.PlatformAccounts
+                        .Where(p => sharedIds.Contains(p.PlatformId))
+                        .Select(p => new EmergencyPlatformAccountDto
+                        {
+                            PlatformId = p.PlatformId,
+                            Name = p.Name,
+                            Handle = p.Handle
+                        })
+                        .ToList()
+                };
             })
+            .Where(m => m.CommonPlatformIds.Count > 0)
             .ToList();
 
         EmergencySplitEligibility splitEligibility;

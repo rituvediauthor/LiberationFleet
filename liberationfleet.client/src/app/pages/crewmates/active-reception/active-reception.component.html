@@ -1,0 +1,192 @@
+<app-page-layout
+  [backButton]="backButton"
+  [primaryButton]="primaryButton">
+  <p *ngIf="loading" class="state-text">Loading active reception...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+  <div class="active-reception-page" *ngIf="!loading && profile">
+    <section class="data-section">
+      <h2 class="section-title">Reception queue</h2>
+      <p class="section-hint">
+        Entries for this crewmate in the same order as Record a Gift: cycles, survival thresholds,
+        catch-ups, splits, and emergency requests.
+      </p>
+
+      <div *ngIf="receptionEntries.length === 0" class="empty-state">
+        No active reception entries right now.
+      </div>
+
+      <ol class="queue-list" *ngIf="receptionEntries.length > 0">
+        <li class="queue-item" *ngFor="let entry of receptionEntries; let i = index">
+          <div class="queue-rank">{{ i + 1 }}</div>
+          <div class="queue-body">
+            <div class="queue-title-row">
+              <span
+                class="entry-type"
+                [class.entry-type-emergency]="entry.isEmergencyCycle"
+                [class.entry-type-payback]="entry.isPaybackCycle">
+                {{ entryTypeLabel(entry) }}
+              </span>
+              <span class="entry-need">{{ entryNeedLabel(entry) }}</span>
+            </div>
+            <p class="queue-meta" *ngIf="entry.pendingUnverifiedAmount">
+              ${{ entry.pendingUnverifiedAmount }} pending verification
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="data-section" *ngIf="showCycleCard || activeThresholdRows.length > 0 || canEdit">
+      <h2 class="section-title">Season accounting</h2>
+      <p class="section-hint" *ngIf="!canEdit">
+        You can view these values, but you do not have permission to change them.
+      </p>
+      <p class="section-hint" *ngIf="canEdit && !canDirectAidStatEdits">
+        Changes here create an aid-stat proposal for crew approval.
+      </p>
+      <p class="section-hint" *ngIf="canDirectAidStatEdits">
+        Update live cycle and threshold reception directly for placeholders.
+      </p>
+
+      <div class="aid-active-cards">
+        <div class="aid-card" *ngIf="showCycleCard">
+          <div class="aid-card-title-row">
+            <span class="aid-card-title">Primary cycle</span>
+            <span class="aid-card-badge" *ngIf="aidDraft.hasActiveCycle">Active</span>
+            <span class="aid-card-badge muted" *ngIf="!aidDraft.hasActiveCycle && profile.cycleCompleted === false">Queued</span>
+            <span class="aid-card-badge muted" *ngIf="profile.cycleCompleted">Completed</span>
+          </div>
+
+          <ng-container *ngIf="canEdit; else cycleReadonly">
+            <label class="aid-stat-field">
+              <span>Amount to be received ($)</span>
+              <input type="number" min="0" step="0.01" [(ngModel)]="aidDraft.cycleAmountToBeReceived" class="form-input">
+            </label>
+            <label class="aid-stat-field">
+              <span>Amount received ($)</span>
+              <input type="number" min="0" step="0.01" [(ngModel)]="aidDraft.cycleReceived" class="form-input">
+            </label>
+            <label class="aid-stat-checkbox">
+              <input type="checkbox" [(ngModel)]="aidDraft.hasActiveCycle">
+              <span>Active / locked cycle</span>
+            </label>
+            <label class="aid-stat-field">
+              <span>Reception order (1 = front of queue)</span>
+              <input type="number" min="1" step="1" [(ngModel)]="aidDraft.receptionOrder" class="form-input">
+            </label>
+          </ng-container>
+
+          <ng-template #cycleReadonly>
+            <div class="readonly-grid compact-grid">
+              <div class="readonly-item">
+                <span class="readonly-label">Amount to be received</span>
+                <span class="readonly-value">${{ aidDraft.cycleAmountToBeReceived || '0' }}</span>
+              </div>
+              <div class="readonly-item">
+                <span class="readonly-label">Amount received</span>
+                <span class="readonly-value">${{ aidDraft.cycleReceived || '0' }}</span>
+              </div>
+              <div class="readonly-item" *ngIf="aidDraft.receptionOrder">
+                <span class="readonly-label">Reception order</span>
+                <span class="readonly-value">{{ aidDraft.receptionOrder }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="aid-card" *ngFor="let row of activeThresholdRows; let i = index">
+          <div class="aid-card-title-row">
+            <span class="aid-card-title">Survival threshold</span>
+            <span class="aid-card-badge" *ngIf="row.monthLabel">{{ row.monthLabel }}</span>
+            <span class="aid-card-badge" *ngIf="thresholdOpenNeed(row) > 0">Active</span>
+            <span class="aid-card-badge" *ngIf="thresholdHasPending(row)">Pending gifts</span>
+            <span class="aid-card-badge muted" *ngIf="thresholdOpenNeed(row) <= 0 && !thresholdHasPending(row)">Satisfied</span>
+          </div>
+
+          <ng-container *ngIf="canEdit; else thresholdReadonly">
+            <label class="aid-stat-field">
+              <span>Month (MM/YYYY)</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                placeholder="MM/YYYY"
+                class="form-input"
+                [ngModel]="row.monthLabel"
+                (ngModelChange)="onThresholdMonthLabelChange(row, $event)"
+                autocomplete="off">
+            </label>
+            <label class="aid-stat-field">
+              <span>Amount to be received ($)</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-input"
+                [ngModel]="row.amountRemaining"
+                (ngModelChange)="onThresholdToBeReceivedChange(row, $event)">
+            </label>
+            <label class="aid-stat-field">
+              <span>Amount received ($)</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-input"
+                [ngModel]="row.amountReceived"
+                (ngModelChange)="onThresholdReceivedChange(row, $event)">
+            </label>
+            <p class="section-hint" *ngIf="thresholdHasPending(row)">
+              ${{ row.pendingAmount || 0 }} in pending gifts is already recorded against this threshold
+              (still owed after pending: ${{ thresholdOpenNeed(row) }}).
+            </p>
+            <label class="aid-stat-field">
+              <span>Reception order (1 = first among all thresholds)</span>
+              <input type="number" min="1" step="1" [(ngModel)]="row.order" class="form-input">
+            </label>
+            <button type="button" class="secondary-btn" (click)="removeSurvivalThresholdRow(i)">
+              Remove threshold
+            </button>
+          </ng-container>
+
+          <ng-template #thresholdReadonly>
+            <div class="readonly-grid compact-grid">
+              <div class="readonly-item" *ngIf="row.monthLabel">
+                <span class="readonly-label">Month</span>
+                <span class="readonly-value">{{ row.monthLabel }}</span>
+              </div>
+              <div class="readonly-item">
+                <span class="readonly-label">Amount to be received</span>
+                <span class="readonly-value">${{ thresholdOpenNeed(row) }}</span>
+              </div>
+              <div class="readonly-item">
+                <span class="readonly-label">Amount received</span>
+                <span class="readonly-value">${{ row.amountReceived || 0 }}</span>
+              </div>
+              <div class="readonly-item" *ngIf="thresholdHasPending(row)">
+                <span class="readonly-label">Pending gifts</span>
+                <span class="readonly-value">${{ row.pendingAmount || 0 }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <ng-container *ngIf="canEdit">
+          <button type="button" class="secondary-btn" (click)="addSurvivalThresholdRow()">
+            Add survival threshold
+          </button>
+
+          <div class="readonly-grid compact-grid derived-grid">
+            <div class="readonly-item">
+              <span class="readonly-label">Survival reception (derived)</span>
+              <span class="readonly-value">${{ derivedSurvivalReceived | number:'1.2-2' }}</span>
+            </div>
+            <div class="readonly-item">
+              <span class="readonly-label">Total reception (cycle + survival)</span>
+              <span class="readonly-value">${{ derivedTotalReception | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </section>
+  </div>
+</app-page-layout>

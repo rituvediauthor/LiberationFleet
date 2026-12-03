@@ -1,0 +1,32 @@
+<app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="loading" class="state-text">Loading library settings...</p>
+  <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="settings-child-page" *ngIf="!loading && !loadError && form">
+    <section class="panel">
+      <h2 class="panel-title">Library of Things</h2>
+      <form [formGroup]="form">
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="libraryOfThingsEnabled">
+            Enable Library of Things
+          </label>
+          <span class="hint-text">When disabled, the Library of Things button is hidden from the crew home page.</span>
+        </div>
+        <div class="form-group">
+          <span class="group-label">Priority tiers</span>
+          <p class="hint-text">
+            Average LoT score: {{ libraryPriorityAverage | number:'1.0-1' }}.
+            Counts use offering-relative bands: Tier 1–3 for fleet-mates (excluding this crew), Tier 4–6 for crewmates.
+            Tier 6 is the highest score band; Tier 1 is the lowest.
+          </p>
+          <ul class="tier-count-list" aria-label="Library priority tier counts">
+            <li *ngFor="let count of libraryPriorityTierCounts; let i = index">
+              Tier {{ i + 1 }}: {{ count }}
+            </li>
+          </ul>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-page-layout>

@@ -13,7 +13,7 @@ public class GetNotificationsQueryHandler(
     ICurrentUserService currentUser,
     INotificationRepository notificationRepository,
     NotificationBadgeSummaryService badgeSummaryService,
-    IUserRepository userRepository,
+    NotificationAvatarHydrator notificationAvatarHydrator,
     IUserBlockRepository blockRepository) : IRequestHandler<GetNotificationsQuery, NotificationListResponse>
 {
     public async Task<NotificationListResponse> Handle(GetNotificationsQuery request, CancellationToken cancellationToken)
@@ -47,20 +47,7 @@ public class GetNotificationsQueryHandler(
         var unreadCount = await ResolveUnreadCountAsync(userId, cancellationToken);
 
         var items = notifications.Select(NotificationMapper.Map).ToList();
-        var actorIds = items
-            .Where(n => n.ActorUserId.HasValue)
-            .Select(n => n.ActorUserId!.Value)
-            .Distinct()
-            .ToList();
-        var avatars = await userRepository.GetAvatarResourceIdsAsync(actorIds, cancellationToken);
-
-        foreach (var dto in items)
-        {
-            if (dto.ActorUserId.HasValue && avatars.TryGetValue(dto.ActorUserId.Value, out var avatar))
-            {
-                dto.ActorAvatarResourceId = avatar;
-            }
-        }
+        await notificationAvatarHydrator.HydrateAsync(items, cancellationToken);
 
         return new NotificationListResponse
         {

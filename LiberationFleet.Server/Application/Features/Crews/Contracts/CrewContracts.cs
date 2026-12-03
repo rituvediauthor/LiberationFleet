@@ -12,6 +12,10 @@ public class CrewDto
     public List<string> AllowedZipCodes { get; set; } = [];
     public string JoinCode { get; set; } = string.Empty;
     public bool AllowSurvivalThresholds { get; set; } = true;
+    /// <summary>Percent of monthly giving capacity dedicated to survival thresholds (1–100).</summary>
+    public int SurvivalThresholdContributionPercent { get; set; } = 50;
+    /// <summary>Season participants currently needing survival aid (for threshold amount preview).</summary>
+    public int SurvivalThresholdRecipientCount { get; set; }
     public bool RequireApprovalForEdits { get; set; } = true;
     /// <summary>AutoApprove | AutoReject | ResolveOnFirstVote (UI: Resolve on next vote)</summary>
     public string DuoVoteTimeoutMode { get; set; } = "AutoReject";
@@ -48,6 +52,18 @@ public class CrewDto
     /// Home-crew members only, using the same LoT average as <see cref="LibraryPriorityTierCounts"/>.
     /// </summary>
     public int[] HomeCrewLibraryPriorityTierCounts { get; set; } = [0, 0, 0, 0, 0, 0];
+    /// <summary>Lifetime verified Giving Season (non-LoT) contributions recorded on this crew.</summary>
+    public decimal GivingSeasonContributions { get; set; }
+    /// <summary>Lifetime verified Library of Things contributions recorded on this crew.</summary>
+    public decimal LibraryOfThingsContributions { get; set; }
+    /// <summary>Giving Season + LoT contributions.</summary>
+    public decimal TotalContributions { get; set; }
+    /// <summary>Verified gifts given by this crew's members to other crews.</summary>
+    public decimal CrossCrewGiving { get; set; }
+    /// <summary>Active crewmate count used for emergency-tier math (includes placeholders).</summary>
+    public int EmergencyMemberCount { get; set; }
+    /// <summary>Sum of active crewmates' EmergencyLevel values.</summary>
+    public int EmergencyLevelSum { get; set; }
 }
 
 public class UpdateCrewRequest
@@ -59,6 +75,7 @@ public class UpdateCrewRequest
     public string? CountryCode { get; set; }
     public List<string> AllowedZipCodes { get; set; } = [];
     public bool AllowSurvivalThresholds { get; set; } = true;
+    public int SurvivalThresholdContributionPercent { get; set; } = 50;
     public bool RequireApprovalForEdits { get; set; } = true;
     public string DuoVoteTimeoutMode { get; set; } = "AutoReject";
     public bool AutoResolveOverTime { get; set; } = true;

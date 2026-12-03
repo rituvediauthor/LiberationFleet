@@ -159,6 +159,7 @@ public static class CrewmateMapper
             PriorityScore = (int)Math.Round(priorityScore, MidpointRounding.AwayFromZero),
             InNeedOfAid = crewmate.InNeedOfAid,
             NeedsSurvivalAid = crewmate.NeedsSurvivalAid,
+            VotesInCrewProposals = crewmate.VotesInCrewProposals,
             EmergencyLevel = crewmate.EmergencyLevel,
             PeopleRepresentedCount = crewmate.PeopleRepresentedCount,
             DisabilityLevel = crewmate.DisabilityLevel,

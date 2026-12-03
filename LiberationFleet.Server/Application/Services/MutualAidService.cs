@@ -4202,7 +4202,10 @@ public async Task<bool> IsFinancialMemberAsync(
                 ? await mutualAidRepository.CountSeasonParticipantsNeedingSurvivalAidAsync(crew.Id, cancellationToken)
                 : contributionMembers.Count(m => m.User?.NeedsSurvivalAid == true)
             : 0;
-        var survivalThreshold = MutualAidCalculationService.GetSurvivalThresholdAmount(totalContributions, thresholdRecipients);
+        var survivalThreshold = MutualAidCalculationService.GetSurvivalThresholdAmount(
+            totalContributions,
+            thresholdRecipients,
+            crew.SurvivalThresholdContributionPercent);
         var memberCap = MutualAidCalculationService.GetMemberCycleCap(crew, totalContributions);
         var nonMemberCap = MutualAidCalculationService.GetNonMemberCycleCap(crew, totalContributions);
 

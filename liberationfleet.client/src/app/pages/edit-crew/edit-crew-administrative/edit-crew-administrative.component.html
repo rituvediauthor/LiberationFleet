@@ -1,0 +1,161 @@
+<app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="loading" class="state-text">Loading administrative settings...</p>
+  <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="settings-child-page" *ngIf="!loading && !loadError && form" [formGroup]="form">
+    <section class="panel">
+      <h2 class="panel-title">Proposal approval</h2>
+      <p class="panel-hint">How crew edits and proposals are approved.</p>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="requireApprovalForEdits">
+          Require approval for crew edits
+        </label>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="autoResolveOverTime">
+          Auto-resolve over time
+        </label>
+        <span class="hint-text">
+          When enabled, pending proposals resolve automatically when the approval timer expires.
+          The side with more votes wins; equal counts use tied vote timeout below.
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="duoVoteTimeoutMode">Tied vote timeout</label>
+        <select id="duoVoteTimeoutMode" formControlName="duoVoteTimeoutMode" class="form-input">
+          <option value="AutoApprove">Auto approve</option>
+          <option value="AutoReject">Auto reject</option>
+          <option value="ResolveOnFirstVote">Resolve on next vote</option>
+        </select>
+        <span class="hint-text">
+          Proposals can settle early once approve or reject reaches a majority of eligible voters
+          (half, rounded up). When the timer expires instead, whichever side has more votes wins —
+          including the author’s automatic approve alone (for example 1–0). Equal approve/reject counts
+          (including 0–0) auto-approve or auto-reject per this setting, except “Resolve on next vote”,
+          which keeps ties pending after expiry until a later vote tips approve or reject. With exactly
+          two eligible voters, “Resolve on next vote” also settles early once one side leads
+          (a second approve, or reject ahead of approve); a 1–1 tie stays pending.
+        </span>
+      </div>
+    </section>
+
+    <section class="panel" *ngIf="autoResolveOverTime">
+      <h2 class="panel-title">Auto-resolve timing</h2>
+      <p class="panel-hint">How long proposals stay open before they resolve automatically.</p>
+
+      <div class="form-group">
+        <label for="baseAutoResolveHours">Base auto-resolve (hours)</label>
+        <input
+          id="baseAutoResolveHours"
+          type="number"
+          formControlName="baseAutoResolveHours"
+          class="form-input"
+          min="1"
+          max="8760"
+          step="1"
+          [attr.aria-invalid]="isInvalid('baseAutoResolveHours')">
+        <span class="hint-text">
+          Initial approval window before a pending proposal auto-resolves. If a reject vote is cast and
+          “Change auto-resolve timer on first reject” is on, the timer switches to the post-reject duration instead.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('baseAutoResolveHours')">
+          Must be between 1 and 8760 hours
+        </span>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="changeAutoResolveTimerOnFirstReject">
+          Change auto-resolve timer on first reject
+        </label>
+        <span class="hint-text">
+          After the first reject vote, replace the remaining base timer with the post-reject duration below.
+        </span>
+      </div>
+
+      <div class="form-group" *ngIf="changeAutoResolveTimerOnFirstReject">
+        <label for="autoResolveHoursAfterFirstReject">Auto-resolve after first reject (hours)</label>
+        <input
+          id="autoResolveHoursAfterFirstReject"
+          type="number"
+          formControlName="autoResolveHoursAfterFirstReject"
+          class="form-input"
+          min="1"
+          max="8760"
+          step="1"
+          [attr.aria-invalid]="isInvalid('autoResolveHoursAfterFirstReject')">
+        <span class="hint-text">
+          When the first reject vote is cast, the approval timer resets to this duration.
+        </span>
+        <span class="error-text" role="alert" *ngIf="isInvalid('autoResolveHoursAfterFirstReject')">
+          Must be between 1 and 8760 hours
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Content permissions</h2>
+      <p class="panel-hint">
+        Organizers bypass all requirements. Voting has no requirements.
+        Individual overrides can be granted via proposal.
+      </p>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="allowCrewmateFileAttachments">
+          Allow crewmates to attach files to crew content
+        </label>
+        <span class="hint-text">Applies to chats, posts, comments, and library offerings. Does not affect friend DMs.</span>
+      </div>
+
+      <ng-container *ngIf="allowCrewmateFileAttachments">
+        <div class="form-group">
+          <label for="minimumCrewmateTenureDaysForAttachments">Minimum crewmate tenure for attachments (days)</label>
+          <input
+            id="minimumCrewmateTenureDaysForAttachments"
+            type="number"
+            formControlName="minimumCrewmateTenureDaysForAttachments"
+            class="form-input"
+            min="0"
+            step="1">
+        </div>
+        <div class="form-group">
+          <label for="minimumContributionForAttachments">Minimum lifetime contribution for attachments ($)</label>
+          <input
+            id="minimumContributionForAttachments"
+            type="number"
+            formControlName="minimumContributionForAttachments"
+            class="form-input"
+            min="0"
+            step="0.01">
+        </div>
+      </ng-container>
+
+      <div class="form-group">
+        <label for="minimumCrewmateTenureDaysForProposals">Minimum crewmate tenure to create proposals (days)</label>
+        <input
+          id="minimumCrewmateTenureDaysForProposals"
+          type="number"
+          formControlName="minimumCrewmateTenureDaysForProposals"
+          class="form-input"
+          min="0"
+          step="1">
+      </div>
+      <div class="form-group">
+        <label for="minimumContributionForProposals">Minimum lifetime contribution to create proposals ($)</label>
+        <input
+          id="minimumContributionForProposals"
+          type="number"
+          formControlName="minimumContributionForProposals"
+          class="form-input"
+          min="0"
+          step="0.01">
+      </div>
+    </section>
+  </div>
+</app-page-layout>

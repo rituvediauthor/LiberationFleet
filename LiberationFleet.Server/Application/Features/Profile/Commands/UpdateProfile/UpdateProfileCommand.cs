@@ -17,5 +17,6 @@ public class UpdateProfileCommand : IRequest<ProfileOperationResponse>
     public int DisabilityLevel { get; set; }
     public List<string> IdentityGroups { get; set; } = [];
     public bool NeedsSurvivalAid { get; set; }
+    public bool VotesInCrewProposals { get; set; } = true;
     public List<PaymentPlatformAccountDto> PaymentPlatforms { get; set; } = [];
 }

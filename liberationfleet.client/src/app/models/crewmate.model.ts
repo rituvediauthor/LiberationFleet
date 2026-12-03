@@ -74,6 +74,7 @@ export interface CrewmateProfile {
   priorityScore: number;
   inNeedOfAid: boolean;
   needsSurvivalAid: boolean;
+  votesInCrewProposals?: boolean;
   emergencyLevel: number;
   peopleRepresentedCount: number;
   disabilityLevel: number;

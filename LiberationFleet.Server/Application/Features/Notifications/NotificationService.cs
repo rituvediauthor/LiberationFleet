@@ -11,6 +11,7 @@ public class NotificationService(
     INotificationRealtimeNotifier realtimeNotifier,
     IPushNotificationSender pushNotificationSender,
     NotificationBadgeSummaryService badgeSummaryService,
+    NotificationAvatarHydrator notificationAvatarHydrator,
     IUnitOfWork unitOfWork)
 {
     public async Task NotifyUserAsync(CreateNotificationRequest request, CancellationToken cancellationToken = default)
@@ -35,6 +36,7 @@ public class NotificationService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = NotificationMapper.Map(notification);
+        await notificationAvatarHydrator.HydrateAsync(dto, cancellationToken);
         await realtimeNotifier.NotifyReceivedAsync(request.UserId, dto, cancellationToken);
         var summary = await PushBadgeSummaryAndGetAsync(request.UserId, cancellationToken);
         await pushNotificationSender.SendAsync(request.UserId, dto, summary.UnreadCount, cancellationToken);
@@ -101,18 +103,21 @@ public class NotificationService(
         await notificationRepository.AddRangeAsync(notifications, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        foreach (var notification in notifications)
+        var pairs = notifications
+            .Select(notification => (Notification: notification, Dto: NotificationMapper.Map(notification)))
+            .ToList();
+        await notificationAvatarHydrator.HydrateAsync(pairs.Select(pair => pair.Dto).ToList(), cancellationToken);
+
+        foreach (var (notification, dto) in pairs)
         {
-            var dto = NotificationMapper.Map(notification);
             await realtimeNotifier.NotifyReceivedAsync(notification.UserId, dto, cancellationToken);
         }
 
-        foreach (var userId in notifications.Select(n => n.UserId).Distinct())
+        foreach (var userId in pairs.Select(pair => pair.Notification.UserId).Distinct())
         {
             var summary = await PushBadgeSummaryAndGetAsync(userId, cancellationToken);
-            foreach (var notification in notifications.Where(n => n.UserId == userId))
+            foreach (var (notification, dto) in pairs.Where(pair => pair.Notification.UserId == userId))
             {
-                var dto = NotificationMapper.Map(notification);
                 await pushNotificationSender.SendAsync(userId, dto, summary.UnreadCount, cancellationToken);
             }
         }

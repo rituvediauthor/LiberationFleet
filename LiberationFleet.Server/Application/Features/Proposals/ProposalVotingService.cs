@@ -69,6 +69,13 @@ public static class ProposalVotingService
             return;
         }
 
+        // Opted-out users are not eligible crew voters (including auto-approve on create).
+        if (!proposal.FleetId.HasValue
+            && await proposalRepository.UserVotesInCrewProposalsAsync(proposal.AuthorUserId, cancellationToken) == false)
+        {
+            return;
+        }
+
         await proposalRepository.AddVoteAsync(new ProposalVote
         {
             ProposalId = proposal.Id,

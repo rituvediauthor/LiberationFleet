@@ -6,6 +6,7 @@ using LiberationFleet.Server.Application.Features.Crews.Contracts;
 using LiberationFleet.Server.Application.Features.Notifications;
 using LiberationFleet.Server.Application.Features.Proposals;
 using LiberationFleet.Server.Application.Services;
+using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
 using MediatR;
 
@@ -19,6 +20,7 @@ public record UpdateCrewCommand(
     string? CountryCode,
     IReadOnlyList<string> AllowedZipCodes,
     bool AllowSurvivalThresholds,
+    int SurvivalThresholdContributionPercent,
     bool RequireApprovalForEdits,
     string DuoVoteTimeoutMode,
     bool AutoResolveOverTime,
@@ -49,6 +51,7 @@ public class UpdateCrewCommandHandler(
     IFleetRepository fleetRepository,
     IGiftRepository giftRepository,
     IMutualAidService mutualAidService,
+    IMutualAidRepository mutualAidRepository,
     ContentTenureService contentTenureService,
     CrewSettingsProposalService crewSettingsProposalService,
     CrewInNeedReevaluationService crewInNeedReevaluationService,
@@ -157,13 +160,20 @@ public class UpdateCrewCommandHandler(
             var capacityWhenProposing = await mutualAidService.GetCrewMonthlyGivingCapacityAsync(
                 crew.Id,
                 cancellationToken);
+            var recipientCountWhenProposing = await CountSurvivalThresholdRecipientsAsync(
+                crew,
+                cancellationToken);
             return new CrewOperationResponse
             {
                 Success = true,
                 Message = proposalsCreated == 1
                     ? "1 proposal submitted for crew approval."
                     : $"{proposalsCreated} proposals submitted for crew approval.",
-                Crew = CrewMapper.MapCrew(crew, memberCount, capacityWhenProposing),
+                Crew = CrewMapper.MapCrew(
+                    crew,
+                    memberCount,
+                    capacityWhenProposing,
+                    survivalThresholdRecipientCount: recipientCountWhenProposing),
                 ProposalsSubmitted = true,
                 ProposalsCreated = proposalsCreated
             };
@@ -192,11 +202,27 @@ public class UpdateCrewCommandHandler(
         var monthlyGivingCapacity = await mutualAidService.GetCrewMonthlyGivingCapacityAsync(
             crew.Id,
             cancellationToken);
+        var survivalThresholdRecipientCount = await CountSurvivalThresholdRecipientsAsync(
+            crew,
+            cancellationToken);
         return new CrewOperationResponse
         {
             Success = true,
             Message = "Crew updated.",
-            Crew = CrewMapper.MapCrew(crew, memberCount, monthlyGivingCapacity)
+            Crew = CrewMapper.MapCrew(
+                crew,
+                memberCount,
+                monthlyGivingCapacity,
+                survivalThresholdRecipientCount: survivalThresholdRecipientCount)
         };
     }
+
+    private async Task<int> CountSurvivalThresholdRecipientsAsync(
+        Crew crew,
+        CancellationToken cancellationToken) =>
+        crew.AllowSurvivalThresholds
+            ? await mutualAidRepository.CountSeasonParticipantsNeedingSurvivalAidAsync(
+                crew.Id,
+                cancellationToken)
+            : 0;
 }

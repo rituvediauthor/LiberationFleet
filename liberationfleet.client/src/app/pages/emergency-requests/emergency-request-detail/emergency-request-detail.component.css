@@ -76,6 +76,23 @@ h1 {
   color: var(--lf-color-text-secondary);
 }
 
+.no-viable-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lf-color-danger);
+  font-weight: 500;
+}
+
+.preferred-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--lf-color-text-secondary);
+}
+
 .badge {
   font-size: 11px;
   padding: 2px 8px;

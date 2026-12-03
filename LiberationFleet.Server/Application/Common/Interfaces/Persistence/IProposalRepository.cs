@@ -17,6 +17,11 @@ public interface IProposalRepository
         CancellationToken cancellationToken = default);
 
     Task<int> GetActiveCrewMemberCountAsync(int crewId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Whether the user opted into counting as an eligible voter on crew proposals.
+    /// Null means unknown (treat as eligible).
+    /// </summary>
+    Task<bool?> UserVotesInCrewProposalsAsync(int userId, CancellationToken cancellationToken = default);
     Task<ProposalVote?> GetVoteAsync(int proposalId, int userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyDictionary<int, ProposalVote>> GetVotesForUserByProposalIdsAsync(
         IEnumerable<int> proposalIds,

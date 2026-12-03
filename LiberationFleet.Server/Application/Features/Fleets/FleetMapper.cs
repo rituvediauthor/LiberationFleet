@@ -10,7 +10,12 @@ public static class FleetMapper
         Fleet fleet,
         int crewCount,
         decimal libraryPriorityAverage = 0m,
-        int[]? libraryPriorityTierCounts = null) => new()
+        int[]? libraryPriorityTierCounts = null,
+        int memberCount = 0,
+        decimal givingSeasonContributions = 0m,
+        decimal libraryOfThingsContributions = 0m,
+        int emergencyMemberCount = 0,
+        int emergencyLevelSum = 0) => new()
     {
         Id = fleet.Id,
         Name = fleet.Name,
@@ -34,7 +39,13 @@ public static class FleetMapper
         MinimumContributionForProposals = fleet.MinimumContributionForProposals,
         ImageResourceId = fleet.ImageResourceId,
         LibraryPriorityAverage = libraryPriorityAverage,
-        LibraryPriorityTierCounts = libraryPriorityTierCounts ?? [0, 0, 0, 0, 0, 0]
+        LibraryPriorityTierCounts = libraryPriorityTierCounts ?? [0, 0, 0, 0, 0, 0],
+        MemberCount = memberCount,
+        GivingSeasonContributions = givingSeasonContributions,
+        LibraryOfThingsContributions = libraryOfThingsContributions,
+        TotalContributions = givingSeasonContributions + libraryOfThingsContributions,
+        EmergencyMemberCount = emergencyMemberCount,
+        EmergencyLevelSum = emergencyLevelSum
     };
 
     public static FleetRuleDto MapRule(FleetRule rule) => new()

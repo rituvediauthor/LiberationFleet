@@ -23,6 +23,11 @@
           <li *ngFor="let platform of request.commonPlatforms">
             <span class="platform-name">{{ platform.platformName }}</span>
             <span class="platform-handle">{{ platform.handle }}</span>
+            <app-copy-text-button
+              *ngIf="platform.handle"
+              [value]="platform.handle"
+              label="payment handle">
+            </app-copy-text-button>
             <span class="badge" *ngIf="platform.isPreferred">Preferred</span>
             <span class="badge shared" *ngIf="platform.isSharedWithViewer">In common</span>
           </li>
@@ -56,7 +61,7 @@
             <div class="form-group" *ngIf="needsMiddleman()">
               <label>Intermediary</label>
               <select formControlName="middlemanId" class="form-input" (change)="onMiddlemanChange()">
-                <option value="">Select intermediary</option>
+                <option [ngValue]="''">Select intermediary</option>
                 <option *ngFor="let mm of request.middlemanOptions" [ngValue]="mm.userId">{{ mm.username }}</option>
               </select>
             </div>
@@ -64,9 +69,20 @@
             <div class="form-group" *ngIf="giftPlatformOptions().length > 0">
               <label>Platform</label>
               <select formControlName="paymentPlatformId" class="form-input">
-                <option value="">Select platform</option>
                 <option *ngFor="let p of giftPlatformOptions()" [ngValue]="p.id">{{ p.name }}</option>
               </select>
+            </div>
+
+            <p class="no-viable-note" *ngIf="hasNoViableMeans()">
+              No viable means to give. See this crewmate's profile for viable payment platforms.
+            </p>
+            <div class="preferred-info" *ngIf="platformInfoLabel() as info">
+              {{ info.prefix }}: {{ info.name }} --- {{ info.handle }}
+              <app-copy-text-button
+                *ngIf="info.handle"
+                [value]="info.handle"
+                label="payment handle">
+              </app-copy-text-button>
             </div>
 
             <button type="button" class="text-btn" [disabled]="submitting" (click)="onAlreadyLogged()">

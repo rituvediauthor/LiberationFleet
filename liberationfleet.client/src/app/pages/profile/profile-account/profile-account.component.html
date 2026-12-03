@@ -1,0 +1,76 @@
+<app-page-layout [backButton]="backButton" [primaryButton]="saveButton">
+  <p *ngIf="isLoading" class="state-text">Loading account...</p>
+  <p *ngIf="!isLoading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="profile-child-page" *ngIf="form && profile && !isLoading">
+    <section class="panel">
+      <h2 class="panel-title">Account</h2>
+      <form [formGroup]="form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            class="form-input"
+            [maxlength]="usernameMaxLength"
+            [attr.aria-invalid]="isInvalid('username')">
+          <app-char-counter [current]="form.get('username')?.value?.length || 0" [max]="usernameMaxLength"></app-char-counter>
+          <span class="hint-text">Letters and numbers only. Must be unique across the platform.</span>
+          <span class="error-text" role="alert" *ngIf="isInvalid('username')">
+            <ng-container *ngIf="form.get('username')?.hasError('required')">Username is required</ng-container>
+            <ng-container *ngIf="form.get('username')?.hasError('minlength')">Username must be at least 3 characters</ng-container>
+            <ng-container *ngIf="form.get('username')?.hasError('pattern')">Username may contain letters and numbers only</ng-container>
+            <ng-container *ngIf="form.get('username')?.hasError('usernameReserved')">That username is not allowed</ng-container>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            class="form-input"
+            [attr.aria-invalid]="isInvalid('email')">
+          <span class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('required')">
+            Email is required
+          </span>
+          <span class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('email')">
+            Enter a valid email address
+          </span>
+        </div>
+
+        <div class="form-group">
+          <app-country-select
+            [countryCode]="form.get('countryCode')?.value"
+            (countryCodeChange)="onCountryCodeChange($event)"
+            [required]="hasPostalCode"
+            [showError]="countryRequiredForPostalError"
+            errorText="Select a country when a postal code is set."
+            hint="Encrypted on your device. Used only when you search for Local crews, fleets, or postal-gated offerings — others cannot find you by location.">
+          </app-country-select>
+        </div>
+
+        <div class="form-group">
+          <label for="zipCode">Postal code</label>
+          <input
+            id="zipCode"
+            type="text"
+            formControlName="zipCode"
+            class="form-input"
+            maxlength="20"
+            autocomplete="postal-code"
+            placeholder="Optional"
+            [attr.aria-invalid]="isInvalid('zipCode')">
+          <span class="hint-text">
+            Encrypted with your recovery key. Unlock encryption to view or save. Used one-way for Local search and offering access — you cannot be discovered by postal code.
+          </span>
+          <span class="error-text" role="alert" *ngIf="isInvalid('zipCode')">
+            Enter a postal code of 2–12 letters or digits (spaces and hyphens OK), or leave blank
+          </span>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-page-layout>

@@ -1,0 +1,48 @@
+<app-page-layout [backButton]="backButton">
+  <p *ngIf="isLoading" class="state-text">Loading stats...</p>
+  <p *ngIf="!isLoading && loadError" class="state-text error">{{ loadError }}</p>
+
+  <div class="profile-child-page" *ngIf="!isLoading && profile">
+    <section class="panel">
+      <h2 class="panel-title">Crewmate stats</h2>
+      <div class="stat-list" *ngIf="stats">
+        <div class="stat-row">
+          <span class="stat-label">Sacrifices last season</span>
+          <span class="stat-value">{{ stats.sacrificeCountLastSeason }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Sacrifices this season</span>
+          <span class="stat-value">{{ stats.sacrificeCountThisSeason }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Avg. monthly contributions (3 mo)</span>
+          <span class="stat-value">${{ stats.averageMonthlyContributions }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Lifetime contributions</span>
+          <span class="stat-value">${{ stats.lifetimeContributions }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Reception this year</span>
+          <span class="stat-value">${{ stats.receptionThisYear }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Percent boost</span>
+          <span class="stat-value">+{{ stats.percentBoost }}%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">App donations {{ stats.previousTaxYear || (currentYear - 1) }}</span>
+          <span class="stat-value">${{ stats.donationsPreviousTaxYearUsd ?? 0 }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">App donations {{ stats.currentTaxYear || currentYear }}</span>
+          <span class="stat-value">${{ stats.donationsCurrentTaxYearUsd ?? 0 }}</span>
+        </div>
+      </div>
+      <p class="panel-hint">
+        App donations support Liberation Fleet (hosting/development), not crew mutual aid.
+        <a href="/app/donate" (click)="goToDonate($event)">Donate</a>
+      </p>
+    </section>
+  </div>
+</app-page-layout>

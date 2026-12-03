@@ -5,11 +5,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
+import { CopyTextButtonComponent } from '../../../components/copy-text-button/copy-text-button.component';
 import { EmergencyRequestService } from '../../../services/emergency-request.service';
 import { CrewService } from '../../../services/crew.service';
 import { ProfileService } from '../../../services/profile.service';
 import { ToastService } from '../../../components/toast/toast.component';
-import { EmergencyMiddlemanOption, EmergencyRequestDetail } from '../../../models/emergency-request.model';
+import {
+  EmergencyMiddlemanOption,
+  EmergencyPlatformAccount,
+  EmergencyRequestDetail
+} from '../../../models/emergency-request.model';
 import { PaymentPlatformOption } from '../../../models/gift.model';
 import { NotificationContentService } from '../../../services/notification-content.service';
 import { NotificationTargetDirective } from '../../../directives/notification-target.directive';
@@ -20,6 +25,12 @@ import {
 
 type ResponseMode = 'recordGift' | 'splitCycle';
 
+interface PlatformInfoLabel {
+  prefix: string;
+  name: string;
+  handle: string;
+}
+
 @Component({
   selector: 'app-emergency-request-detail',
   standalone: true,
@@ -28,6 +39,7 @@ type ResponseMode = 'recordGift' | 'splitCycle';
     ReactiveFormsModule,
     PageLayoutComponent,
     ConfirmDialogComponent,
+    CopyTextButtonComponent,
     NotificationTargetDirective
   ],
   templateUrl: './emergency-request-detail.component.html',
@@ -146,6 +158,62 @@ export class EmergencyRequestDetailComponent implements OnInit {
     return this.middlemanPlatformOptions();
   }
 
+  hasNoViableMeans(): boolean {
+    if (!this.request || this.request.isSelfRequest) {
+      return false;
+    }
+    return this.platformOptions().length === 0 && (this.request.middlemanOptions?.length ?? 0) === 0;
+  }
+
+  platformInfoLabel(): PlatformInfoLabel | null {
+    if (!this.request || this.request.isSelfRequest || this.responseMode !== 'recordGift') {
+      return null;
+    }
+
+    const platformId = Number(this.form.get('paymentPlatformId')?.value);
+    if (platformId > 0) {
+      const selected = this.lookupSelectedPlatformAccount(platformId);
+      if (selected) {
+        return { prefix: 'Selected', name: selected.name, handle: selected.handle };
+      }
+      const platform = this.platforms.find(p => p.id === platformId);
+      if (platform) {
+        return { prefix: 'Selected', name: platform.name, handle: '' };
+      }
+    }
+
+    const preferred = this.request.commonPlatforms.find(p => p.isPreferred)
+      ?? this.request.commonPlatforms[0];
+    if (preferred?.handle) {
+      return {
+        prefix: preferred.isSharedWithViewer ? 'Preferred' : 'Preferred (intermediary may be needed)',
+        name: preferred.platformName,
+        handle: preferred.handle
+      };
+    }
+
+    return null;
+  }
+
+  private lookupSelectedPlatformAccount(platformId: number): EmergencyPlatformAccount | undefined {
+    if (this.needsMiddleman()) {
+      return this.selectedMiddleman()?.platformAccounts
+        ?.find(account => account.platformId === platformId);
+    }
+
+    const direct = this.request?.commonPlatforms.find(
+      p => p.platformId === platformId && p.isSharedWithViewer
+    );
+    if (!direct) {
+      return undefined;
+    }
+    return {
+      platformId: direct.platformId,
+      name: direct.platformName,
+      handle: direct.handle
+    };
+  }
+
   onMiddlemanChange() {
     const options = this.middlemanPlatformOptions();
     const current = Number(this.form.get('paymentPlatformId')?.value);
@@ -209,8 +277,16 @@ export class EmergencyRequestDetailComponent implements OnInit {
           this.request = null;
         } else {
           this.request = response.request;
-          const defaultPlatform = this.platformOptions()[0]?.id ?? '';
-          this.form.patchValue({ paymentPlatformId: defaultPlatform, middlemanId: '' });
+          const defaultMiddlemanId = this.needsMiddleman() && this.request.middlemanOptions.length === 1
+            ? this.request.middlemanOptions[0].userId
+            : '';
+          if (defaultMiddlemanId) {
+            this.form.patchValue({ middlemanId: defaultMiddlemanId }, { emitEvent: false });
+          } else {
+            this.form.patchValue({ middlemanId: '' }, { emitEvent: false });
+          }
+          const defaultPlatform = this.giftPlatformOptions()[0]?.id ?? '';
+          this.form.patchValue({ paymentPlatformId: defaultPlatform });
         }
         this.loading = false;
         this.updateSubmitButton();

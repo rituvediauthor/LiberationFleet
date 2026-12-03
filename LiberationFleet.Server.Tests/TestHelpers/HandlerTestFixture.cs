@@ -284,6 +284,64 @@ public static class HandlerTestFixture
         return mock;
     }
 
+    public static NotificationAvatarHydrator CreateNotificationAvatarHydrator(
+        ApplicationDbContext? context = null)
+    {
+        if (context is not null)
+        {
+            var membershipRepository = new CrewMembershipRepository(context);
+            var mutualAidRepository = new MutualAidRepository(context);
+            var contentTenure = new ContentTenureService(
+                new ContentTenureRepository(context),
+                membershipRepository,
+                new FleetRepository(context));
+            return new NotificationAvatarHydrator(
+                new UserRepository(context),
+                new CrewRepository(context),
+                membershipRepository,
+                mutualAidRepository,
+                contentTenure,
+                new CrewAvatarVisibilityService(
+                    membershipRepository,
+                    mutualAidRepository,
+                    contentTenure));
+        }
+
+        var userRepository = new Mock<IUserRepository>(MockBehavior.Loose);
+        userRepository
+            .Setup(r => r.GetAvatarResourceIdsAsync(It.IsAny<IReadOnlyList<int>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<int, string?>());
+
+        var membershipRepositoryMock = new Mock<ICrewMembershipRepository>(MockBehavior.Loose);
+        membershipRepositoryMock
+            .Setup(r => r.GetActiveMembersByCrewIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<CrewMembership>());
+
+        var mutualAidRepositoryMock = new Mock<IMutualAidRepository>(MockBehavior.Loose);
+        var tenureRepository = new Mock<IContentTenureRepository>(MockBehavior.Loose);
+        tenureRepository
+            .Setup(r => r.GetCrewTenuresForUsersAsync(
+                It.IsAny<IReadOnlyCollection<int>>(),
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<UserCrewContentTenure>());
+        var contentTenureMocked = new ContentTenureService(
+            tenureRepository.Object,
+            membershipRepositoryMock.Object,
+            new Mock<IFleetRepository>(MockBehavior.Loose).Object);
+
+        return new NotificationAvatarHydrator(
+            userRepository.Object,
+            new Mock<ICrewRepository>(MockBehavior.Loose).Object,
+            membershipRepositoryMock.Object,
+            mutualAidRepositoryMock.Object,
+            contentTenureMocked,
+            new CrewAvatarVisibilityService(
+                membershipRepositoryMock.Object,
+                mutualAidRepositoryMock.Object,
+                contentTenureMocked));
+    }
+
     public static NotificationService CreateNotificationService(ApplicationDbContext context)
     {
         var realtimeNotifier = new Mock<INotificationRealtimeNotifier>(MockBehavior.Loose);
@@ -323,6 +381,7 @@ public static class HandlerTestFixture
             realtimeNotifier.Object,
             pushSender.Object,
             badgeSummaryService,
+            CreateNotificationAvatarHydrator(context),
             context);
     }
 
@@ -400,6 +459,7 @@ public static class HandlerTestFixture
             realtimeNotifier.Object,
             pushSender.Object,
             badgeSummaryService,
+            CreateNotificationAvatarHydrator(),
             unitOfWork.Object);
     }
 

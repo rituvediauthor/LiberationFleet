@@ -1,0 +1,97 @@
+@import url('../../styles/settings-panel.css');
+
+.join-code-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.join-code {
+  margin: 0;
+  flex: 1;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--lf-color-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--lf-color-accent-border);
+  border-radius: 8px;
+  background: var(--lf-color-accent-soft-bg-alt);
+  color: var(--lf-color-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.entity-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.entity-image-preview img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--lf-color-border);
+  background: var(--lf-color-bg-muted);
+}
+
+.capacity-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.capacity-prefix {
+  font-size: 0.9375rem;
+  color: var(--lf-color-text-body);
+  white-space: nowrap;
+}
+
+.preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lf-color-accent) 8%, var(--lf-color-bg-surface));
+  border: 1px solid color-mix(in srgb, var(--lf-color-accent) 22%, var(--lf-color-border));
+}
+
+.preview-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--lf-color-accent);
+  font-weight: 600;
+}
+
+.tier-count-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--lf-color-text-secondary);
+}
+
+.leave-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--lf-color-danger-border);
+  border-radius: 8px;
+  background: var(--lf-color-danger-soft-bg);
+  color: var(--lf-color-danger);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}

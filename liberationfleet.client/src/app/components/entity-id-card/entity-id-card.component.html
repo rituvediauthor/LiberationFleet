@@ -1,0 +1,64 @@
+<article class="entity-id-card" [attr.aria-label]="bannerLabel">
+  <header class="id-card-banner">
+    <span class="id-card-banner-label">{{ bannerLabel }}</span>
+  </header>
+
+  <div class="id-card-main">
+    <div class="id-card-identity">
+      <div class="id-card-avatar-wrap">
+        <img
+          *ngIf="imagePreviewUrl"
+          class="id-card-avatar-img"
+          [src]="imagePreviewUrl"
+          [alt]="name + ' image'">
+        <app-user-avatar
+          *ngIf="!imagePreviewUrl"
+          [resourceId]="imageResourceId"
+          [crewId]="crewId || null"
+          [fallbackInitial]="name"
+          size="lg"
+          [alt]="name + ' image'">
+        </app-user-avatar>
+        <button
+          *ngIf="showImageEdit"
+          type="button"
+          class="avatar-edit-btn"
+          [attr.aria-label]="kind === 'fleet' ? 'Edit fleet image' : 'Edit crew image'"
+          (click)="imageEdit.emit()">
+          <i class="fa-solid fa-pen" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="id-card-name-block">
+        <h2 class="id-card-username">{{ name }}</h2>
+      </div>
+    </div>
+
+    <dl class="id-card-fields">
+      <div class="id-card-field" [class.id-card-field-wide]="kind === 'fleet'">
+        <dt>{{ kind === 'fleet' ? 'Size' : 'Crewmates' }}</dt>
+        <dd>{{ countDisplay }}</dd>
+      </div>
+      <div class="id-card-field">
+        <dt>Giving Season contributions</dt>
+        <dd>{{ givingSeasonDisplay }}</dd>
+      </div>
+      <div class="id-card-field">
+        <dt>LoT contributions</dt>
+        <dd>{{ lotDisplay }}</dd>
+      </div>
+      <div class="id-card-field">
+        <dt>Total contribution value</dt>
+        <dd>{{ totalDisplay }}</dd>
+      </div>
+      <div class="id-card-field" *ngIf="kind === 'crew'">
+        <dt>Cross-crew giving</dt>
+        <dd>{{ crossCrewDisplay }}</dd>
+      </div>
+      <div class="id-card-field">
+        <dt>Emergency level</dt>
+        <dd>{{ emergencyDisplay }}</dd>
+      </div>
+    </dl>
+  </div>
+</article>

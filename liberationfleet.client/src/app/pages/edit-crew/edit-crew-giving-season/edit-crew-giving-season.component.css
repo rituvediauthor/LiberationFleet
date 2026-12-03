@@ -1,0 +1,190 @@
+.survival-threshold-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lf-color-border);
+}
+
+.label-with-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.label-with-info label {
+  margin-bottom: 0;
+}
+
+.field-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lf-color-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.field-info-btn:hover {
+  background: var(--lf-color-accent-soft-bg-alt);
+  color: var(--lf-color-accent);
+}
+
+.survival-preview-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.survival-preview-copy {
+  margin: 0;
+}
+
+.survival-preview-amount {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.survival-preview-formula {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--lf-color-text-secondary);
+}
+
+.survival-preview-empty {
+  font-weight: 500;
+  color: var(--lf-color-text-muted, var(--lf-color-text-secondary));
+}
+
+.threshold-info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.threshold-info-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: min(80vh, 640px);
+  overflow: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--lf-color-bg-surface);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.threshold-info-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.threshold-info-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lf-color-text-body);
+}
+
+.threshold-info-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lf-color-text-secondary);
+  cursor: pointer;
+}
+
+.threshold-info-close:hover {
+  background: var(--lf-color-bg-hover);
+}
+
+.threshold-breakdown {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.threshold-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.threshold-breakdown dt {
+  margin: 0;
+  color: var(--lf-color-text-secondary);
+  font-weight: 500;
+}
+
+.threshold-breakdown dd {
+  margin: 0;
+  color: var(--lf-color-text-body);
+  font-weight: 700;
+  text-align: right;
+}
+
+.threshold-breakdown-result {
+  margin-top: 0.25rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lf-color-accent) 10%, var(--lf-color-bg-surface));
+  border: 1px solid color-mix(in srgb, var(--lf-color-accent) 24%, var(--lf-color-border));
+}
+
+.threshold-breakdown-result dt {
+  color: var(--lf-color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.threshold-breakdown-result dd {
+  color: var(--lf-color-accent);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.threshold-info-copy {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lf-color-text-secondary);
+}
+
+.threshold-info-dismiss {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--lf-color-accent);
+  color: var(--lf-color-text-inverse);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}

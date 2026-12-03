@@ -133,6 +133,24 @@ export const routes: Routes = [
     data: { parentTab: 'fleet', locationHeader: 'Join Requests' }
   },
   {
+    path: 'app/fleet/edit/general',
+    loadComponent: () => import('./pages/fleet/edit-fleet/edit-fleet-general/edit-fleet-general.component').then(m => m.EditFleetGeneralComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'General' }
+  },
+  {
+    path: 'app/fleet/edit/library',
+    loadComponent: () => import('./pages/fleet/edit-fleet/edit-fleet-library/edit-fleet-library.component').then(m => m.EditFleetLibraryComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Library of Things' }
+  },
+  {
+    path: 'app/fleet/edit/administrative',
+    loadComponent: () => import('./pages/fleet/edit-fleet/edit-fleet-administrative/edit-fleet-administrative.component').then(m => m.EditFleetAdministrativeComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Administrative' }
+  },
+  {
     path: 'app/fleet/edit',
     loadComponent: () => import('./pages/fleet/edit-fleet/edit-fleet.component').then(m => m.EditFleetComponent),
     canActivate: [authGuard, fleetRulesAcceptedGuard],
@@ -363,11 +381,52 @@ export const routes: Routes = [
     title: 'Profile'
   },
   {
+    path: 'app/profile/user/mutual-aid',
+    loadComponent: () => import('./pages/profile/profile-mutual-aid/profile-mutual-aid.component').then(m => m.ProfileMutualAidComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Mutual Aid' }
+  },
+  {
+    path: 'app/profile/user/stats',
+    loadComponent: () => import('./pages/profile/profile-stats/profile-stats.component').then(m => m.ProfileStatsComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'My Stats' }
+  },
+  {
+    path: 'app/profile/user/picture',
+    loadComponent: () => import('./pages/profile/profile-picture/profile-picture.component').then(m => m.ProfilePictureComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Profile Picture' }
+  },
+  {
+    path: 'app/profile/user/account',
+    loadComponent: () => import('./pages/profile/profile-account/profile-account.component').then(m => m.ProfileAccountComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Account' }
+  },
+  {
+    path: 'app/profile/user/encryption',
+    loadComponent: () => import('./pages/profile/profile-encryption/profile-encryption.component').then(m => m.ProfileEncryptionComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Encryption' }
+  },
+  {
+    path: 'app/profile/user/password',
+    loadComponent: () => import('./pages/profile/profile-password/profile-password.component').then(m => m.ProfilePasswordComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Password' }
+  },
+  {
+    path: 'app/profile/user/danger',
+    loadComponent: () => import('./pages/profile/profile-danger/profile-danger.component').then(m => m.ProfileDangerComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'profile', locationHeader: 'Danger Zone' }
+  },
+  {
     path: 'app/profile/user',
     loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent),
     canActivate: [authGuard],
-    title: 'Edit Profile'
-  ,
+    title: 'Edit Profile',
     data: { parentTab: 'profile', locationHeader: 'Edit Profile' }
   },
   {
@@ -486,6 +545,30 @@ export const routes: Routes = [
     pathMatch: 'full',
     canActivate: [authGuard],
     data: { parentTab: 'crew', locationHeader: 'Invitations' }
+  },
+  {
+    path: 'app/crew/edit/general',
+    loadComponent: () => import('./pages/edit-crew/edit-crew-general/edit-crew-general.component').then(m => m.EditCrewGeneralComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'General' }
+  },
+  {
+    path: 'app/crew/edit/giving-season',
+    loadComponent: () => import('./pages/edit-crew/edit-crew-giving-season/edit-crew-giving-season.component').then(m => m.EditCrewGivingSeasonComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Giving Season' }
+  },
+  {
+    path: 'app/crew/edit/library',
+    loadComponent: () => import('./pages/edit-crew/edit-crew-library/edit-crew-library.component').then(m => m.EditCrewLibraryComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Library of Things' }
+  },
+  {
+    path: 'app/crew/edit/administrative',
+    loadComponent: () => import('./pages/edit-crew/edit-crew-administrative/edit-crew-administrative.component').then(m => m.EditCrewAdministrativeComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Administrative' }
   },
   {
     path: 'app/crew/edit',
@@ -679,6 +762,78 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/crewmates/nominate-roles/nominate-roles.component').then(m => m.NominateRolesComponent),
     canActivate: [authGuard],
     data: { parentTab: 'crew', locationHeader: 'Nominate Roles' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/crewmate-data',
+    loadComponent: () => import('./pages/crewmates/crewmate-data/crewmate-data.component').then(m => m.CrewmateDataComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Crewmate Data' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/active-reception',
+    loadComponent: () => import('./pages/crewmates/active-reception/active-reception.component').then(m => m.ActiveReceptionComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Active Reception' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/aid-history',
+    loadComponent: () => import('./pages/crewmates/manage-aid-history/manage-aid-history.component').then(m => m.ManageAidHistoryComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Aid History' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/roles',
+    loadComponent: () => import('./pages/crewmates/manage-roles/manage-roles.component').then(m => m.ManageRolesComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Roles' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/permissions',
+    loadComponent: () => import('./pages/crewmates/manage-permissions/manage-permissions.component').then(m => m.ManagePermissionsComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Permissions' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/recovery',
+    loadComponent: () => import('./pages/crewmates/manage-identity/manage-identity.component').then(m => m.ManageIdentityComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Recovery' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/moderate',
+    loadComponent: () => import('./pages/crewmates/moderate-crewmate/moderate-crewmate.component').then(m => m.ModerateCrewmateComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Moderation' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/manage-mutual-aid',
+    loadComponent: () => import('./pages/crewmates/crewmate-data/crewmate-data.component').then(m => m.CrewmateDataComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Crewmate Data' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/manage-aid-history',
+    loadComponent: () => import('./pages/crewmates/manage-aid-history/manage-aid-history.component').then(m => m.ManageAidHistoryComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Aid History' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/manage-roles',
+    loadComponent: () => import('./pages/crewmates/manage-roles/manage-roles.component').then(m => m.ManageRolesComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Roles' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/manage-permissions',
+    loadComponent: () => import('./pages/crewmates/manage-permissions/manage-permissions.component').then(m => m.ManagePermissionsComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Permissions' }
+  },
+  {
+    path: 'app/crew/crewmates/:id/manage-identity',
+    loadComponent: () => import('./pages/crewmates/manage-identity/manage-identity.component').then(m => m.ManageIdentityComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Recovery' }
   },
   {
     path: 'app/account-recovery/:oldUserId',

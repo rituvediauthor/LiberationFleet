@@ -13,6 +13,8 @@ export interface Crew {
   allowedZipCodes?: string[];
   joinCode: string;
   allowSurvivalThresholds?: boolean;
+  survivalThresholdContributionPercent?: number;
+  survivalThresholdRecipientCount?: number;
   allowCrossCrewGiving?: boolean;
   requireApprovalForEdits?: boolean;
   duoVoteTimeoutMode?: string;
@@ -43,6 +45,12 @@ export interface Crew {
   libraryPriorityAverage?: number;
   libraryPriorityTierCounts?: number[];
   homeCrewLibraryPriorityTierCounts?: number[];
+  givingSeasonContributions?: number;
+  libraryOfThingsContributions?: number;
+  totalContributions?: number;
+  crossCrewGiving?: number;
+  emergencyMemberCount?: number;
+  emergencyLevelSum?: number;
 }
 
 export interface CrewMembershipStatus {
@@ -123,6 +131,7 @@ export interface UpdateCrewRequest {
   countryCode?: string | null;
   allowedZipCodes?: string[];
   allowSurvivalThresholds: boolean;
+  survivalThresholdContributionPercent: number;
   allowCrossCrewGiving: boolean;
   requireApprovalForEdits: boolean;
   duoVoteTimeoutMode: string;

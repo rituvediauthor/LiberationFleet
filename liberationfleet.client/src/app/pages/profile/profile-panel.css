@@ -1,0 +1,37 @@
+@import url('../../styles/settings-panel.css');
+
+.delete-account-btn {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--lf-color-danger);
+  border-radius: 8px;
+  background: var(--lf-color-bg-surface);
+  color: var(--lf-color-danger);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-account-btn:hover {
+  background: var(--lf-color-danger-soft-bg);
+}
+
+.password-requirements {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--lf-color-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.password-requirements li.met {
+  color: var(--lf-color-success, #228b22);
+}
+
+.avatar-preview {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--lf-color-border);
+}

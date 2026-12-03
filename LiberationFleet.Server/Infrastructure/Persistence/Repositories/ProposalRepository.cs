@@ -50,8 +50,21 @@ public class ProposalRepository : IProposalRepository
     public Task<int> GetActiveCrewMemberCountAsync(int crewId, CancellationToken cancellationToken = default) =>
         _context.CrewMemberships
             .CountAsync(
-                m => m.CrewId == crewId && !m.IsBanned && m.LeftAt == null && !m.IsPlaceholderMember,
+                m => m.CrewId == crewId
+                    && !m.IsBanned
+                    && m.LeftAt == null
+                    && !m.IsPlaceholderMember
+                    && m.User.VotesInCrewProposals,
                 cancellationToken);
+
+    public async Task<bool?> UserVotesInCrewProposalsAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        var row = await _context.Users
+            .Where(u => u.Id == userId)
+            .Select(u => (bool?)u.VotesInCrewProposals)
+            .FirstOrDefaultAsync(cancellationToken);
+        return row;
+    }
 
     public Task<ProposalVote?> GetVoteAsync(int proposalId, int userId, CancellationToken cancellationToken = default) =>
         _context.ProposalVotes.FirstOrDefaultAsync(v => v.ProposalId == proposalId && v.UserId == userId, cancellationToken);

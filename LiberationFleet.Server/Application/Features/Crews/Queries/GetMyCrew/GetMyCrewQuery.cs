@@ -14,6 +14,7 @@ public class GetMyCrewQueryHandler(
     ICrewMembershipRepository membershipRepository,
     ICrewRepository crewRepository,
     IMutualAidService mutualAidService,
+    IMutualAidRepository mutualAidRepository,
     LibraryPriorityTierService priorityTierService) : IRequestHandler<GetMyCrewQuery, CrewOperationResponse>
 {
     public async Task<CrewOperationResponse> Handle(GetMyCrewQuery request, CancellationToken cancellationToken)
@@ -47,6 +48,11 @@ public class GetMyCrewQueryHandler(
             crew.Id,
             userId,
             cancellationToken);
+        var contributionStats = await mutualAidRepository.GetCrewIdCardContributionStatsAsync(crew.Id, cancellationToken);
+        var emergencyAggregate = await mutualAidRepository.GetCrewEmergencyAggregateAsync(crew.Id, cancellationToken);
+        var survivalThresholdRecipientCount = crew.AllowSurvivalThresholds
+            ? await mutualAidRepository.CountSeasonParticipantsNeedingSurvivalAidAsync(crew.Id, cancellationToken)
+            : 0;
         return new CrewOperationResponse
         {
             Success = true,
@@ -57,7 +63,13 @@ public class GetMyCrewQueryHandler(
                 monthlyGivingCapacity,
                 tierSnapshot.AverageScore,
                 scopeTierCounts,
-                homeCrewTierCounts)
+                homeCrewTierCounts,
+                contributionStats.GivingSeasonContributions,
+                contributionStats.LibraryOfThingsContributions,
+                contributionStats.CrossCrewGiving,
+                emergencyAggregate.MemberCount,
+                emergencyAggregate.EmergencyLevelSum,
+                survivalThresholdRecipientCount)
         };
     }
 }

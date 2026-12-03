@@ -286,36 +286,46 @@ public class GetProposalDetailQueryHandler(
         var vote = await proposalRepository.GetVoteAsync(proposal.Id, userId, cancellationToken);
         var currentUserVote = vote is null ? null : vote.IsApprove ? "approve" : "disapprove";
 
+        var detail = ProposalMapper.MapDetail(
+            proposal,
+            proposalEnvelope,
+            commentDtos,
+            userId,
+            crewSettingChange,
+            crewRuleChange,
+            crewChatChange,
+            crewmateKick,
+            crewmateRejoin,
+            crewJoinRequest,
+            crewRoleChange,
+            claimPlaceholderIdentity,
+            crewmatePermissionGrant,
+            crewmateAidStatChange,
+            currentUserVote,
+            viewerAlias,
+            aliasRerollsRemaining,
+            fleetRuleChange,
+            fleetSettingChange,
+            fleetJoinRequest,
+            fleetKickCrew,
+            crewApplyToFleet,
+            crewLeaveFleet,
+            crewStartSeason,
+            fleetNotice);
+
+        if (!proposal.FleetId.HasValue)
+        {
+            var votesInCrewProposals = await proposalRepository.UserVotesInCrewProposalsAsync(
+                userId,
+                cancellationToken) != false;
+            ProposalMapper.ApplyCrewVoteEligibility(detail, votesInCrewProposals);
+        }
+
         return new ProposalDetailResponse
         {
             Success = true,
             Message = "Proposal loaded.",
-            Proposal = ProposalMapper.MapDetail(
-                proposal,
-                proposalEnvelope,
-                commentDtos,
-                userId,
-                crewSettingChange,
-                crewRuleChange,
-                crewChatChange,
-                crewmateKick,
-                crewmateRejoin,
-                crewJoinRequest,
-                crewRoleChange,
-                claimPlaceholderIdentity,
-                crewmatePermissionGrant,
-                crewmateAidStatChange,
-                currentUserVote,
-                viewerAlias,
-                aliasRerollsRemaining,
-                fleetRuleChange,
-                fleetSettingChange,
-                fleetJoinRequest,
-                fleetKickCrew,
-                crewApplyToFleet,
-                crewLeaveFleet,
-                crewStartSeason,
-                fleetNotice)
+            Proposal = detail
         };
     }
 }

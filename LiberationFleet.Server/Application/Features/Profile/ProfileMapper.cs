@@ -99,6 +99,7 @@ public static class ProfileMapper
             DisabilityLevel = user.DisabilityLevel,
             IdentityGroups = IdentityGroupKeys.Parse(user.IdentityGroups),
             NeedsSurvivalAid = user.NeedsSurvivalAid,
+            VotesInCrewProposals = user.VotesInCrewProposals,
             IsSurvivalThresholdRecipient = isSurvivalThresholdRecipient,
             CanToggleInNeedOff = canToggleInNeedOff,
             InNeedToggleThreshold = inNeedToggleThreshold,

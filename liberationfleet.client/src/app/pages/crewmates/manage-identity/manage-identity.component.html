@@ -1,0 +1,65 @@
+<app-page-layout [backButton]="backButton" [primaryButton]="primaryButton">
+  <p *ngIf="loading" class="state-text">Loading recovery options...</p>
+  <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+
+  <div class="recovery-page" *ngIf="!loading && profile">
+    <section class="section" *ngIf="profile.canClaimIdentity">
+      <h2>Is this you?</h2>
+      <p class="hint-text">
+        If you are {{ profile.username }}, submit a proposal for the crew to link this non-member profile to your account.
+      </p>
+      <div class="section-actions">
+        <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="onClaimIdentity()">
+          This is me
+        </button>
+      </div>
+    </section>
+
+    <section class="section" *ngIf="canMergePlaceholder">
+      <h2>Merge placeholder</h2>
+      <p class="hint-text">
+        Organizers and accountants can merge this placeholder into a real crewmate immediately.
+        Reception history and payment handles they are missing are moved over; mutual-aid defaults fill only where the real account still has system defaults.
+      </p>
+      <label class="field">
+        <span>Merge with</span>
+        <select
+          class="form-input"
+          [(ngModel)]="mergeTargetUserId"
+          (ngModelChange)="onMergeTargetChange()"
+          [disabled]="actionLoading || mergeTargets.length === 0">
+          <option [ngValue]="null">Select a crewmate…</option>
+          <option *ngFor="let target of mergeTargets" [ngValue]="target.userId">
+            {{ target.username }}
+          </option>
+        </select>
+      </label>
+      <p class="hint-text" *ngIf="mergeTargets.length === 0">
+        No active non-placeholder crewmates available to merge into.
+      </p>
+      <div class="section-actions">
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="actionLoading || !mergeTargetUserId"
+          (click)="onMergePlaceholder()">
+          Merge placeholder
+        </button>
+      </div>
+    </section>
+
+    <section class="section" *ngIf="canRecoverOldAccount">
+      <h2>Recover old account</h2>
+      <p class="hint-text">
+        Lost the encryption key for this login? Recover it into your current session.
+        You will confirm with that account’s password and an email code. Content you created
+        on this newer account moves over, and that account’s 12-word key becomes the key for
+        this recovered login.
+      </p>
+    </section>
+
+    <p class="empty-text" *ngIf="!showAnyIdentityAction">
+      No recovery actions are available for this crewmate.
+    </p>
+  </div>
+</app-page-layout>
