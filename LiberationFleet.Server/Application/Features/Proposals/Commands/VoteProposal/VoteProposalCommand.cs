@@ -79,7 +79,7 @@ public class VoteProposalCommandHandler(
             return new ProposalOperationResponse
             {
                 Success = false,
-                Message = "You opted out of voting on crew proposals."
+                Message = "You are not currently eligible to vote on crew proposals."
             };
         }
 

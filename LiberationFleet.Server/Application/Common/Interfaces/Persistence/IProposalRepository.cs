@@ -18,8 +18,8 @@ public interface IProposalRepository
 
     Task<int> GetActiveCrewMemberCountAsync(int crewId, CancellationToken cancellationToken = default);
     /// <summary>
-    /// Whether the user opted into counting as an eligible voter on crew proposals.
-    /// Null means unknown (treat as eligible).
+    /// Whether the user is currently an eligible crew-proposal voter
+    /// (preference on and active within 30 days). Null if the user is unknown.
     /// </summary>
     Task<bool?> UserVotesInCrewProposalsAsync(int userId, CancellationToken cancellationToken = default);
     Task<ProposalVote?> GetVoteAsync(int proposalId, int userId, CancellationToken cancellationToken = default);

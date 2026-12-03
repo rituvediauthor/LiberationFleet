@@ -69,7 +69,7 @@ public static class ProposalVotingService
             return;
         }
 
-        // Opted-out users are not eligible crew voters (including auto-approve on create).
+        // Opted-out or inactive (30+ days) users are not eligible crew voters (including auto-approve).
         if (!proposal.FleetId.HasValue
             && await proposalRepository.UserVotesInCrewProposalsAsync(proposal.AuthorUserId, cancellationToken) == false)
         {

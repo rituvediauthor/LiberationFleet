@@ -34,7 +34,8 @@ public class User
     public bool NeedsSurvivalAid { get; set; }
     /// <summary>
     /// When false, this user is omitted from eligible-voter counts for crew proposals
-    /// and cannot cast crew-proposal votes. Defaults to true.
+    /// and cannot cast crew-proposal votes. Defaults to true. Users offline 30+ days
+    /// are also excluded from voting eligibility without changing this preference.
     /// </summary>
     public bool VotesInCrewProposals { get; set; } = true;
     /// <summary>

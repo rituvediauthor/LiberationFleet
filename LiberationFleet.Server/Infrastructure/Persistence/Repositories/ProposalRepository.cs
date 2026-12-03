@@ -1,4 +1,5 @@
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Domain;
 using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
 using LiberationFleet.Server.Infrastructure.Data;
@@ -47,23 +48,33 @@ public class ProposalRepository : IProposalRepository
             .Take(limit)
             .ToListAsync(cancellationToken);
 
-    public Task<int> GetActiveCrewMemberCountAsync(int crewId, CancellationToken cancellationToken = default) =>
-        _context.CrewMemberships
+    public Task<int> GetActiveCrewMemberCountAsync(int crewId, CancellationToken cancellationToken = default)
+    {
+        var activeSince = CrewProposalVotingEligibility.ActiveSinceUtc();
+        return _context.CrewMemberships
             .CountAsync(
                 m => m.CrewId == crewId
                     && !m.IsBanned
                     && m.LeftAt == null
                     && !m.IsPlaceholderMember
-                    && m.User.VotesInCrewProposals,
+                    && m.User.VotesInCrewProposals
+                    && m.User.LastLoginAt != null
+                    && m.User.LastLoginAt >= activeSince,
                 cancellationToken);
+    }
 
     public async Task<bool?> UserVotesInCrewProposalsAsync(int userId, CancellationToken cancellationToken = default)
     {
         var row = await _context.Users
             .Where(u => u.Id == userId)
-            .Select(u => (bool?)u.VotesInCrewProposals)
+            .Select(u => new { u.VotesInCrewProposals, u.LastLoginAt })
             .FirstOrDefaultAsync(cancellationToken);
-        return row;
+        if (row is null)
+        {
+            return null;
+        }
+
+        return CrewProposalVotingEligibility.IsEligible(row.VotesInCrewProposals, row.LastLoginAt);
     }
 
     public Task<ProposalVote?> GetVoteAsync(int proposalId, int userId, CancellationToken cancellationToken = default) =>
