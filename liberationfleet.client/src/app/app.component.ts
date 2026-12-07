@@ -12,6 +12,7 @@ import { MediaUploadProgressComponent } from './components/media-upload-progress
 import { PlayStoreBannerComponent } from './components/play-store-banner/play-store-banner.component';
 import { FormKeyboardAccessoryComponent } from './components/form-keyboard-accessory/form-keyboard-accessory.component';
 import { AuthService } from './services/auth.service';
+import { DonationService } from './services/donation.service';
 import { CrewService } from './services/crew.service';
 import { CryptoSessionService } from './services/crypto/crypto-session.service';
 import { CrewCryptoSyncService } from './services/crew-crypto-sync.service';
@@ -49,6 +50,7 @@ export class AppComponent implements OnInit, OnDestroy {
   showCryptoUnlock = false;
 
   private authService = inject(AuthService);
+  private donationService = inject(DonationService);
   private crewService = inject(CrewService);
   private cryptoSession = inject(CryptoSessionService);
   private toastService = inject(ToastService);
@@ -71,6 +73,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.keyboardInset.start();
+    // Cache Apple Pay donation unlock for iOS Donate CTAs (Guideline 3.2.1 / 3.2.2).
+    this.donationService.getStatus().subscribe({ error: () => undefined });
     // Extend JWT on cold start when remember-me kept a valid token.
     this.authService.refreshSessionIfRemembered().subscribe();
 

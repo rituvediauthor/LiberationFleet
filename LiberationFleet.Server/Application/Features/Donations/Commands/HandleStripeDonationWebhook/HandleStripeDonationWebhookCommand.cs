@@ -1,6 +1,7 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Services;
+using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -67,6 +68,15 @@ public class HandleStripeDonationWebhookCommandHandler(
 
             await CompleteSessionAsync(session, cancellationToken);
         }
+        else if (stripeEvent.Type == EventTypes.PaymentIntentSucceeded)
+        {
+            if (stripeEvent.Data.Object is not PaymentIntent paymentIntent)
+            {
+                return new HandleStripeDonationWebhookResponse { Success = true, Message = "Ignored." };
+            }
+
+            await CompletePaymentIntentAsync(paymentIntent, cancellationToken);
+        }
 
         return new HandleStripeDonationWebhookResponse { Success = true, Message = "OK" };
     }
@@ -97,22 +107,74 @@ public class HandleStripeDonationWebhookCommandHandler(
             return;
         }
 
+        var sessionEmail = session.CustomerDetails?.Email ?? session.CustomerEmail;
+        await FinalizeDonationAsync(
+            donation,
+            session.PaymentIntentId,
+            session.AmountTotal,
+            sessionEmail,
+            cancellationToken);
+    }
+
+    private async Task CompletePaymentIntentAsync(PaymentIntent paymentIntent, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(paymentIntent.Id))
+        {
+            return;
+        }
+
+        var donation = await donationRepository.GetByStripePaymentIntentIdAsync(paymentIntent.Id, cancellationToken);
+        if (donation is null
+            && paymentIntent.Metadata != null
+            && paymentIntent.Metadata.TryGetValue("donationId", out var idText)
+            && int.TryParse(idText, out var donationId))
+        {
+            donation = await donationRepository.GetByIdAsync(donationId, cancellationToken);
+            if (donation is not null
+                && string.IsNullOrEmpty(donation.StripePaymentIntentId))
+            {
+                donation.StripePaymentIntentId = paymentIntent.Id;
+            }
+        }
+
+        if (donation is null)
+        {
+            return;
+        }
+
+        await FinalizeDonationAsync(
+            donation,
+            paymentIntent.Id,
+            paymentIntent.AmountReceived > 0 ? paymentIntent.AmountReceived : paymentIntent.Amount,
+            paymentIntent.ReceiptEmail,
+            cancellationToken);
+    }
+
+    private async Task FinalizeDonationAsync(
+        AppDonation donation,
+        string? paymentIntentId,
+        long? amountCents,
+        string? stripeEmail,
+        CancellationToken cancellationToken)
+    {
         var newlyCompleted = donation.Status != AppDonationStatus.Completed;
         if (newlyCompleted)
         {
             donation.Status = AppDonationStatus.Completed;
             donation.CompletedAt = DateTime.UtcNow;
-            donation.StripePaymentIntentId = session.PaymentIntentId;
-            if (session.AmountTotal is long amount && amount > 0)
+            if (!string.IsNullOrWhiteSpace(paymentIntentId))
+            {
+                donation.StripePaymentIntentId = paymentIntentId;
+            }
+
+            if (amountCents is long amount && amount > 0)
             {
                 donation.AmountCents = amount;
             }
 
-            // Prefer Stripe-collected email if we somehow lack one.
-            var sessionEmail = session.CustomerDetails?.Email ?? session.CustomerEmail;
-            if (string.IsNullOrWhiteSpace(donation.ReceiptEmail) && !string.IsNullOrWhiteSpace(sessionEmail))
+            if (string.IsNullOrWhiteSpace(donation.ReceiptEmail) && !string.IsNullOrWhiteSpace(stripeEmail))
             {
-                donation.ReceiptEmail = sessionEmail.Trim();
+                donation.ReceiptEmail = stripeEmail.Trim();
             }
 
             if (donation.UserId is int userId)
@@ -139,7 +201,7 @@ public class HandleStripeDonationWebhookCommandHandler(
         var receiptEmail = donation.ReceiptEmail;
         if (string.IsNullOrWhiteSpace(receiptEmail))
         {
-            receiptEmail = session.CustomerDetails?.Email ?? session.CustomerEmail ?? string.Empty;
+            receiptEmail = stripeEmail ?? string.Empty;
         }
 
         bool sent;

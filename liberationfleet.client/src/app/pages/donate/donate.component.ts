@@ -9,9 +9,14 @@ import { DonationService } from '../../services/donation.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../components/toast/toast.component';
 import { DonationGoalCurrent, DONATION_PRESET_AMOUNTS_USD } from '../../models/donation.model';
+import { isNativeIos } from '../../utils/app-platform.util';
+import { openDonationUrl } from '../../utils/donation-browser.util';
 import {
   GOFUNDME_DONATION_URL,
-  shouldUseExternalDonationCheckout
+  getApplePayDonationsEnabled,
+  shouldOpenIosDonateOutsideApp,
+  shouldUseExternalDonationCheckout,
+  WEB_DONATE_URL
 } from '../../utils/donation-nav.util';
 
 @Component({
@@ -34,6 +39,8 @@ export class DonateComponent implements OnInit {
   currentGoal: DonationGoalCurrent | null = null;
   /** Staging (or live GoFundMe bypass) redirects away from this page. */
   usesExternalDonationCheckout = shouldUseExternalDonationCheckout();
+  /** iOS native uses Apple Pay–oriented checkout copy when unlocked. */
+  showApplePayCheckoutCopy = false;
 
   private navigation = inject(NavigationService);
   private donationService = inject(DonationService);
@@ -44,7 +51,12 @@ export class DonateComponent implements OnInit {
 
   ngOnInit() {
     if (this.usesExternalDonationCheckout) {
-      window.location.assign(GOFUNDME_DONATION_URL);
+      void openDonationUrl(GOFUNDME_DONATION_URL);
+      return;
+    }
+
+    if (shouldOpenIosDonateOutsideApp()) {
+      void openDonationUrl(WEB_DONATE_URL);
       return;
     }
 
@@ -62,6 +74,11 @@ export class DonateComponent implements OnInit {
     this.donationService.getStatus().subscribe({
       next: status => {
         this.donationsEnabled = status.donationsEnabled;
+        this.showApplePayCheckoutCopy = isNativeIos() && getApplePayDonationsEnabled();
+        if (isNativeIos() && !getApplePayDonationsEnabled()) {
+          void openDonationUrl(WEB_DONATE_URL);
+          return;
+        }
         if (!status.donationsEnabled) {
           this.statusNote = 'Donations are being set up. Please check back soon.';
         }
@@ -159,12 +176,22 @@ export class DonateComponent implements OnInit {
           this.toast.error(result.message || 'Unable to start checkout');
           return;
         }
-        window.location.href = result.checkoutUrl;
+        void openDonationUrl(result.checkoutUrl);
       },
       error: err => {
         this.submitting = false;
         this.toast.error(err?.error?.message || 'Unable to start checkout');
       }
     });
+  }
+
+  get checkoutButtonLabel(): string {
+    if (this.submitting) {
+      return 'Opening checkout…';
+    }
+    if (this.showApplePayCheckoutCopy) {
+      return 'Donate with Apple Pay';
+    }
+    return 'Continue to secure checkout';
   }
 }

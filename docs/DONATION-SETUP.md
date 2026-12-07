@@ -2,9 +2,11 @@
 
 The app ships with donation UI and Stripe Checkout. **Card numbers never touch Liberation Fleet servers.**
 
-**Current live behavior:** production donate CTAs use in-app Stripe Checkout. Staging still opens the GoFundMe campaign (no live Stripe there). Emergency bypass: set `USE_GOFUNDME_FOR_LIVE_DONATIONS` to `true` in `donation-nav.util.ts` and redeploy.
+**Current live behavior:** production donate CTAs use in-app Stripe Checkout on **web and Android**. Staging still opens the GoFundMe campaign (no live Stripe there). Emergency bypass: set `USE_GOFUNDME_FOR_LIVE_DONATIONS` to `true` in `donation-nav.util.ts` and redeploy.
 
-Related: [AZURE-GO-LIVE.md](./AZURE-GO-LIVE.md) (Key Vault + public URL), [LAUNCH-CHECKLIST.md](./LAUNCH-CHECKLIST.md).
+**iOS / App Store:** Apple requires nonprofit **Apple Pay** approval before in-app fundraising. Until `Stripe:ApplePayDonationsEnabled` is true, the iOS binary opens **Safari** to `https://liberationfleet.org/app/donate` (funds outside the app). Follow **[APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md)** click-by-click (Candid Seal → Merchant ID → Stripe cert/domain → flip the flag → new archive).
+
+Related: [AZURE-GO-LIVE.md](./AZURE-GO-LIVE.md) (Key Vault + public URL), [LAUNCH-CHECKLIST.md](./LAUNCH-CHECKLIST.md), [STORE-SUBMISSION.md](./STORE-SUBMISSION.md).
 
 ### Which environment am I configuring?
 
@@ -213,10 +215,21 @@ Prerequisites: production infra applied ([AZURE-GO-LIVE.md](./AZURE-GO-LIVE.md) 
 
 ---
 
+## App Store Apple Pay (required for iOS in-app donate)
+
+Do this before the next iOS submit that solicits donations inside the binary:
+
+1. [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md) Parts A–C (Candid Seal, Merchant ID, Stripe Apple Pay cert + domain verify).
+2. Set production App Setting `Stripe__ApplePayDonationsEnabled=true` and restart.
+3. Rebuild / archive iOS (`npm run cap:sync` → Xcode) with Apple Pay capability attached.
+4. Paste the Review notes from APPLE-PAY-DONATIONS.md Part E (include Candid profile URL).
+5. Optionally add webhook event `payment_intent.succeeded` if you later use the native PassKit intent endpoint (`POST /api/donations/apple-pay-intent`).
+
 ## Not required for day one
 
 - [ ] PayPal Giving / Donorbox
 - [ ] Recurring subscriptions (Stripe Billing)
 - [ ] Nonprofit processor switching
+- [ ] Native PassKit sheet (Safari Checkout + Apple Pay is the first unlock; PassKit is optional later)
 
 Peer-to-peer crew gifts use PayPal/Venmo/etc. **handles only** (no Stripe API).

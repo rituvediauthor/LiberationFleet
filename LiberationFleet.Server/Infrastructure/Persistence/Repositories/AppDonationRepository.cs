@@ -17,6 +17,9 @@ public class AppDonationRepository(ApplicationDbContext context) : IAppDonationR
     public Task<AppDonation?> GetByStripeCheckoutSessionIdAsync(string sessionId, CancellationToken cancellationToken = default) =>
         context.AppDonations.FirstOrDefaultAsync(d => d.StripeCheckoutSessionId == sessionId, cancellationToken);
 
+    public Task<AppDonation?> GetByStripePaymentIntentIdAsync(string paymentIntentId, CancellationToken cancellationToken = default) =>
+        context.AppDonations.FirstOrDefaultAsync(d => d.StripePaymentIntentId == paymentIntentId, cancellationToken);
+
     public async Task<decimal> SumCompletedUsdForUserInRangeAsync(
         int userId,
         DateTime fromUtcInclusive,

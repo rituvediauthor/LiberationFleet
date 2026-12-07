@@ -1279,7 +1279,7 @@ WALKTHROUGH (Maya)
 5. Open Proposals and view the pending childcare-channel proposal.
 6. Open fleet Harbor Mutual Aid for multi-crew coordination.
 7. Optional: join a crew voice channel (mic permission) and leave.
-8. Optional: donation screen — voluntary support for Liberation Fleet Co. via Stripe in the system browser. Not IAP; does not unlock features. Peer aid is logged in-app and paid on Venmo/PayPal/Cash App/Zelle; we do not hold that money.
+8. Optional: donations — see NONPROFIT / DONATIONS block below (Candid + Apple Pay). Not IAP; does not unlock features. Peer aid is logged in-app and paid on Venmo/PayPal/Cash App/Zelle; we do not hold that money.
 
 PROPOSAL VOTING (needs multiple accounts)
 Crew proposals require votes from more than one member. Use these Cedar Circle accounts (same password as Maya: ReviewDemo!Harbor26). After each sign-in, unlock with that account’s phrase, open Cedar Circle → Proposals, then Approve or Reject the pending proposal.
@@ -1304,7 +1304,26 @@ Message, post, and most media bodies are end-to-end encrypted; operators cannot 
 Privacy: https://liberationfleet.org/privacy
 ```
 
-Confirm the donation wording against Guideline 3.1.1 and the nonprofit fundraising rules (3.2.1 / 3.2.2) with counsel before you submit. If the iOS binary should not offer Stripe donations until that review is done, remove or hide the donate entry on iOS and say so in the notes.
+### Nonprofit / Apple Pay donations (required reading)
+
+Apple rejects many builds that solicit donations inside the app without nonprofit Apple Pay approval (Guidelines **3.2.1 (vi)** / **3.2.2 (iv)**).
+
+**Click-by-click setup:** [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md) (Candid Seal → Merchant ID → Stripe certificate + domain → `Stripe__ApplePayDonationsEnabled` → new archive).
+
+**Until that flag is true:** this iOS binary opens Donate in **Safari** to `https://liberationfleet.org/app/donate` (outside the app). Paste:
+
+```
+NONPROFIT / DONATIONS (Guideline 3.2.2 iv / 3.2.1 vi)
+Liberation Fleet Co. is a US nonprofit. Candid Seal profile: [PASTE URL WHEN READY]
+On iOS this build, Donate opens Safari to https://liberationfleet.org/app/donate
+so funds are collected outside the binary until Apple Pay nonprofit setup is complete
+in a follow-up build. Donations support hosting/development of the nonprofit platform;
+they do not unlock features. Peer mutual-aid gifts are paid on Venmo/PayPal/Cash App/Zelle.
+```
+
+**After** `Stripe__ApplePayDonationsEnabled=true` and Merchant ID / domain verification, use the longer Review notes in APPLE-PAY-DONATIONS.md Part E instead.
+
+Confirm wording with counsel before you submit.
 
 Sign in with Apple is not required while the only login method is email and password. If you later add Google or another third-party login, add Sign in with Apple in the same release.
 
@@ -1329,6 +1348,7 @@ Users open `https://your-domain`. Ensure:
 | Incomplete age rating | Align with adult-content settings |
 | Placeholder API URL | Never ship `REPLACE_WITH_YOUR_API_ORIGIN` |
 | Crash on launch | TestFlight / Play internal track first |
+| Donations / fundraising rejection (3.2.1 / 3.2.2) | Complete [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md): Candid Seal + Apple Pay Merchant ID + Stripe domain verify; keep `Stripe__ApplePayDonationsEnabled=false` so iOS Donate stays in Safari until ready; include Candid URL in Review notes |
 
 ---
 

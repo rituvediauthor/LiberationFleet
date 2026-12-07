@@ -16,6 +16,17 @@ export interface DonationCheckoutResponse {
 
 export interface DonationStatus {
   donationsEnabled: boolean;
+  /** Server: Stripe:ApplePayDonationsEnabled (Candid + Merchant ID ready). */
+  applePayDonationsEnabled?: boolean;
+  applePayMerchantId?: string;
+}
+
+export interface DonationApplePayIntentResponse {
+  success: boolean;
+  message: string;
+  clientSecret?: string | null;
+  merchantId?: string | null;
+  donationId?: number | null;
 }
 
 export interface DonationGoalCurrent {

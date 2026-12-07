@@ -6,6 +6,7 @@ Master go-live list for **web + iOS + Android**. Use the linked guides for click
 |-------|----------|
 | [AZURE-GO-LIVE.md](./AZURE-GO-LIVE.md) | Azure subscription → Terraform → pipeline → staging/prod URL |
 | [DONATION-SETUP.md](./DONATION-SETUP.md) | Stripe: local → staging (test) → production (live) |
+| [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md) | App Store: Candid Seal + Apple Pay Merchant ID before iOS in-app donate |
 | [LIVEKIT-SETUP.md](./LIVEKIT-SETUP.md) | Local Docker voice or LiveKit Cloud |
 | [NATIVE-APPS.md](./NATIVE-APPS.md) | Capacitor build / sync / device run |
 | [STORE-SUBMISSION.md](./STORE-SUBMISSION.md) | Play Console & App Store Connect |
@@ -73,7 +74,8 @@ Master go-live list for **web + iOS + Android**. Use the linked guides for click
 
 ### B.3 Donations (Stripe)
 
-Follow **[DONATION-SETUP.md](./DONATION-SETUP.md)**. Keep staging and production separate.
+Follow **[DONATION-SETUP.md](./DONATION-SETUP.md)**. Keep staging and production separate.  
+For **iOS App Store** fundraising: complete **[APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md)** (Candid Seal + Merchant ID + Stripe domain) before setting `Stripe__ApplePayDonationsEnabled=true`.
 
 - [ ] Stripe account + org bank payouts (Part A)
 - [ ] **Local:** test keys in user-secrets (Part B)
