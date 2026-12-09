@@ -185,6 +185,7 @@ export interface LibraryRequestListItem {
   higherPriorityRequestId?: number | null;
   higherPriorityRequesterUsername?: string | null;
   fullPurpose?: string | null;
+  recentMessages?: LibraryRequestMessage[];
 }
 
 export interface LibraryRequestDetail extends LibraryRequestListItem {

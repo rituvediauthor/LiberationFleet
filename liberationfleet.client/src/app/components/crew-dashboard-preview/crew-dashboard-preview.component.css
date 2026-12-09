@@ -131,7 +131,8 @@
 .preview-forum,
 .preview-chat,
 .preview-gift,
-.preview-quest {
+.preview-quest,
+.preview-request {
   padding: 12px 14px;
 }
 

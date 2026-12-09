@@ -1,70 +1,55 @@
-<app-page-layout [backButton]="backButton" [primaryButton]="createButton">
+<app-page-layout [backButton]="backButton">
+  <div actionBar class="lot-action-bar">
+    <app-library-lot-tabs [scope]="scope" activeTab="requests"></app-library-lot-tabs>
+  </div>
+
   <div class="library-hub-page">
-    <p class="page-subtitle">Share goods and services as crew contributions through the Library of Things</p>
+    <p class="page-subtitle">
+      {{ scope === 'fleet'
+        ? 'Manage crew requests while browsing fleet Library of Things'
+        : 'Share goods and services as crew contributions through the Library of Things' }}
+    </p>
 
-    <nav class="section-menu" aria-label="Library sections">
-      <button type="button" class="menu-link" (click)="openSection('requests')">
-        <span class="menu-icon-wrap">
-          <i class="fa-solid fa-hand-holding-heart menu-icon" aria-hidden="true"></i>
-          <app-content-badge [count]="sectionBadgeCount('library-section:requests')"></app-content-badge>
-        </span>
-        <span class="menu-label">Requests</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
+    <p *ngIf="fleetStatusLoading" class="state-text">Loading...</p>
+    <p *ngIf="!fleetStatusLoading && fleetErrorMessage" class="state-text error">{{ fleetErrorMessage }}</p>
 
-      <button type="button" class="menu-link" (click)="openMyRequests()">
-        <span class="menu-icon-wrap">
-          <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
-          <app-content-badge [count]="sectionBadgeCount('library-section:requests-mine')"></app-content-badge>
-        </span>
-        <span class="menu-label">My Requests</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
+    <nav
+      class="section-menu"
+      aria-label="Request sections"
+      *ngIf="scope === 'crew' || (!fleetStatusLoading && fleetLibraryEnabled)">
+      <app-crew-dashboard-preview
+        [preview]="customersPreview"
+        [loading]="customersLoading"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openCustomers()">
+          <span class="menu-icon-wrap">
+            <i class="fa-solid fa-hand-holding-heart menu-icon" aria-hidden="true"></i>
+            <app-content-badge [count]="sectionBadgeCount('library-section:requests')"></app-content-badge>
+          </span>
+          <span class="menu-label">Customers</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
 
-      <button type="button" class="menu-link" (click)="openFavorites()">
-        <i class="fa-solid fa-bookmark menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Favorites</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openTaskBoard()">
-        <i class="fa-solid fa-clipboard-list menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Quest Board</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openSection('durable')">
-        <i class="fa-solid fa-couch menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Durable Goods</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openSection('consumable')">
-        <i class="fa-solid fa-box-open menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Consumable Goods</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openSection('services')">
-        <i class="fa-solid fa-screwdriver-wrench menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Services</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openSection('digital')">
-        <i class="fa-solid fa-file-arrow-down menu-icon" aria-hidden="true"></i>
-        <span class="menu-label">Digital Goods</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="menu-link" (click)="openSection('mine')">
-        <span class="menu-icon-wrap">
-          <i class="fa-solid fa-warehouse menu-icon" aria-hidden="true"></i>
-          <app-content-badge [count]="sectionBadgeCount('library-section:mine')"></app-content-badge>
-        </span>
-        <span class="menu-label">My Offerings</span>
-        <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-      </button>
+      <app-crew-dashboard-preview
+        [preview]="myRequestsPreview"
+        [loading]="myRequestsLoading"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openMyRequests()">
+          <span class="menu-icon-wrap">
+            <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
+            <app-content-badge [count]="sectionBadgeCount('library-section:requests-mine')"></app-content-badge>
+          </span>
+          <span class="menu-label">My Requests</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
     </nav>
   </div>
 </app-page-layout>

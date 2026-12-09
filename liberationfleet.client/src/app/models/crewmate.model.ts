@@ -234,6 +234,43 @@ export function mapFriendshipState(value: number | string): CrewmateFriendshipSt
   return 'none';
 }
 
+/** Matches server GetCrewmates ordering and "Active now" label window. */
+export const CREWMATE_ACTIVE_MINUTES = 5;
+
+export function isCrewmateActiveNow(lastLoginAt: string | null | undefined, nowMs = Date.now()): boolean {
+  if (!lastLoginAt) {
+    return false;
+  }
+  const then = new Date(lastLoginAt).getTime();
+  if (Number.isNaN(then)) {
+    return false;
+  }
+  const diffMinutes = Math.floor(Math.max(0, nowMs - then) / 60000);
+  return diffMinutes < CREWMATE_ACTIVE_MINUTES;
+}
+
+export function compareCrewmatesByActivityThenName(a: CrewmateListItem, b: CrewmateListItem, nowMs = Date.now()): number {
+  const aActive = isCrewmateActiveNow(a.lastLoginAt, nowMs) ? 1 : 0;
+  const bActive = isCrewmateActiveNow(b.lastLoginAt, nowMs) ? 1 : 0;
+  if (aActive !== bActive) {
+    return bActive - aActive;
+  }
+
+  const aLogin = a.lastLoginAt ? new Date(a.lastLoginAt).getTime() : Number.NEGATIVE_INFINITY;
+  const bLogin = b.lastLoginAt ? new Date(b.lastLoginAt).getTime() : Number.NEGATIVE_INFINITY;
+  const aTime = Number.isNaN(aLogin) ? Number.NEGATIVE_INFINITY : aLogin;
+  const bTime = Number.isNaN(bLogin) ? Number.NEGATIVE_INFINITY : bLogin;
+  if (aTime !== bTime) {
+    return bTime - aTime;
+  }
+
+  return a.username.localeCompare(b.username, undefined, { sensitivity: 'base' });
+}
+
+export function sortCrewmatesByActivityThenName(items: CrewmateListItem[], nowMs = Date.now()): CrewmateListItem[] {
+  return [...items].sort((a, b) => compareCrewmatesByActivityThenName(a, b, nowMs));
+}
+
 export function formatLastActive(lastLoginAt: string | null, isSelf = false, isPlaceholderMember = false): string {
   if (isPlaceholderMember) {
     return 'No account yet';
@@ -252,7 +289,7 @@ export function formatLastActive(lastLoginAt: string | null, isSelf = false, isP
   const diffMs = Math.max(0, now - then);
   const diffMinutes = Math.floor(diffMs / 60000);
 
-  if (diffMinutes < 5) {
+  if (diffMinutes < CREWMATE_ACTIVE_MINUTES) {
     return 'Active now';
   }
 

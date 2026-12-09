@@ -26,7 +26,7 @@ Related: [DONATION-SETUP.md](./DONATION-SETUP.md), [NONPROFIT-ENTITY-SETUP.md](.
 | Surface | Behavior |
 |---------|----------|
 | **Web / Android** | In-app amount picker → Stripe Checkout (system browser on native Android) |
-| **iOS native, Apple Pay donations OFF** (default) | Donate CTAs open **Safari** to the public web donate page (`https://liberationfleet.org/app/donate`). No in-app card collection. Matches Guideline 3.2.2 (iv) until you are approved. |
+| **iOS native, Apple Pay donations OFF** (default) | Donate CTAs open **Safari** (via `@capacitor/browser`) to the public web donate page (`https://liberationfleet.org/app/donate`). No in-app card collection. Matches Guideline 3.2.2 (iv) until you are approved. After adding/updating the Browser plugin, run `npx cap sync ios` and ship a **new** iOS build — otherwise taps can appear to do nothing. |
 | **iOS native, Apple Pay donations ON** | In-app amount picker → Stripe Checkout in **Safari** (`@capacitor/browser`), where Apple Pay can appear. Set `Stripe:ApplePayDonationsEnabled=true` only after Parts A–D below. |
 
 Config flag: **`Stripe:ApplePayDonationsEnabled`** (App Setting `Stripe__ApplePayDonationsEnabled`). Default **false**.

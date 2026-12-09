@@ -93,6 +93,13 @@
             <p *ngIf="quest.dueLabel" class="due">{{ quest.dueLabel }}</p>
             <p class="value">{{ questValueNote(quest.task.value) }}</p>
           </article>
+
+          <article *ngIf="asLibraryRequest(item) as req" class="preview-request dash-preview">
+            <p class="meta">{{ req.request.requesterUsername }}</p>
+            <h2 class="title">{{ req.request.title }}</h2>
+            <p *ngIf="req.startLabel" class="due">Starts {{ req.startLabel }}</p>
+            <p *ngIf="req.request.purposePreview" class="body">{{ req.request.purposePreview }}</p>
+          </article>
         </ng-container>
       </div>
     </div>

@@ -168,6 +168,11 @@ public interface ILibraryRepository
         int limit,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyDictionary<int, IReadOnlyList<LibraryRequestMessage>>> GetLatestRequestMessagesForRequestsAsync(
+        IReadOnlyCollection<int> requestIds,
+        int limitPerRequest,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<LibraryRequestMessage>> GetRequestMessagesBeforeIdAsync(
         int requestId,
         int beforeMessageId,

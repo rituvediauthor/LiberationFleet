@@ -8,6 +8,7 @@ import { PageLayoutComponent, ActionBarButton } from '../../../../components/pag
 import { LibraryService } from '../../../../services/library.service';
 import { LibraryCryptoService } from '../../../../services/crypto/library-crypto.service';
 import { CrewService } from '../../../../services/crew.service';
+import { AuthService } from '../../../../services/auth.service';
 import { ToastService } from '../../../../components/toast/toast.component';
 import { LibraryTaskListItem } from '../../../../models/library.model';
 import { questValueCardNote } from '../library-task-copy';
@@ -30,6 +31,8 @@ export class LibraryTaskBoardComponent implements OnInit {
   loading = true;
   errorMessage = '';
   private crewId = 0;
+  private mineOnly = false;
+  private viewerUserId = 0;
 
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -37,10 +40,17 @@ export class LibraryTaskBoardComponent implements OnInit {
   private libraryService = inject(LibraryService);
   private libraryCrypto = inject(LibraryCryptoService);
   private crewService = inject(CrewService);
+  private authService = inject(AuthService);
   private toastService = inject(ToastService);
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.mineOnly = this.route.snapshot.queryParamMap.get('mine') === '1';
+    this.viewerUserId = this.authService.getCurrentUserId() ?? 0;
+    this.backButton = this.navigation.createBackButton(
+      this.mineOnly
+        ? ['/app/crew/library-of-things/home/garage']
+        : ['/app/crew/library-of-things/home/quests']
+    );
     this.createButton = {
       label: 'Create Quest',
       type: 'primary',
@@ -128,18 +138,22 @@ export class LibraryTaskBoardComponent implements OnInit {
       }))
     }).subscribe({
       next: async ({ deadline, noDeadline }) => {
+        const filterMine = (items: LibraryTaskListItem[]) =>
+          this.mineOnly && this.viewerUserId
+            ? items.filter(item => item.creatorUserId === this.viewerUserId)
+            : items;
         try {
           if (this.crewId) {
-            this.deadlineItems = await this.libraryCrypto.enrichTaskListItems(deadline, this.crewId);
-            const enrichedNoDeadline = await this.libraryCrypto.enrichTaskListItems(noDeadline, this.crewId);
+            this.deadlineItems = filterMine(await this.libraryCrypto.enrichTaskListItems(deadline, this.crewId));
+            const enrichedNoDeadline = filterMine(await this.libraryCrypto.enrichTaskListItems(noDeadline, this.crewId));
             this.noDeadlineItems = this.sortAlphabetically(enrichedNoDeadline);
           } else {
-            this.deadlineItems = deadline;
-            this.noDeadlineItems = this.sortAlphabetically(noDeadline);
+            this.deadlineItems = filterMine(deadline);
+            this.noDeadlineItems = this.sortAlphabetically(filterMine(noDeadline));
           }
         } catch {
-          this.deadlineItems = deadline;
-          this.noDeadlineItems = this.sortAlphabetically(noDeadline);
+          this.deadlineItems = filterMine(deadline);
+          this.noDeadlineItems = this.sortAlphabetically(filterMine(noDeadline));
         }
         this.loading = false;
       },

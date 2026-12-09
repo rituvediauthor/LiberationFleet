@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+.lot-tabs {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.lot-tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--lf-color-text-secondary);
+  transition: color 0.2s, background 0.2s;
+  border-top: 3px solid transparent;
+  padding: 6px 4px 4px;
+}
+
+.lot-tab-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lot-tab-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.lot-tab-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lot-tab:hover {
+  background: var(--lf-color-bg-hover);
+  color: var(--lf-color-text-body);
+}
+
+.lot-tab.active {
+  color: var(--lf-color-accent);
+  border-top-color: var(--lf-color-accent);
+  background: var(--lf-color-accent-soft-bg);
+}
+
+.lot-tab-icon-wrap app-content-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+}
+
+@media (max-width: 600px) {
+  .lot-tab-icon {
+    font-size: 17px;
+  }
+
+  .lot-tab-label {
+    font-size: 9px;
+  }
+}

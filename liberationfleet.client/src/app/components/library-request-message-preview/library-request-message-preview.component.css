@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.message-preview-root {
+  margin-top: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--lf-color-border-subtle, var(--lf-color-border));
+  border-radius: 12px;
+  background: var(--lf-color-bg-hover);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.carousel-track {
+  display: flex;
+  flex-direction: row;
+  will-change: transform;
+  transition: transform 220ms ease;
+}
+
+.carousel-track.dragging {
+  transition: none;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.message-slide {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.message-slide:hover {
+  background: color-mix(in srgb, var(--lf-color-accent-soft-bg-alt) 55%, transparent);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--lf-color-text-secondary);
+  flex-wrap: wrap;
+}
+
+.meta strong {
+  font-weight: 600;
+  color: var(--lf-color-text-body);
+}
+
+.dot {
+  opacity: 0.55;
+}
+
+.body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--lf-color-text-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+}
+
+.carousel-meta {
+  display: flex;
+  justify-content: center;
+  padding: 0 14px 12px;
+}
+
+.carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.carousel-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lf-color-text-secondary);
+  cursor: pointer;
+}
+
+.carousel-button:hover {
+  border-color: var(--lf-color-accent);
+  color: var(--lf-color-accent);
+}
+
+.swipe-hint {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--lf-color-text-subtle);
+  opacity: 0.75;
+  user-select: none;
+  pointer-events: none;
+}

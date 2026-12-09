@@ -5,6 +5,7 @@ import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { LibraryItemCardComponent } from '../../../components/library-item-card/library-item-card.component';
 import { ContentBadgeComponent } from '../../../components/content-badge/content-badge.component';
+import { LibraryRequestMessagePreviewComponent } from '../../../components/library-request-message-preview/library-request-message-preview.component';
 import { NotificationService } from '../../../services/notification.service';
 import { NotificationContentService } from '../../../services/notification-content.service';
 import { LibraryService } from '../../../services/library.service';
@@ -12,12 +13,18 @@ import { LibraryCryptoService } from '../../../services/crypto/library-crypto.se
 import { CrewService } from '../../../services/crew.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { EncryptionContentService } from '../../../services/encryption-content.service';
-import { LibraryRequestListItem } from '../../../models/library.model';
+import { LibraryRequestListItem, LibraryRequestMessage } from '../../../models/library.model';
 
 @Component({
   selector: 'app-library-incoming-requests',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryItemCardComponent, ContentBadgeComponent],
+  imports: [
+    CommonModule,
+    PageLayoutComponent,
+    LibraryItemCardComponent,
+    ContentBadgeComponent,
+    LibraryRequestMessagePreviewComponent
+  ],
   templateUrl: './library-incoming-requests.component.html',
   styleUrl: './library-incoming-requests.component.css'
 })
@@ -42,7 +49,7 @@ export class LibraryIncomingRequestsComponent implements OnInit {
   private encryptionContent = inject(EncryptionContentService);
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things/home/requests']);
   }
 
   ngOnInit() {
@@ -70,6 +77,10 @@ export class LibraryIncomingRequestsComponent implements OnInit {
 
   openRequest(item: LibraryRequestListItem) {
     this.router.navigate(['/app/crew/library-of-things/requests', item.requestId]);
+  }
+
+  openRequestChat(item: LibraryRequestListItem, _message?: LibraryRequestMessage) {
+    void this.router.navigate(['/app/crew/library-of-things/requests', item.requestId, 'chat']);
   }
 
   openHigherPriorityRequest(event: Event, item: LibraryRequestListItem) {

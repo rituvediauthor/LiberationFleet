@@ -1,0 +1,41 @@
+<app-page-layout [backButton]="backButton">
+  <div actionBar class="lot-action-bar">
+    <app-library-lot-tabs [scope]="scope" activeTab="quests"></app-library-lot-tabs>
+  </div>
+
+  <div class="library-hub-page">
+    <p class="page-subtitle">Crew quests with and without deadlines</p>
+
+    <button type="button" class="hub-create-cta" (click)="createQuest()">Create Quest</button>
+
+    <nav class="section-menu" aria-label="Quest sections">
+      <app-crew-dashboard-preview
+        [preview]="deadlinePreview"
+        [loading]="deadlineLoading"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openDeadline()">
+          <i class="fa-solid fa-clipboard-list menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Deadline Quests ({{ formatCount(deadlineCount) }})</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+
+      <app-crew-dashboard-preview
+        [preview]="noDeadlinePreview"
+        [loading]="noDeadlineLoading"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openNoDeadline()">
+          <i class="fa-solid fa-list menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">No-deadline Quests ({{ formatCount(noDeadlineCount) }})</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+    </nav>
+  </div>
+</app-page-layout>

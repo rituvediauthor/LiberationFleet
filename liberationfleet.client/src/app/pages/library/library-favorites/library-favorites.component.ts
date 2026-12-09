@@ -53,7 +53,9 @@ export class LibraryFavoritesComponent implements OnInit, AfterViewInit, OnDestr
   constructor() {
     this.scope = this.route.snapshot.data['scope'] === 'fleet' ? 'fleet' : 'crew';
     this.backButton = this.navigation.createBackButton(
-      this.scope === 'fleet' ? ['/app/fleet/library'] : ['/app/crew/library-of-things']
+      this.scope === 'fleet'
+        ? ['/app/fleet/library/home/library']
+        : ['/app/crew/library-of-things/home/library']
     );
   }
 

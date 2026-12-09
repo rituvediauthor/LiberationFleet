@@ -1,0 +1,15 @@
+<nav class="lot-tabs" aria-label="Library of Things sections">
+  <a
+    *ngFor="let tab of tabs"
+    class="lot-tab"
+    [class.active]="isActive(tab.id)"
+    [routerLink]="tabLink(tab.id)"
+    [attr.aria-current]="isActive(tab.id) ? 'page' : null"
+    (click)="onTabClick($event, tab.id)">
+    <span class="lot-tab-icon-wrap">
+      <i class="fa-solid lot-tab-icon" [ngClass]="tab.icon" aria-hidden="true"></i>
+      <app-content-badge [count]="tabBadge(tab)"></app-content-badge>
+    </span>
+    <span class="lot-tab-label">{{ tab.label }}</span>
+  </a>
+</nav>

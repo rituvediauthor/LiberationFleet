@@ -9,7 +9,8 @@ import { ToastService } from '../../../components/toast/toast.component';
 import {
   CrewmateListItem,
   formatLastActive,
-  formatPlatformDisplay
+  formatPlatformDisplay,
+  sortCrewmatesByActivityThenName
 } from '../../../models/crewmate.model';
 import { UserAvatarComponent } from '../../../components/user-avatar/user-avatar.component';
 import { NotificationContentService } from '../../../services/notification-content.service';
@@ -123,7 +124,7 @@ export class CrewmateListComponent implements OnInit, OnDestroy {
           this.errorMessage = response.message || 'Failed to load crewmates';
           this.crewmates = [];
         } else {
-          this.crewmates = response.items ?? [];
+          this.crewmates = sortCrewmatesByActivityThenName(response.items ?? []);
         }
         this.loading = false;
       },
@@ -140,7 +141,7 @@ export class CrewmateListComponent implements OnInit, OnDestroy {
     this.crewmateService.getCrewmates().subscribe({
       next: response => {
         if (response.success) {
-          this.crewmates = response.items ?? [];
+          this.crewmates = sortCrewmatesByActivityThenName(response.items ?? []);
         }
       }
     });

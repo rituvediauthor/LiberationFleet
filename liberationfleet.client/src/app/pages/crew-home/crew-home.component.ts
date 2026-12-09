@@ -414,8 +414,10 @@ export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     if ('libraryKind' in preview) {
       if (preview.libraryKind === 'unit') {
         void this.router.navigate(['/app/crew/library-of-things/units', preview.unit.unitId]);
-      } else {
+      } else if (preview.libraryKind === 'quest') {
         void this.router.navigate(['/app/crew/library-of-things/tasks', preview.task.taskId]);
+      } else if (preview.libraryKind === 'request') {
+        void this.router.navigate(['/app/crew/library-of-things/requests', preview.request.requestId]);
       }
       return;
     }

@@ -324,13 +324,20 @@ export class LibraryCryptoService {
       .map(item => item.requestId.toString());
     const purposeMap = await this.decryptRequestPurposesBatch(encryptedRequestIds, crewId, crewKey);
 
-    return items.map(item => ({
-      ...item,
-      thumbnailUrl: (item.thumbnailResourceId ? thumbnailMap.get(item.thumbnailResourceId) : null)
-        ?? item.thumbnailUrl
-        ?? null,
-      fullPurpose: purposeMap.get(item.requestId.toString()) ?? item.purposePreview
+    const enriched = await Promise.all(items.map(async item => {
+      const recentMessages = item.recentMessages?.length
+        ? await this.decryptRequestMessages(item.recentMessages, crewId)
+        : item.recentMessages;
+      return {
+        ...item,
+        thumbnailUrl: (item.thumbnailResourceId ? thumbnailMap.get(item.thumbnailResourceId) : null)
+          ?? item.thumbnailUrl
+          ?? null,
+        fullPurpose: purposeMap.get(item.requestId.toString()) ?? item.purposePreview,
+        recentMessages
+      };
     }));
+    return enriched;
   }
 
   async enrichRequestDetail(detail: LibraryRequestDetail, crewId: number): Promise<LibraryRequestDetail> {

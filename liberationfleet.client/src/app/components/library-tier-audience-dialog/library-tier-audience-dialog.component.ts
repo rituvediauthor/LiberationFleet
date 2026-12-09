@@ -26,7 +26,7 @@ import { LibraryPriorityTierAudienceMember } from '../../models/library.model';
         <p *ngIf="loading" class="state-text">Loading…</p>
         <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
         <p *ngIf="!loading && !error && items.length === 0" class="state-text">
-          No eligible {{ audienceLabel }} in this selection.
+          {{ emptyMessage || ('No other eligible ' + audienceLabel + ' right now.') }}
         </p>
 
         <ul class="audience-list" *ngIf="!loading && !error && items.length > 0">
@@ -158,6 +158,8 @@ export class LibraryTierAudienceDialogComponent {
   @Input() title = 'Who can see this';
   @Input() subtitle: string | null = null;
   @Input() audienceLabel = 'crewmates';
+  /** Overrides the default empty-state sentence when provided. */
+  @Input() emptyMessage: string | null = null;
   @Input() crewId: number | null = null;
   @Input() fleetId: number | null = null;
 

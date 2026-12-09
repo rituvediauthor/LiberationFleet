@@ -721,6 +721,36 @@ public class LibraryRepository(ApplicationDbContext context) : ILibraryRepositor
             .ThenBy(m => m.Id)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyDictionary<int, IReadOnlyList<LibraryRequestMessage>>> GetLatestRequestMessagesForRequestsAsync(
+        IReadOnlyCollection<int> requestIds,
+        int limitPerRequest,
+        CancellationToken cancellationToken = default)
+    {
+        if (requestIds.Count == 0 || limitPerRequest <= 0)
+        {
+            return new Dictionary<int, IReadOnlyList<LibraryRequestMessage>>();
+        }
+
+        var ids = requestIds.Distinct().ToList();
+        var messages = await context.LibraryRequestMessages
+            .AsNoTracking()
+            .Include(m => m.AuthorUser)
+            .Where(m => ids.Contains(m.RequestId))
+            .OrderByDescending(m => m.CreatedAt)
+            .ThenByDescending(m => m.Id)
+            .ToListAsync(cancellationToken);
+
+        return messages
+            .GroupBy(m => m.RequestId)
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyList<LibraryRequestMessage>)g
+                    .Take(limitPerRequest)
+                    .OrderBy(m => m.CreatedAt)
+                    .ThenBy(m => m.Id)
+                    .ToList());
+    }
+
     public async Task<IReadOnlyList<LibraryRequestMessage>> GetRequestMessagesBeforeIdAsync(
         int requestId,
         int beforeMessageId,

@@ -9,29 +9,36 @@
     </p>
 
     <div class="item-cards" *ngIf="!loading && items.length > 0">
-      <button type="button" class="item-card-button" *ngFor="let item of items" (click)="openRequest(item)">
-        <span class="entry-badge-anchor">
-          <app-content-badge [count]="requestBadgeCount(item.requestId)"></app-content-badge>
-        </span>
-        <app-library-item-card [item]="toCardItem(item)" holderLabel="Requester"></app-library-item-card>
-        <div class="request-meta">
-          <span class="requester-name">{{ item.requesterUsername }}</span>
-          <span class="priority-score" *ngIf="item.requesterPriorityScore != null">
-            Priority score: {{ item.requesterPriorityScore }}
+      <div class="item-card-button" *ngFor="let item of items">
+        <button type="button" class="item-card-main" (click)="openRequest(item)">
+          <span class="entry-badge-anchor">
+            <app-content-badge [count]="requestBadgeCount(item.requestId)"></app-content-badge>
           </span>
-          <span class="priority-note highest" *ngIf="item.hasHighestPriorityAmongOpenRequests">
-            This crewmate has highest priority
-          </span>
-          <button
-            type="button"
-            class="priority-note link-btn"
-            *ngIf="item.hasHighestPriorityAmongOpenRequests === false && item.higherPriorityRequestId"
-            (click)="openHigherPriorityRequest($event, item)">
-            Lower priority score than {{ item.higherPriorityRequesterUsername }}
-          </button>
-          <span class="timestamp">{{ formatTimestamp(item.createdAt) }}</span>
-        </div>
-      </button>
+          <app-library-item-card [item]="toCardItem(item)" holderLabel="Requester"></app-library-item-card>
+          <div class="request-meta">
+            <span class="requester-name">{{ item.requesterUsername }}</span>
+            <span class="priority-score" *ngIf="item.requesterPriorityScore != null">
+              Priority score: {{ item.requesterPriorityScore }}
+            </span>
+            <span class="priority-note highest" *ngIf="item.hasHighestPriorityAmongOpenRequests">
+              This crewmate has highest priority
+            </span>
+            <button
+              type="button"
+              class="priority-note link-btn"
+              *ngIf="item.hasHighestPriorityAmongOpenRequests === false && item.higherPriorityRequestId"
+              (click)="openHigherPriorityRequest($event, item)">
+              Lower priority score than {{ item.higherPriorityRequesterUsername }}
+            </button>
+            <span class="timestamp">{{ formatTimestamp(item.createdAt) }}</span>
+          </div>
+        </button>
+        <app-library-request-message-preview
+          *ngIf="item.recentMessages?.length"
+          [messages]="item.recentMessages || []"
+          (open)="openRequestChat(item, $event)">
+        </app-library-request-message-preview>
+      </div>
     </div>
   </div>
 </app-page-layout>

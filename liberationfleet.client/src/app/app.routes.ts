@@ -184,10 +184,32 @@ export const routes: Routes = [
   },
   {
     path: 'app/fleet/library',
-    loadComponent: () => import('./pages/fleet/fleet-library/fleet-library-hub/fleet-library-hub.component').then(m => m.FleetLibraryHubComponent),
     pathMatch: 'full',
+    redirectTo: 'app/fleet/library/home/library'
+  },
+  {
+    path: 'app/fleet/library/home/requests',
+    loadComponent: () => import('./pages/library/library-hub/library-hub.component').then(m => m.LibraryHubComponent),
     canActivate: [authGuard, fleetRulesAcceptedGuard],
-    data: { parentTab: 'fleet', locationHeader: 'Library of Things' }
+    data: { parentTab: 'fleet', locationHeader: 'Library of Things', lotScope: 'fleet' }
+  },
+  {
+    path: 'app/fleet/library/home/library',
+    loadComponent: () => import('./pages/library/library-lot-library-hub/library-lot-library-hub.component').then(m => m.LibraryLotLibraryHubComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Library of Things', lotScope: 'fleet' }
+  },
+  {
+    path: 'app/fleet/library/home/quests',
+    loadComponent: () => import('./pages/library/library-lot-quests-hub/library-lot-quests-hub.component').then(m => m.LibraryLotQuestsHubComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Library of Things', lotScope: 'fleet' }
+  },
+  {
+    path: 'app/fleet/library/home/garage',
+    loadComponent: () => import('./pages/library/library-lot-garage-hub/library-lot-garage-hub.component').then(m => m.LibraryLotGarageHubComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Library of Things', lotScope: 'fleet' }
   },
   {
     path: 'app/fleet/library/favorites',
@@ -874,9 +896,32 @@ export const routes: Routes = [
   },
   {
     path: 'app/crew/library-of-things',
+    pathMatch: 'full',
+    redirectTo: 'app/crew/library-of-things/home/library'
+  },
+  {
+    path: 'app/crew/library-of-things/home/requests',
     loadComponent: () => import('./pages/library/library-hub/library-hub.component').then(m => m.LibraryHubComponent),
     canActivate: [authGuard, libraryAccessGuard],
-    data: { parentTab: 'crew', locationHeader: 'Library of Things' }
+    data: { parentTab: 'crew', locationHeader: 'Library of Things', lotScope: 'crew' }
+  },
+  {
+    path: 'app/crew/library-of-things/home/library',
+    loadComponent: () => import('./pages/library/library-lot-library-hub/library-lot-library-hub.component').then(m => m.LibraryLotLibraryHubComponent),
+    canActivate: [authGuard, libraryAccessGuard],
+    data: { parentTab: 'crew', locationHeader: 'Library of Things', lotScope: 'crew' }
+  },
+  {
+    path: 'app/crew/library-of-things/home/quests',
+    loadComponent: () => import('./pages/library/library-lot-quests-hub/library-lot-quests-hub.component').then(m => m.LibraryLotQuestsHubComponent),
+    canActivate: [authGuard, libraryAccessGuard],
+    data: { parentTab: 'crew', locationHeader: 'Library of Things', lotScope: 'crew' }
+  },
+  {
+    path: 'app/crew/library-of-things/home/garage',
+    loadComponent: () => import('./pages/library/library-lot-garage-hub/library-lot-garage-hub.component').then(m => m.LibraryLotGarageHubComponent),
+    canActivate: [authGuard, libraryAccessGuard],
+    data: { parentTab: 'crew', locationHeader: 'Library of Things', lotScope: 'crew' }
   },
   {
     path: 'app/crew/library-of-things/tasks/create',
