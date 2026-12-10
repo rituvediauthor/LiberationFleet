@@ -1,5 +1,25 @@
 @import '../library-durable-list/library-durable-list.component.css';
 
+.item-card-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+}
+
+.item-card-main {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 .request-meta {
   display: flex;
   align-items: center;

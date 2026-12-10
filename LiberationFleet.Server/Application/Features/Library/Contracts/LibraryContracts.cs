@@ -227,6 +227,7 @@ public class LibraryRequestListItemDto
     public bool? HasHighestPriorityAmongOpenRequests { get; set; }
     public int? HigherPriorityRequestId { get; set; }
     public string? HigherPriorityRequesterUsername { get; set; }
+    public IReadOnlyList<LibraryRequestMessageDto> RecentMessages { get; set; } = Array.Empty<LibraryRequestMessageDto>();
 }
 
 public class LibraryRequestListResponse

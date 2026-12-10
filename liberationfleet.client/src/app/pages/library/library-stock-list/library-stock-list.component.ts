@@ -53,7 +53,7 @@ export class LibraryStockListComponent implements OnInit, AfterViewInit, OnDestr
   private listObserver?: IntersectionObserver;
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things/home/library']);
   }
 
   ngOnInit() {

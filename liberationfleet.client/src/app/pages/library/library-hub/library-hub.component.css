@@ -4,11 +4,13 @@
   margin: 0 auto;
 }
 
-.page-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0 0 8px;
-  color: var(--lf-color-text-body);
+.lot-action-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
 }
 
 .page-subtitle {
@@ -17,23 +19,40 @@
   font-size: 14px;
 }
 
+.state-text {
+  margin: 0 0 16px;
+  color: var(--lf-color-text-secondary);
+  font-size: 14px;
+}
+
+.state-text.error {
+  color: var(--lf-color-danger);
+}
+
 .section-menu {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+}
+
+.section-menu > app-crew-dashboard-preview {
+  display: block;
+  width: 100%;
 }
 
 .menu-link {
-  width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  width: 100%;
   padding: 16px 18px;
   border: 1px solid var(--lf-color-border);
   border-radius: 12px;
   background: var(--lf-color-bg-surface);
   cursor: pointer;
   text-align: left;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .menu-link:hover {
@@ -43,15 +62,17 @@
 
 .menu-icon-wrap {
   position: relative;
-  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .menu-icon {
-  color: var(--lf-color-accent);
   font-size: 18px;
+  color: var(--lf-color-accent);
   width: 24px;
   text-align: center;
 }
@@ -65,4 +86,23 @@
 
 .menu-chevron {
   color: var(--lf-color-text-subtle);
+}
+
+.hub-create-cta {
+  display: block;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 4px;
+  background: var(--lf-color-accent);
+  color: var(--lf-color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.hub-create-cta:hover {
+  background: var(--lf-color-accent-hover);
 }

@@ -1,5 +1,6 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Library;
 using LiberationFleet.Server.Application.Features.Library.Contracts;
 using MediatR;
 
@@ -11,6 +12,7 @@ public class GetIncomingLibraryRequestsQueryHandler(
     ICurrentUserService currentUser,
     ICrewMembershipRepository membershipRepository,
     ILibraryRepository libraryRepository,
+    ICryptoRepository cryptoRepository,
     LibraryRequestPriorityService priorityService,
     IUnitOfWork unitOfWork) : IRequestHandler<GetIncomingLibraryRequestsQuery, LibraryRequestListResponse>
 {
@@ -41,6 +43,12 @@ public class GetIncomingLibraryRequestsQueryHandler(
 
         var items = requests.Select(LibraryMapper.MapRequestListItem).ToList();
         await priorityService.ApplyPossessorPriorityAsync(items, requests, membership.CrewId, cancellationToken);
+        await LibraryRequestRecentMessages.AttachAsync(
+            items,
+            membership.CrewId,
+            libraryRepository,
+            cryptoRepository,
+            cancellationToken);
 
         return new LibraryRequestListResponse
         {

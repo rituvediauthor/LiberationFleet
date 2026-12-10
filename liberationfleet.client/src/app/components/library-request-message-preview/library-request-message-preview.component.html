@@ -1,0 +1,40 @@
+<div class="message-preview-root" *ngIf="messages.length > 0" (click)="$event.stopPropagation()">
+  <div
+    #viewport
+    class="carousel-viewport"
+    (touchstart)="onTouchStart($event)"
+    (touchmove)="onTouchMove($event)"
+    (touchend)="onTouchEnd($event)"
+    (touchcancel)="onTouchEnd($event)">
+    <div
+      class="carousel-track"
+      [class.dragging]="carousel.isDragging"
+      [style.transform]="trackTransform">
+      <button
+        type="button"
+        class="carousel-slide message-slide"
+        *ngFor="let message of messages; let i = index"
+        [attr.aria-hidden]="i !== activeIndex"
+        (click)="onOpen($event, message)">
+        <p class="meta">
+          <strong>{{ message.authorUsername }}</strong>
+          <span class="dot">·</span>
+          <span>{{ formatTime(message.createdAt) }}</span>
+        </p>
+        <p class="body">{{ message.body || (message.hasEncryptedContent ? 'Encrypted message' : 'Message') }}</p>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="hasCarouselControls" class="carousel-meta">
+    <div class="carousel-nav" *ngIf="showDesktopArrows">
+      <button type="button" class="carousel-button" aria-label="Previous message" (click)="showPrevious($event)">
+        <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="carousel-button" aria-label="Next message" (click)="showNext($event)">
+        <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div *ngIf="useSwipe" class="swipe-hint" aria-hidden="true">Swipe &gt;&gt;</div>
+  </div>
+</div>

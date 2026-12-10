@@ -139,7 +139,7 @@ export class CreateLibraryOfferingComponent implements OnInit, OnDestroy {
       this.showDurableNotice();
     }
 
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things/home/garage']);
 
     this.updateCreateButton();
 

@@ -1,0 +1,86 @@
+<app-page-layout [backButton]="backButton">
+  <div actionBar class="lot-action-bar">
+    <app-library-lot-tabs [scope]="scope" activeTab="garage"></app-library-lot-tabs>
+  </div>
+
+  <div class="library-hub-page">
+    <p class="page-subtitle">Your offerings and quests in the Library of Things</p>
+
+    <button type="button" class="hub-create-cta" (click)="createOffering()">Create Offering</button>
+
+    <nav class="section-menu" aria-label="Garage sections">
+      <app-crew-dashboard-preview
+        [preview]="previews.quests"
+        [loading]="loading.quests"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openQuests()">
+          <i class="fa-solid fa-clipboard-list menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Quests</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+
+      <app-crew-dashboard-preview
+        [preview]="previews.durable"
+        [loading]="loading.durable"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openKind('Durable')">
+          <span class="menu-icon-wrap">
+            <i class="fa-solid fa-couch menu-icon" aria-hidden="true"></i>
+            <app-content-badge [count]="sectionBadgeCount('library-section:mine')"></app-content-badge>
+          </span>
+          <span class="menu-label">Durable Goods</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+
+      <app-crew-dashboard-preview
+        [preview]="previews.consumable"
+        [loading]="loading.consumable"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openKind('Consumable')">
+          <i class="fa-solid fa-box-open menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Consumable Goods</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+
+      <app-crew-dashboard-preview
+        [preview]="previews.services"
+        [loading]="loading.services"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openKind('Service')">
+          <i class="fa-solid fa-screwdriver-wrench menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Services</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+
+      <app-crew-dashboard-preview
+        [preview]="previews.digital"
+        [loading]="loading.digital"
+        [crewId]="crewId || null"
+        [fleetId]="fleetId"
+        [linkScope]="scope"
+        (open)="openPreview($event)">
+        <button type="button" class="menu-link" (click)="openKind('Digital')">
+          <i class="fa-solid fa-file-arrow-down menu-icon" aria-hidden="true"></i>
+          <span class="menu-label">Digital Goods</span>
+          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+        </button>
+      </app-crew-dashboard-preview>
+    </nav>
+  </div>
+</app-page-layout>

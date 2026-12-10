@@ -26,6 +26,7 @@ import {
   LibraryDashboardPreview,
   LibraryDashboardPreviewItem,
   LibraryQuestDashboardPreview,
+  LibraryRequestDashboardPreview,
   LibraryUnitDashboardPreview
 } from '../../models/crew-dashboard-preview.model';
 import { LibraryItemCardComponent } from '../library-item-card/library-item-card.component';
@@ -178,6 +179,11 @@ export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, 
   asLibraryQuest(item: unknown): LibraryQuestDashboardPreview | null {
     const lib = item as LibraryDashboardPreviewItem;
     return lib?.libraryKind === 'quest' ? lib : null;
+  }
+
+  asLibraryRequest(item: unknown): LibraryRequestDashboardPreview | null {
+    const lib = item as LibraryDashboardPreviewItem;
+    return lib?.libraryKind === 'request' ? lib : null;
   }
 
   onOpen(event?: Event, item?: CrewDashboardPreviewOpenTarget): void {

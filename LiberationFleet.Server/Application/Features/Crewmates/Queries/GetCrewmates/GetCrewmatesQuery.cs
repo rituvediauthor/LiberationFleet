@@ -49,8 +49,13 @@ public class GetCrewmatesQueryHandler(
             .ToDictionary(g => g.Key, g => g.OrderBy(f => f.CreatedAt).First());
         var (blockedByViewer, blockingViewer) = await blockRepository.GetBlockSetsForUserAsync(viewerId, cancellationToken);
 
+        var utcNow = DateTime.UtcNow;
+        var activeCutoff = utcNow.AddMinutes(-5);
         var items = new List<CrewmateListItemDto>();
-        foreach (var member in members.OrderBy(m => UserDisplay.Name(m.User)))
+        foreach (var member in members
+            .OrderByDescending(m => m.User.LastLoginAt.HasValue && m.User.LastLoginAt.Value >= activeCutoff)
+            .ThenByDescending(m => m.User.LastLoginAt ?? DateTime.MinValue)
+            .ThenBy(m => UserDisplay.Name(m.User), StringComparer.OrdinalIgnoreCase))
         {
             friendshipByUserId.TryGetValue(member.UserId, out var friendship);
             var viewerBlockedTarget = blockedByViewer.Contains(member.UserId);

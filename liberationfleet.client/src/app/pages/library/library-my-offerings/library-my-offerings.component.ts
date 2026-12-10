@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -15,6 +15,7 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { NotificationContentService } from '../../../services/notification-content.service';
 import {
   LibraryCategory,
+  LibraryOfferingKind,
   LibraryOfferingListItem,
   LibraryPriorityTierAudienceMember,
   LibraryUnitListItem
@@ -64,6 +65,8 @@ export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDes
 
   private readonly pageSize = 30;
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  kindFilter: LibraryOfferingKind | null = null;
 
   private navigation = inject(NavigationService);
   private libraryService = inject(LibraryService);
@@ -79,10 +82,15 @@ export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDes
   private loadedOfferings: LibraryOfferingListItem[] = [];
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things/home/garage']);
   }
 
   ngOnInit() {
+    const kind = this.route.snapshot.queryParamMap.get('kind');
+    if (kind === 'Durable' || kind === 'Consumable' || kind === 'Service' || kind === 'Digital') {
+      this.kindFilter = kind;
+    }
+
     this.notificationContent.markVisited('/app/crew/library-of-things/mine');
     this.crewService.getMembership().subscribe({
       next: membership => {
@@ -205,27 +213,37 @@ export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDes
     }
 
     const seq = ++this.audienceLoadSeq;
-    const matchMode = offering.offeringKind === 'Service' ? 'MinimumOrHigher' : 'Exact';
-    const tier = offering.offeringKind === 'Service'
-      ? (offering.minimumViewerTier ?? 1)
-      : 1;
+    // Visibility audience: everyone who can browse the listing under its visibility
+    // setting. Exact tier matching is only for stock-pool previews on create/edit.
+    const isService = offering.offeringKind === 'Service';
+    const matchMode = 'MinimumOrHigher' as const;
+    const tier = isService ? (offering.minimumViewerTier ?? 1) : 1;
+    const fleetWide = offering.visibility === 'FleetWide' && this.hasFleet;
     this.audienceDialogOpen = true;
     this.audienceDialogLoading = true;
     this.audienceDialogError = null;
     this.audienceDialogItems = [];
     this.audienceDialogCrewId = this.crewId > 0 ? this.crewId : null;
-    this.audienceDialogFleetId = offering.visibility === 'FleetWide' && this.hasFleet ? this.fleetId : null;
-    this.audienceDialogTitle = matchMode === 'MinimumOrHigher'
+    this.audienceDialogFleetId = fleetWide ? this.fleetId : null;
+    this.audienceDialogTitle = isService && tier > 1
       ? `Who can see this (Tier ${tier}+)?`
       : 'Who can see this?';
-    this.audienceDialogSubtitle = matchMode === 'MinimumOrHigher'
-      ? 'Members at this tier or higher relative to your offering.'
-      : 'Members in each priority tier relative to your offering.';
+    if (isService && tier > 1) {
+      this.audienceDialogSubtitle = fleetWide
+        ? `Fleet members whose LoT priority tier is ${tier} or higher. Blocked members are excluded.`
+        : `Crewmates whose LoT priority tier is ${tier} or higher. Blocked members are excluded.`;
+    } else if (fleetWide) {
+      this.audienceDialogSubtitle =
+        'Everyone in your fleet who can browse this offering. Priority tiers affect fulfillment order and stock pools, not whether the listing appears.';
+    } else {
+      this.audienceDialogSubtitle =
+        'Everyone in your crew who can browse this offering. Priority tiers affect fulfillment order and stock pools, not whether the listing appears.';
+    }
 
     this.libraryService.getPriorityTierAudience({
       tier,
       matchMode,
-      visibility: offering.visibility === 'FleetWide' ? 'FleetWide' : 'CrewOnly'
+      visibility: fleetWide ? 'FleetWide' : 'CrewOnly'
     }).subscribe({
       next: result => {
         if (seq !== this.audienceLoadSeq) {
@@ -311,11 +329,14 @@ export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private async applyPage(page: { items: LibraryOfferingListItem[]; hasMore: boolean }, reset: boolean) {
-    const items = reset ? page.items : [...this.loadedOfferings, ...page.items];
+    const pageItems = this.kindFilter
+      ? page.items.filter(item => item.offeringKind === this.kindFilter)
+      : page.items;
+    const items = reset ? pageItems : [...this.loadedOfferings, ...pageItems];
     this.loadedOfferings = items;
     this.hasMore = page.hasMore;
 
-    const newRows = page.items.map(offering => ({
+    const newRows = pageItems.map(offering => ({
       offering,
       card: this.buildBasicCard(offering)
     }));

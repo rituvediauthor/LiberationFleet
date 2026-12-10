@@ -15,52 +15,79 @@
       </div>
 
       <div class="unit-detail-body">
-      <div class="detail-header">
+      <header class="detail-header">
         <div class="detail-title-row">
           <h1 class="detail-title">{{ detail.title }}</h1>
           <app-library-favorite-button [unitId]="detail.unitId" placement="inline"></app-library-favorite-button>
         </div>
-        <p class="detail-meta">{{ holderLabel }}: {{ detail.holderUsername }}</p>
-        <p class="out-of-stock-tag" *ngIf="detail.isOutOfStock">Out of stock</p>
-        <p class="out-of-stock-tag broken" *ngIf="detail.brokenPendingConfirmation && !detail.isOutOfStock">
-          Broken — pending confirmation
-        </p>
-        <p class="out-of-stock-tag broken" *ngIf="detail.unitStatus === 'Broken' && !detail.brokenPendingConfirmation && !detail.isOutOfStock && !detail.isRetired">
-          Broken
-        </p>
+        <p class="detail-holder">{{ holderLabel }}: {{ detail.holderUsername }}</p>
+        <div class="status-tags" *ngIf="detail.isOutOfStock || detail.brokenPendingConfirmation || (detail.unitStatus === 'Broken' && !detail.isRetired)">
+          <p class="out-of-stock-tag" *ngIf="detail.isOutOfStock">Out of stock</p>
+          <p class="out-of-stock-tag broken" *ngIf="detail.brokenPendingConfirmation && !detail.isOutOfStock">
+            Broken — pending confirmation
+          </p>
+          <p class="out-of-stock-tag broken" *ngIf="detail.unitStatus === 'Broken' && !detail.brokenPendingConfirmation && !detail.isOutOfStock && !detail.isRetired">
+            Broken
+          </p>
+        </div>
         <div class="category-tags" *ngIf="detail.categories.length > 0">
           <span class="category-tag" *ngFor="let category of detail.categories">{{ category }}</span>
         </div>
+      </header>
+
+      <section class="detail-description-block" *ngIf="detail.fullDescription">
+        <h2 class="section-title">Description</h2>
+        <p class="detail-description">{{ detail.fullDescription }}</p>
+      </section>
+
+      <section class="detail-facts" aria-label="Offering details">
+        <div class="fact-row" *ngIf="!isDigital">
+          <span class="fact-label">Status</span>
+          <span class="fact-value">{{ detail.unitStatus }}</span>
+        </div>
+        <div class="fact-row" *ngIf="detail.unitLabel">
+          <span class="fact-label">Unit</span>
+          <span class="fact-value">{{ detail.unitLabel }}</span>
+        </div>
+        <div class="fact-row" *ngIf="isDigital">
+          <span class="fact-label">Value per download</span>
+          <span class="fact-value">${{ detail.valuePerUnit | number:'1.2-2' }}</span>
+        </div>
+        <div class="fact-row" *ngIf="detail.quantityNotApplicable && !isDigital">
+          <span class="fact-label">Stock</span>
+          <span class="fact-value">N/A (varies)</span>
+        </div>
+        <div class="fact-row" *ngIf="!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null">
+          <span class="fact-label">Available</span>
+          <span class="fact-value">{{ detail.remainingStock }}</span>
+        </div>
+        <div class="fact-row" *ngIf="detail.fulfillmentMode && !isDigital">
+          <span class="fact-label">Fulfillment</span>
+          <span class="fact-value">{{ detail.fulfillmentMode === 'OnDemand' ? 'On demand' : 'On request' }}</span>
+        </div>
+        <div class="fact-row" *ngIf="detail.visibility">
+          <span class="fact-label">Visibility</span>
+          <span class="fact-value">{{ detail.visibility === 'FleetWide' ? 'Fleet-wide' : 'Crew only' }}</span>
+        </div>
+      </section>
+
+      <div class="notice-stack" *ngIf="detail.brokenPendingConfirmation || detail.isRetired || (detail.viewer.isHolder && isDurable) || hasActiveRequest || (!detail.viewer.isHolder && !detail.viewer.canRequest && !hasActiveRequest && !showAcquisitionForm && !showDigitalDownload && !detail.brokenPendingConfirmation && !detail.isOutOfStock && !isDigital)">
+        <p class="notice warning" *ngIf="detail.brokenPendingConfirmation && !detail.isRetired">
+          This item is reported broken and awaiting crew confirmation.
+        </p>
+        <p class="notice" *ngIf="detail.isRetired">
+          This item was removed from library listings.
+        </p>
+        <p class="notice" *ngIf="detail.viewer.isHolder && isDurable && !detail.brokenPendingConfirmation">
+          You are the current holder of this item.
+        </p>
+        <p class="notice" *ngIf="hasActiveRequest && !detail.viewer.canRequest">
+          You already have a {{ detail.viewer.activeRequestStatus?.toLowerCase() }} request for this item.
+        </p>
+        <p class="notice" *ngIf="!detail.viewer.isHolder && !detail.viewer.canRequest && !hasActiveRequest && !showAcquisitionForm && !showDigitalDownload && !detail.brokenPendingConfirmation && !detail.isOutOfStock && !isDigital">
+          This item is not available right now.
+        </p>
       </div>
-
-      <p class="detail-description" *ngIf="detail.fullDescription">{{ detail.fullDescription }}</p>
-      <p class="detail-meta" *ngIf="!isDigital">Status: {{ detail.unitStatus }}</p>
-      <p class="detail-meta" *ngIf="detail.unitLabel">Unit: {{ detail.unitLabel }}</p>
-      <p class="detail-meta" *ngIf="isDigital">Value per download: ${{ detail.valuePerUnit | number:'1.2-2' }}</p>
-      <p class="detail-meta" *ngIf="detail.quantityNotApplicable && !isDigital">Stock: N/A (varies)</p>
-      <p class="detail-meta" *ngIf="!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null">{{ detail.remainingStock }} available</p>
-      <p class="detail-meta" *ngIf="detail.fulfillmentMode && !isDigital">
-        Fulfillment: {{ detail.fulfillmentMode === 'OnDemand' ? 'On demand' : 'On request' }}
-      </p>
-      <p class="detail-meta" *ngIf="detail.visibility">
-        Visibility: {{ detail.visibility === 'FleetWide' ? 'Fleet-wide' : 'Crew only' }}
-      </p>
-      <p class="notice warning" *ngIf="detail.brokenPendingConfirmation && !detail.isRetired">
-        This item is reported broken and awaiting crew confirmation.
-      </p>
-      <p class="notice" *ngIf="detail.isRetired">
-        This item was removed from library listings.
-      </p>
-
-      <p class="notice" *ngIf="detail.viewer.isHolder && isDurable && !detail.brokenPendingConfirmation">
-        You are the current holder of this item.
-      </p>
-      <p class="notice" *ngIf="hasActiveRequest && !detail.viewer.canRequest">
-        You already have a {{ detail.viewer.activeRequestStatus?.toLowerCase() }} request for this item.
-      </p>
-      <p class="notice" *ngIf="!detail.viewer.isHolder && !detail.viewer.canRequest && !hasActiveRequest && !showAcquisitionForm && !showDigitalDownload && !detail.brokenPendingConfirmation && !detail.isOutOfStock && !isDigital">
-        This item is not available right now.
-      </p>
 
       <section *ngIf="isDigital" class="action-section">
         <h2 class="section-title">Files</h2>

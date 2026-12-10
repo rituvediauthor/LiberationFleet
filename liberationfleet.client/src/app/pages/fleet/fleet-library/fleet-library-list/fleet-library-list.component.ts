@@ -55,7 +55,7 @@ export class FleetLibraryListComponent implements OnInit, AfterViewInit, OnDestr
   private listObserver?: IntersectionObserver;
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/fleet/library']);
+    this.backButton = this.navigation.createBackButton(['/app/fleet/library/home/library']);
   }
 
   ngOnInit() {

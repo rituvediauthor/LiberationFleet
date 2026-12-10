@@ -20,7 +20,7 @@ export class LibraryMyRequestsComponent {
   private notificationContent = inject(NotificationContentService);
 
   constructor() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/library-of-things/home/requests']);
     this.notificationContent.markVisited('/app/crew/library-of-things/requests/mine');
   }
 

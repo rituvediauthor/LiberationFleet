@@ -1,5 +1,6 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Library;
 using LiberationFleet.Server.Application.Features.Library.Contracts;
 using MediatR;
 
@@ -10,7 +11,8 @@ public record GetMyLibraryRequestsQuery() : IRequest<LibraryRequestListResponse>
 public class GetMyLibraryRequestsQueryHandler(
     ICurrentUserService currentUser,
     ICrewMembershipRepository membershipRepository,
-    ILibraryRepository libraryRepository) : IRequestHandler<GetMyLibraryRequestsQuery, LibraryRequestListResponse>
+    ILibraryRepository libraryRepository,
+    ICryptoRepository cryptoRepository) : IRequestHandler<GetMyLibraryRequestsQuery, LibraryRequestListResponse>
 {
     public async Task<LibraryRequestListResponse> Handle(
         GetMyLibraryRequestsQuery request,
@@ -33,11 +35,19 @@ public class GetMyLibraryRequestsQueryHandler(
             userId,
             cancellationToken);
 
+        var items = requests.Select(LibraryMapper.MapRequestListItem).ToList();
+        await LibraryRequestRecentMessages.AttachAsync(
+            items,
+            membership.CrewId,
+            libraryRepository,
+            cryptoRepository,
+            cancellationToken);
+
         return new LibraryRequestListResponse
         {
             Success = true,
             Message = "Requests loaded.",
-            Items = requests.Select(LibraryMapper.MapRequestListItem).ToList()
+            Items = items
         };
     }
 }

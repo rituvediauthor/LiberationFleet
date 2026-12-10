@@ -1,4 +1,4 @@
-import { LibraryTaskListItem, LibraryUnitListItem } from './library.model';
+import { LibraryRequestListItem, LibraryTaskListItem, LibraryUnitListItem } from './library.model';
 
 export type CrewDashboardPreviewKind = 'forum' | 'chat' | 'gift' | 'library';
 
@@ -62,7 +62,16 @@ export interface LibraryQuestDashboardPreview {
   dueLabel: string;
 }
 
-export type LibraryDashboardPreviewItem = LibraryUnitDashboardPreview | LibraryQuestDashboardPreview;
+export interface LibraryRequestDashboardPreview {
+  libraryKind: 'request';
+  request: LibraryRequestListItem;
+  startLabel: string;
+}
+
+export type LibraryDashboardPreviewItem =
+  | LibraryUnitDashboardPreview
+  | LibraryQuestDashboardPreview
+  | LibraryRequestDashboardPreview;
 
 export interface LibraryDashboardPreview {
   kind: 'library';

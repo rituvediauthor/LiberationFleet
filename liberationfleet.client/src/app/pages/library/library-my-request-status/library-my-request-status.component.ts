@@ -5,18 +5,25 @@ import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { LibraryItemCardComponent } from '../../../components/library-item-card/library-item-card.component';
 import { ContentBadgeComponent } from '../../../components/content-badge/content-badge.component';
+import { LibraryRequestMessagePreviewComponent } from '../../../components/library-request-message-preview/library-request-message-preview.component';
 import { NotificationService } from '../../../services/notification.service';
 import { LibraryService } from '../../../services/library.service';
 import { LibraryCryptoService } from '../../../services/crypto/library-crypto.service';
 import { CrewService } from '../../../services/crew.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { EncryptionContentService } from '../../../services/encryption-content.service';
-import { LibraryRequestListItem } from '../../../models/library.model';
+import { LibraryRequestListItem, LibraryRequestMessage } from '../../../models/library.model';
 
 @Component({
   selector: 'app-library-my-request-status',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryItemCardComponent, ContentBadgeComponent],
+  imports: [
+    CommonModule,
+    PageLayoutComponent,
+    LibraryItemCardComponent,
+    ContentBadgeComponent,
+    LibraryRequestMessagePreviewComponent
+  ],
   templateUrl: './library-my-request-status.component.html',
   styleUrl: './library-my-request-status.component.css'
 })
@@ -79,6 +86,10 @@ export class LibraryMyRequestStatusComponent implements OnInit {
     });
   }
 
+  openRequestChat(item: LibraryRequestListItem, _message?: LibraryRequestMessage) {
+    void this.router.navigate(['/app/crew/library-of-things/requests', item.requestId, 'chat']);
+  }
+
   toCardItem(item: LibraryRequestListItem) {
     return this.libraryCrypto.toListItem({
       unitId: item.unitId,
@@ -118,7 +129,10 @@ export class LibraryMyRequestStatusComponent implements OnInit {
 
     this.libraryService.getMyRequests().subscribe({
       next: items => {
-        void this.applyItems(items.filter(item => item.status === this.statusFilter));
+        const filtered = items
+          .filter(item => item.status === this.statusFilter)
+          .sort((a, b) => new Date(a.neededByStart).getTime() - new Date(b.neededByStart).getTime());
+        void this.applyItems(filtered);
       },
       error: err => {
         this.loading = false;
