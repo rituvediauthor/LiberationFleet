@@ -1,17 +1,17 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ProfileService } from '../../../services/profile.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { UserProfile } from '../../../models/profile.model';
-import { navigateToDonate } from '../../../utils/donation-nav.util';
+import { navigateToDonate, shouldShowDonateCtas$ } from '../../../utils/donation-nav.util';
 
 @Component({
   selector: 'app-profile-stats',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
+  imports: [CommonModule, AsyncPipe, PageLayoutComponent],
   templateUrl: './profile-stats.component.html',
   styleUrls: ['../profile-panel.css']
 })
@@ -21,6 +21,7 @@ export class ProfileStatsComponent implements OnInit {
   loadError = '';
   backButton!: ActionBarButton;
   readonly currentYear = new Date().getFullYear();
+  readonly showDonateCta$ = shouldShowDonateCtas$();
 
   private router = inject(Router);
   private navigation = inject(NavigationService);

@@ -96,6 +96,12 @@ public class CreateDonationApplePayIntentCommandHandler(
             Status = AppDonationStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
+        await DonationDonorAttribution.TryAssignUserByReceiptEmailAsync(
+            donation,
+            userRepository,
+            cancellationToken: cancellationToken);
+        userId = donation.UserId;
+
         await donationRepository.AddAsync(donation, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -14,9 +14,8 @@ import { openDonationUrl } from '../../utils/donation-browser.util';
 import {
   GOFUNDME_DONATION_URL,
   getApplePayDonationsEnabled,
-  shouldOpenIosDonateOutsideApp,
-  shouldUseExternalDonationCheckout,
-  WEB_DONATE_URL
+  shouldShowDonateCtas,
+  shouldUseExternalDonationCheckout
 } from '../../utils/donation-nav.util';
 
 @Component({
@@ -55,8 +54,9 @@ export class DonateComponent implements OnInit {
       return;
     }
 
-    if (shouldOpenIosDonateOutsideApp()) {
-      void openDonationUrl(WEB_DONATE_URL);
+    // iOS without Apple Pay unlock: no in-app fundraising CTAs (deep links included).
+    if (!shouldShowDonateCtas()) {
+      void this.router.navigateByUrl(this.authService.isAuthenticated() ? '/app/profile' : '/');
       return;
     }
 
@@ -73,12 +73,12 @@ export class DonateComponent implements OnInit {
 
     this.donationService.getStatus().subscribe({
       next: status => {
-        this.donationsEnabled = status.donationsEnabled;
-        this.showApplePayCheckoutCopy = isNativeIos() && getApplePayDonationsEnabled();
-        if (isNativeIos() && !getApplePayDonationsEnabled()) {
-          void openDonationUrl(WEB_DONATE_URL);
+        if (!shouldShowDonateCtas()) {
+          void this.router.navigateByUrl(this.isLoggedIn ? '/app/profile' : '/');
           return;
         }
+        this.donationsEnabled = status.donationsEnabled;
+        this.showApplePayCheckoutCopy = isNativeIos() && getApplePayDonationsEnabled();
         if (!status.donationsEnabled) {
           this.statusNote = 'Donations are being set up. Please check back soon.';
         }

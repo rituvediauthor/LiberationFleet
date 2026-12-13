@@ -8,8 +8,8 @@ import {
   navigateToDonate,
   setApplePayDonationsEnabled,
   shouldOpenIosDonateOutsideApp,
-  shouldUseExternalDonationCheckout,
-  WEB_DONATE_URL
+  shouldShowDonateCtas,
+  shouldUseExternalDonationCheckout
 } from './donation-nav.util';
 
 describe('donation-nav.util', () => {
@@ -70,9 +70,10 @@ describe('donation-nav.util', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/app/donate']);
   });
 
-  it('opens the public web donate page on iOS until Apple Pay is unlocked', () => {
+  it('hides donate CTAs on iOS until Apple Pay is unlocked', () => {
     (donationPlatform.isNativeIos as jasmine.Spy).and.returnValue(true);
     setApplePayDonationsEnabled(false);
+    expect(shouldShowDonateCtas()).toBe(false);
     expect(shouldOpenIosDonateOutsideApp()).toBe(true);
 
     const assignSpy = spyOn(donationNavigation, 'assign');
@@ -80,7 +81,7 @@ describe('donation-nav.util', () => {
 
     navigateToDonate(router as never, 'liberationfleet.org');
 
-    expect(assignSpy).toHaveBeenCalledWith(WEB_DONATE_URL);
+    expect(assignSpy).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -88,11 +89,29 @@ describe('donation-nav.util', () => {
     (donationPlatform.isNativeIos as jasmine.Spy).and.returnValue(true);
     setApplePayDonationsEnabled(true);
     expect(getApplePayDonationsEnabled()).toBe(true);
+    expect(shouldShowDonateCtas()).toBe(true);
     expect(shouldOpenIosDonateOutsideApp()).toBe(false);
 
     const assignSpy = spyOn(donationNavigation, 'assign');
     const router = jasmine.createSpyObj('Router', ['navigate']);
 
+    navigateToDonate(router as never, 'liberationfleet.org');
+
+    expect(assignSpy).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/app/donate']);
+  });
+
+  it('shows donate CTAs on non-iOS even when Apple Pay flag is off', () => {
+    expect(shouldShowDonateCtas()).toBe(true);
+  });
+
+  it('keeps donate CTAs on Android when Apple Pay flag is off', () => {
+    (donationPlatform.isNativeIos as jasmine.Spy).and.returnValue(false);
+    setApplePayDonationsEnabled(false);
+    expect(shouldShowDonateCtas()).toBe(true);
+
+    const assignSpy = spyOn(donationNavigation, 'assign');
+    const router = jasmine.createSpyObj('Router', ['navigate']);
     navigateToDonate(router as never, 'liberationfleet.org');
 
     expect(assignSpy).not.toHaveBeenCalled();

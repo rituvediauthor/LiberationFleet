@@ -21,8 +21,10 @@
     rel="noopener noreferrer">
     Guide to run a crew without the app
   </a>
-  <hr class="fallible-link-rule" aria-hidden="true" />
-  <a href="/app/donate" class="fallible-link fallible-donate" (click)="onDonateClick($event)">Donate to Liberation Fleet Co.</a>
+  <ng-container *ngIf="showDonateCta$ | async">
+    <hr class="fallible-link-rule" aria-hidden="true" />
+    <a href="/app/donate" class="fallible-link fallible-donate" (click)="onDonateClick($event)">Donate to Liberation Fleet Co.</a>
+  </ng-container>
   <nav class="fallible-legal" aria-label="Legal">
     <a routerLink="/privacy" class="fallible-link">Privacy</a>
     <span aria-hidden="true">·</span>

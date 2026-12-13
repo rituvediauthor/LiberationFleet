@@ -177,6 +177,12 @@ public class HandleStripeDonationWebhookCommandHandler(
                 donation.ReceiptEmail = stripeEmail.Trim();
             }
 
+            await DonationDonorAttribution.TryAssignUserByReceiptEmailAsync(
+                donation,
+                userRepository,
+                stripeEmail,
+                cancellationToken);
+
             if (donation.UserId is int userId)
             {
                 var user = await userRepository.GetByIdWithProfileAsync(userId, cancellationToken);
@@ -191,6 +197,25 @@ public class HandleStripeDonationWebhookCommandHandler(
 
             await goalProgress.ApplyDonationAsync(donation.AmountCents, cancellationToken: cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        else if (!donation.UserId.HasValue)
+        {
+            // Late attribution if completion already ran before email matching existed.
+            if (string.IsNullOrWhiteSpace(donation.ReceiptEmail) && !string.IsNullOrWhiteSpace(stripeEmail))
+            {
+                donation.ReceiptEmail = stripeEmail.Trim();
+            }
+
+            await DonationDonorAttribution.TryAssignUserByReceiptEmailAsync(
+                donation,
+                userRepository,
+                stripeEmail,
+                cancellationToken);
+
+            if (donation.UserId.HasValue)
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
         }
 
         if (donation.AcknowledgmentEmailSentAt is not null)

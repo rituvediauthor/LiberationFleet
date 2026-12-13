@@ -1310,18 +1310,19 @@ Apple rejects many builds that solicit donations inside the app without nonprofi
 
 **Click-by-click setup:** [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md) (Candid Seal → Merchant ID → Stripe certificate + domain → `Stripe__ApplePayDonationsEnabled` → new archive).
 
-**Until that flag is true:** this iOS binary opens Donate in **Safari** to `https://liberationfleet.org/app/donate` (outside the app). Paste:
+**Until that flag is true:** this iOS binary **hides all Donate CTAs** (menu, footer, profile link, campaign banners, and `/app/donate` deep links). Web and Android keep Donate. Do **not** flip the App Setting after a no-CTA approval — ship a **new** build with the flag on so Review sees Donate. Paste:
 
 ```
 NONPROFIT / DONATIONS (Guideline 3.2.2 iv / 3.2.1 vi)
 Liberation Fleet Co. is a US nonprofit. Candid Seal profile: [PASTE URL WHEN READY]
-On iOS this build, Donate opens Safari to https://liberationfleet.org/app/donate
-so funds are collected outside the binary until Apple Pay nonprofit setup is complete
-in a follow-up build. Donations support hosting/development of the nonprofit platform;
-they do not unlock features. Peer mutual-aid gifts are paid on Venmo/PayPal/Cash App/Zelle.
+This iOS build does not solicit donations in the binary. Donations are available on
+the website (and Android). After Candid Seal + Apple Pay nonprofit setup, a follow-up
+build will enable in-app Donate with Apple Pay. Donations support hosting/development
+of the nonprofit platform; they do not unlock features. Peer mutual-aid gifts are paid
+on Venmo/PayPal/Cash App/Zelle.
 ```
 
-**After** `Stripe__ApplePayDonationsEnabled=true` and Merchant ID / domain verification, use the longer Review notes in APPLE-PAY-DONATIONS.md Part E instead.
+**After** `Stripe__ApplePayDonationsEnabled=true` (set **before** that archive’s Review) and Merchant ID / domain verification, use the longer Review notes in APPLE-PAY-DONATIONS.md Part E instead.
 
 Confirm wording with counsel before you submit.
 
@@ -1348,7 +1349,7 @@ Users open `https://your-domain`. Ensure:
 | Incomplete age rating | Align with adult-content settings |
 | Placeholder API URL | Never ship `REPLACE_WITH_YOUR_API_ORIGIN` |
 | Crash on launch | TestFlight / Play internal track first |
-| Donations / fundraising rejection (3.2.1 / 3.2.2) | Complete [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md): Candid Seal + Apple Pay Merchant ID + Stripe domain verify; keep `Stripe__ApplePayDonationsEnabled=false` so iOS Donate stays in Safari until ready; include Candid URL in Review notes |
+| Donations / fundraising rejection (3.2.1 / 3.2.2) | Complete [APPLE-PAY-DONATIONS.md](./APPLE-PAY-DONATIONS.md): Candid Seal + Apple Pay Merchant ID + Stripe domain verify; keep `Stripe__ApplePayDonationsEnabled=false` so iOS hides all Donate CTAs until a later reviewed build; include Candid URL in Review notes |
 
 ---
 

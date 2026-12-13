@@ -41,7 +41,7 @@
       </div>
       <p class="panel-hint">
         App donations support Liberation Fleet (hosting/development), not crew mutual aid.
-        <a href="/app/donate" (click)="goToDonate($event)">Donate</a>
+        <a *ngIf="showDonateCta$ | async" href="/app/donate" (click)="goToDonate($event)">Donate</a>
       </p>
     </section>
   </div>

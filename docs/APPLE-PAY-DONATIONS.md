@@ -26,8 +26,8 @@ Related: [DONATION-SETUP.md](./DONATION-SETUP.md), [NONPROFIT-ENTITY-SETUP.md](.
 | Surface | Behavior |
 |---------|----------|
 | **Web / Android** | In-app amount picker → Stripe Checkout (system browser on native Android) |
-| **iOS native, Apple Pay donations OFF** (default) | Donate CTAs open **Safari** (via `@capacitor/browser`) to the public web donate page (`https://liberationfleet.org/app/donate`). No in-app card collection. Matches Guideline 3.2.2 (iv) until you are approved. After adding/updating the Browser plugin, run `npx cap sync ios` and ship a **new** iOS build — otherwise taps can appear to do nothing. |
-| **iOS native, Apple Pay donations ON** | In-app amount picker → Stripe Checkout in **Safari** (`@capacitor/browser`), where Apple Pay can appear. Set `Stripe:ApplePayDonationsEnabled=true` only after Parts A–D below. |
+| **iOS native, Apple Pay donations OFF** (default) | **All Donate CTAs hidden** (menu, footer, profile, campaign banners, donate route). No Safari out-link. Web/Android still donate. |
+| **iOS native, Apple Pay donations ON** | In-app amount picker → Stripe Checkout in **Safari** (`@capacitor/browser`), where Apple Pay can appear. Set `Stripe:ApplePayDonationsEnabled=true` only after Parts A–D, and only on a **new archive** that Review will see with Donate visible — do not flip the flag after a no-CTA approval. |
 
 Config flag: **`Stripe:ApplePayDonationsEnabled`** (App Setting `Stripe__ApplePayDonationsEnabled`). Default **false**.
 
@@ -88,7 +88,7 @@ Candid auto-lists 501(c) orgs from IRS data. **New or missing orgs** need a manu
 |----------------|------------|
 | You have an **IRS determination letter** (Form 1023 / 1023-EZ / 1024 approved) dated within ~**6 months**, but Candid search is empty | Email listing request (steps below) |
 | Determination letter is **older than 6 months** and still not in search | Email **getlisted@candid.org** anyway with the letter + EIN; ask them what they need for a missing BMF listing |
-| You have **state nonprofit + EIN** but **no** federal determination letter yet | Candid **will not** list you until the IRS issues the determination. Finish Form 1023 / 1023-EZ first ([NONPROFIT-ENTITY-SETUP.md](./NONPROFIT-ENTITY-SETUP.md) Step 7). Keep iOS Donate on Safari-only (`ApplePayDonationsEnabled=false`) until then |
+| You have **state nonprofit + EIN** but **no** federal determination letter yet | Candid **will not** list you until the IRS issues the determination. Finish Form 1023 / 1023-EZ first ([NONPROFIT-ENTITY-SETUP.md](./NONPROFIT-ENTITY-SETUP.md) Step 7). Keep iOS Donate CTAs hidden (`ApplePayDonationsEnabled=false`) until then |
 | You only filed 1023 and are **waiting** on the IRS | Same: wait for the determination letter; Candid will not add you early |
 
 **Email to get listed (independent 501(c) determination):**
@@ -125,7 +125,7 @@ You are ready for A.3 only when:
 - [ ] Liberation Fleet Co. appears under **My organizations** (or you can open its profile editor)  
 - [ ] You are the claimant / editor for that profile  
 
-If you are blocked on “no determination letter,” pause Apple Pay Parts B–D and leave `Stripe__ApplePayDonationsEnabled=false` so the iOS app keeps donations in Safari.
+If you are blocked on “no determination letter,” pause Apple Pay Parts B–D and leave `Stripe__ApplePayDonationsEnabled=false` so the iOS app hides Donate CTAs.
 
 ### A.3 Fill required Bronze fields and publish
 
@@ -267,12 +267,12 @@ we do not hold that money.
 
 ### E.2 Until Part D is complete
 
-Keep `Stripe__ApplePayDonationsEnabled` **false**. iOS Donate opens Safari to the website only. In Review notes say:
+Keep `Stripe__ApplePayDonationsEnabled` **false**. iOS hides all Donate CTAs. In Review notes say:
 
 ```
-iOS donations: until Apple Pay nonprofit setup is complete in this build,
-Donate opens Safari to https://liberationfleet.org/app/donate (funds collected
-outside the binary per 3.2.2 iv). Candid Seal: [URL if already earned].
+iOS donations: this build does not solicit donations in the binary.
+Donations are on the website / Android until Apple Pay nonprofit setup
+ships in a follow-up build. Candid Seal: [URL if already earned].
 ```
 
 ---
@@ -309,6 +309,6 @@ Do not enable a native sheet until Parts A–C are done.
 - [ ] Merchant ID registered and attached to App ID + Xcode  
 - [ ] Stripe Apple Pay certificate Active  
 - [ ] Domain association verified for `liberationfleet.org`  
-- [ ] `Stripe__ApplePayDonationsEnabled` set intentionally (`false` = Safari-only; `true` = in-app picker + Safari Checkout with Apple Pay)  
+- [ ] `Stripe__ApplePayDonationsEnabled` set intentionally (`false` = hide iOS Donate CTAs; `true` = in-app picker + Safari Checkout with Apple Pay, only on a build Review will see)  
 - [ ] New archive + Review notes include Candid URL and donation explanation  
 - [ ] Smoke-test on a physical iPhone with a Wallet card  
