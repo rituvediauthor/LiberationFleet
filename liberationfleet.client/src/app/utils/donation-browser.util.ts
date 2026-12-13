@@ -1,7 +1,7 @@
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 
-/** Public web donate page (Safari / outside the iOS binary until Apple Pay is enabled). */
+/** Public web donate page (website / Android; iOS CTAs stay hidden until Apple Pay unlock). */
 export const WEB_DONATE_URL = 'https://liberationfleet.org/app/donate';
 
 /**

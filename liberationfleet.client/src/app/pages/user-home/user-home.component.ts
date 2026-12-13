@@ -1,21 +1,22 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { catchError, startWith, switchMap } from 'rxjs/operators';
 import { NavLayoutComponent } from '../../components/nav-layout/nav-layout.component';
 import { CrewService } from '../../services/crew.service';
-import { navigateToDonate } from '../../utils/donation-nav.util';
+import { navigateToDonate, shouldShowDonateCtas$ } from '../../utils/donation-nav.util';
 
 @Component({
   selector: 'app-user-home',
   standalone: true,
-  imports: [CommonModule, NavLayoutComponent],
+  imports: [CommonModule, AsyncPipe, NavLayoutComponent],
   templateUrl: './user-home.component.html',
   styleUrl: './user-home.component.css'
 })
 export class UserHomeComponent implements OnInit, OnDestroy {
   hasCrew = false;
+  readonly showDonateCta$ = shouldShowDonateCtas$();
 
   private router = inject(Router);
   private crewService = inject(CrewService);
