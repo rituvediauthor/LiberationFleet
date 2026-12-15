@@ -22,7 +22,8 @@ public class GetGiftDetailQueryHandler(
     ICryptoRepository cryptoRepository,
     IUserBlockRepository blockRepository,
     CrewAvatarVisibilityService crewAvatarVisibility,
-    ILogger<GetGiftDetailQueryHandler> logger) : IRequestHandler<GetGiftDetailQuery, GiftDetailResponse>
+    ILogger<GetGiftDetailQueryHandler> logger,
+    ISeaMonsterRepository seaMonsters) : IRequestHandler<GetGiftDetailQuery, GiftDetailResponse>
 {
     public async Task<GiftDetailResponse> Handle(GetGiftDetailQuery request, CancellationToken cancellationToken)
     {
@@ -181,11 +182,13 @@ public class GetGiftDetailQueryHandler(
                 crewAvatarAllowedUserIds: avatarAllowed);
         }).ToList();
 
+        var detail = GiftEngagementMapper.MapDetail(entry, commentDtos);
+        detail.Attacks = await seaMonsters.ListAttacksForGiftAsync(request.GiftId, cancellationToken);
         return new GiftDetailResponse
         {
             Success = true,
             Message = "Gift loaded.",
-            Entry = GiftEngagementMapper.MapDetail(entry, commentDtos)
+            Entry = detail
         };
     }
 }

@@ -258,6 +258,9 @@ export interface FleetCrewmateProfile {
   canSocialInteract: boolean;
   isSelf: boolean;
   homeCrewId?: number | null;
+  monsterCount?: number;
+  vanquishedMonsterCount?: number;
+  captiveWealth?: number;
 }
 
 export interface FleetCrewmateProfileResponse {

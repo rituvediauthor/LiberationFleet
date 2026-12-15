@@ -21,6 +21,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, UserP
     private readonly IUnitOfWork _unitOfWork;
     private readonly LibraryPriorityTierService _priorityTierService;
     private readonly UserPaymentPlatformPortabilityService _paymentPlatformPortability;
+    private readonly ISeaMonsterRepository _seaMonsters;
 
     public GetMyProfileQueryHandler(
         IUserRepository userRepository,
@@ -33,7 +34,8 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, UserP
         IAppDonationRepository donationRepository,
         IUnitOfWork unitOfWork,
         LibraryPriorityTierService priorityTierService,
-        UserPaymentPlatformPortabilityService paymentPlatformPortability)
+        UserPaymentPlatformPortabilityService paymentPlatformPortability,
+        ISeaMonsterRepository seaMonsters)
     {
         _userRepository = userRepository;
         _giftRepository = giftRepository;
@@ -46,6 +48,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, UserP
         _unitOfWork = unitOfWork;
         _priorityTierService = priorityTierService;
         _paymentPlatformPortability = paymentPlatformPortability;
+        _seaMonsters = seaMonsters;
     }
 
     public async Task<UserProfileDto?> Handle(GetMyProfileQuery request, CancellationToken cancellationToken)
@@ -157,28 +160,31 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, UserP
             var previousDonationsInner = await _donationRepository.SumCompletedUsdForUserInRangeAsync(
                 userId.Value, previousStartInner, currentStartInner, cancellationToken);
 
-            return ProfileMapper.MapUser(
-                user,
-                giftStats,
-                membership,
-                isFinancialMember,
-                priorityScore,
-                membership.PercentBonus,
-                isSurvivalRecipient,
-                canToggleOff,
-                toggleThreshold,
-                previousDonationsInner,
-                currentDonationsInner,
-                previousYearInner,
-                currentYearInner,
-                ProfileMapper.ToDto(
-                    givingSeasonBreakdown,
-                    ProfileMapper.GivingSeasonStatusReason(membership, user)),
-                ProfileMapper.ToDto(
-                    libraryBreakdown,
-                    ProfileMapper.LibraryOfThingsStatusReason(membership)),
-                tierSummary.ViewerTier,
-                tierSummary.AverageScore);
+            return await WithMonsterWealthAsync(
+                ProfileMapper.MapUser(
+                    user,
+                    giftStats,
+                    membership,
+                    isFinancialMember,
+                    priorityScore,
+                    membership.PercentBonus,
+                    isSurvivalRecipient,
+                    canToggleOff,
+                    toggleThreshold,
+                    previousDonationsInner,
+                    currentDonationsInner,
+                    previousYearInner,
+                    currentYearInner,
+                    ProfileMapper.ToDto(
+                        givingSeasonBreakdown,
+                        ProfileMapper.GivingSeasonStatusReason(membership, user)),
+                    ProfileMapper.ToDto(
+                        libraryBreakdown,
+                        ProfileMapper.LibraryOfThingsStatusReason(membership)),
+                    tierSummary.ViewerTier,
+                    tierSummary.AverageScore),
+                userId.Value,
+                cancellationToken);
         }
 
         var now = DateTime.UtcNow;
@@ -192,19 +198,34 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, UserP
         var previousDonations = await _donationRepository.SumCompletedUsdForUserInRangeAsync(
             userId.Value, previousStart, currentStart, cancellationToken);
 
-        return ProfileMapper.MapUser(
-            user,
-            giftStats,
-            membership,
-            isFinancialMember,
-            priorityScore,
-            membership?.PercentBonus ?? 0,
-            isSurvivalRecipient,
-            canToggleOff,
-            toggleThreshold,
-            previousDonations,
-            currentDonations,
-            previousYear,
-            currentYear);
+        return await WithMonsterWealthAsync(
+            ProfileMapper.MapUser(
+                user,
+                giftStats,
+                membership,
+                isFinancialMember,
+                priorityScore,
+                membership?.PercentBonus ?? 0,
+                isSurvivalRecipient,
+                canToggleOff,
+                toggleThreshold,
+                previousDonations,
+                currentDonations,
+                previousYear,
+                currentYear),
+            userId.Value,
+            cancellationToken);
+    }
+
+    private async Task<UserProfileDto> WithMonsterWealthAsync(
+        UserProfileDto profile,
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        var wealth = await _seaMonsters.WealthForUserAsync(userId, cancellationToken);
+        profile.MonsterCount = wealth.MonsterCount;
+        profile.VanquishedMonsterCount = wealth.VanquishedMonsterCount;
+        profile.CaptiveWealth = wealth.CaptiveWealth;
+        return profile;
     }
 }

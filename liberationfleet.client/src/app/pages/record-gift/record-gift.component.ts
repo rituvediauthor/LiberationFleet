@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
@@ -18,8 +18,6 @@ import {
   PlatformAccount,
   ReceptionOrderEntry
 } from '../../models/gift.model';
-import { EmergencyRequestListItem } from '../../models/emergency-request.model';
-import { EmergencyRequestService } from '../../services/emergency-request.service';
 import { PullRefreshController } from '../../utils/pull-refresh.controller';
 import { hapticCelebration } from '../../utils/haptic.util';
 import { CopyTextButtonComponent } from '../../components/copy-text-button/copy-text-button.component';
@@ -52,7 +50,6 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
   recordButton!: ActionBarButton;
 
   receptionEntries: ReceptionOrderEntry[] = [];
-  emergencyRequests: EmergencyRequestListItem[] = [];
   crewMembers: CrewMember[] = [];
   platforms: PaymentPlatformOption[] = [];
   giverPlatformIds: number[] = [];
@@ -70,6 +67,8 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private pendingScrollUserId: number | null = null;
   private cdr = inject(ChangeDetectorRef);
 
   private navigation = inject(NavigationService);
@@ -77,7 +76,6 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
   private crewService = inject(CrewService);
   private profileService = inject(ProfileService);
   private authService = inject(AuthService);
-  private emergencyRequestService = inject(EmergencyRequestService);
   private toastService = inject(ToastService);
   private readonly pullRefresh = new PullRefreshController({
     edges: ['top', 'bottom'],
@@ -100,7 +98,7 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
       entries: this.fb.array([])
     });
 
-    this.backButton = this.navigation.createBackButton(['/app/crew/gift-log']);
+    this.backButton = this.navigation.createBackButton(['/app/crew/battle-quarters']);
 
     this.updateRecordButton();
 
@@ -145,6 +143,11 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
       if (user?.id) {
         this.activeUserId = user.id;
       }
+    });
+
+    this.route.queryParamMap.subscribe(params => {
+      const raw = params.get('scrollToUserId');
+      this.pendingScrollUserId = raw && Number(raw) > 0 ? Number(raw) : null;
     });
 
     this.loadReceptionOrder();
@@ -345,14 +348,6 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
     group.patchValue({ paymentPlatformId: options[0]?.id ?? '' }, { emitEvent: true });
   }
 
-  goToEmergencyRequests() {
-    void this.router.navigate(['/app/crew/emergency-requests']);
-  }
-
-  openEmergencyRequest(item: EmergencyRequestListItem) {
-    void this.router.navigate(['/app/crew/emergency-requests', item.id]);
-  }
-
   private loadReceptionOrder(options?: { refreshing?: boolean }) {
     const refreshing = !!options?.refreshing;
     if (refreshing) {
@@ -375,21 +370,13 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
         this.pullRefresh.reset();
         this.updateRecordButton();
         setTimeout(() => this.bindPullRefresh(), 0);
+        setTimeout(() => this.scrollToPendingUser(), 0);
       },
       error: () => {
         this.loading = false;
         this.refreshing = false;
         this.pullRefresh.reset();
         this.toastService.error('Failed to load reception order');
-      }
-    });
-
-    this.emergencyRequestService.getList().subscribe({
-      next: response => {
-        this.emergencyRequests = response.success ? (response.items ?? []) : [];
-      },
-      error: () => {
-        this.emergencyRequests = [];
       }
     });
   }
@@ -403,6 +390,16 @@ export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private bindPullRefresh() {
     this.pullRefresh.bind(this.pageLayout?.scrollElement ?? null);
+  }
+
+  private scrollToPendingUser() {
+    const userId = this.pendingScrollUserId;
+    if (!userId) {
+      return;
+    }
+    const element = document.getElementById(`reception-entry-${userId}`);
+    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.pendingScrollUserId = null;
   }
 
   private buildEntryForms(entries: ReceptionOrderEntry[]) {

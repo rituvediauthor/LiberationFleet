@@ -61,6 +61,8 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
     public DbSet<CrewPaymentPlatform> CrewPaymentPlatforms => Set<CrewPaymentPlatform>();
     public DbSet<PaymentPlatform> PaymentPlatforms => Set<PaymentPlatform>();
     public DbSet<Gift> Gifts => Set<Gift>();
+    public DbSet<SeaMonster> SeaMonsters => Set<SeaMonster>();
+    public DbSet<SeaMonsterAttack> SeaMonsterAttacks => Set<SeaMonsterAttack>();
     public DbSet<GiftComment> GiftComments => Set<GiftComment>();
     public DbSet<GiftLike> GiftLikes => Set<GiftLike>();
     public DbSet<SeasonCycle> SeasonCycles => Set<SeasonCycle>();
@@ -496,6 +498,7 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.Property(e => e.CustomGiftCategory);
             entity.Property(e => e.LibraryItemTitle).HasMaxLength(200);
             entity.Property(e => e.CountsTowardContribution).HasDefaultValue(true);
+            entity.Property(e => e.CountsTowardGivingCapacity).HasDefaultValue(true);
             entity.Property(e => e.ReceptionApplied).HasDefaultValue(false);
             entity.Property(e => e.VerificationStatus).HasDefaultValue(GiftVerificationStatus.Pending);
             entity.HasOne(e => e.CrewPaymentPlatform)
@@ -1865,6 +1868,39 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(e => new { e.TaskId, e.Status, e.ScheduledAt });
             entity.HasIndex(e => new { e.ClaimedByUserId, e.Status });
+        });
+
+        modelBuilder.Entity<SeaMonster>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).HasMaxLength(200);
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.AmountNeeded).HasPrecision(18, 2);
+            entity.Property(e => e.AmountRemaining).HasPrecision(18, 2);
+            entity.Property(e => e.MinimumMonthlyPayment).HasPrecision(18, 2);
+            entity.Property(e => e.MonthlyLootAmount).HasPrecision(18, 2);
+            entity.Property(e => e.IsEmergency).HasDefaultValue(false);
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => new { e.UserId, e.IsVanquished });
+        });
+
+        modelBuilder.Entity<SeaMonsterAttack>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).HasMaxLength(200);
+            entity.Property(e => e.Amount).HasPrecision(18, 2);
+            entity.HasIndex(e => new { e.GiftId, e.MonsterId }).IsUnique();
+            entity.HasOne(e => e.Gift)
+                .WithMany()
+                .HasForeignKey(e => e.GiftId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.Monster)
+                .WithMany(m => m.Attacks)
+                .HasForeignKey(e => e.MonsterId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

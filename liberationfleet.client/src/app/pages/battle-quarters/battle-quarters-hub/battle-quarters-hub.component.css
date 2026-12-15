@@ -1,0 +1,70 @@
+.battle-quarters-hub-page {
+  width: 100%;
+  max-width: var(--lf-content-max-width, 560px);
+  margin: 0 auto;
+}
+
+.page-subtitle {
+  margin: 0 0 20px;
+  color: var(--lf-color-text-secondary);
+  font-size: 14px;
+}
+
+.section-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.section-menu > app-crew-dashboard-preview {
+  display: block;
+  width: 100%;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 12px;
+  background: var(--lf-color-bg-surface);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.menu-link:hover {
+  background: var(--lf-color-accent-soft-bg-alt);
+  border-color: var(--lf-color-accent);
+}
+
+.menu-icon-wrap {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-icon {
+  font-size: 18px;
+  color: var(--lf-color-accent);
+  width: 24px;
+  text-align: center;
+}
+
+.menu-label {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lf-color-text-body);
+}
+
+.menu-chevron {
+  color: var(--lf-color-text-subtle);
+}

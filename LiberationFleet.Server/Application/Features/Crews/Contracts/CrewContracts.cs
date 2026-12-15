@@ -64,6 +64,10 @@ public class CrewDto
     public int EmergencyMemberCount { get; set; }
     /// <summary>Sum of active crewmates' EmergencyLevel values.</summary>
     public int EmergencyLevelSum { get; set; }
+    public int MonsterCount { get; set; }
+    public decimal CaptiveWealth { get; set; }
+    public int VanquishedMonsterCount { get; set; }
+    public decimal LiberatedWealth { get; set; }
 }
 
 public class UpdateCrewRequest

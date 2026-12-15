@@ -292,9 +292,10 @@ public class MutualAidRepository : IMutualAidRepository
 
         if (!includeLibraryOfThings)
         {
+            // Capacity path: exclude LoT and sea-monster (non-capacity) gifts.
             query = query.Where(g =>
-                g.CrewPaymentPlatform == null
-                || !g.CrewPaymentPlatform.IsLibraryOfThings);
+                g.CountsTowardGivingCapacity
+                && (g.CrewPaymentPlatform == null || !g.CrewPaymentPlatform.IsLibraryOfThings));
         }
 
         var gifts = await query
@@ -329,9 +330,10 @@ public class MutualAidRepository : IMutualAidRepository
 
         if (!includeLibraryOfThings)
         {
+            // Capacity path: exclude LoT and sea-monster (non-capacity) gifts.
             query = query.Where(g =>
-                g.CrewPaymentPlatform == null
-                || !g.CrewPaymentPlatform.IsLibraryOfThings);
+                g.CountsTowardGivingCapacity
+                && (g.CrewPaymentPlatform == null || !g.CrewPaymentPlatform.IsLibraryOfThings));
         }
 
         var gifts = await query

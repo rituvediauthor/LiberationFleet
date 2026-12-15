@@ -222,6 +222,9 @@ public class FleetCrewmateProfileDto
     public bool CanSocialInteract { get; set; } = true;
     public bool IsSelf { get; set; }
     public int? HomeCrewId { get; set; }
+    public int MonsterCount { get; set; }
+    public int VanquishedMonsterCount { get; set; }
+    public decimal CaptiveWealth { get; set; }
 }
 
 public class FleetCrewmateProfileResponse

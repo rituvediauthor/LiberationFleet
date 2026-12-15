@@ -1,4 +1,5 @@
 using LiberationFleet.Server.Application.Features.Crypto.Contracts;
+using LiberationFleet.Server.Application.Features.SeaMonsters;
 using LiberationFleet.Server.Application.Features.Engagement.Contracts;
 using LiberationFleet.Server.Application.Features.Profile.Contracts;
 
@@ -66,6 +67,7 @@ public class GiftCommentDto
 public class GiftDetailDto : GiftLogEntryDto
 {
     public IReadOnlyList<GiftCommentDto> Comments { get; set; } = Array.Empty<GiftCommentDto>();
+    public IReadOnlyList<SeaMonsterAttackDto> Attacks { get; set; } = Array.Empty<SeaMonsterAttackDto>();
 }
 
 public class GiftDetailResponse

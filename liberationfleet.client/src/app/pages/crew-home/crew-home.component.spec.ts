@@ -388,15 +388,15 @@ describe('CrewHomeComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.menu-link').length).toBe(8);
   });
 
-  it('should navigate to gift log', () => {
+  it('should navigate to battle quarters', () => {
     component.membership = {
       hasCrew: true,
       crewId: 1,
       seasonStarted: true,
       isInSeason: true
     };
-    component.goToGiftLog();
-    expect(giftService.navigateToGiftLogEntry).toHaveBeenCalledWith(router, true);
+    component.goToBattleQuarters();
+    expect(router.navigate).toHaveBeenCalledWith(['/app/crew/battle-quarters']);
   });
 
   it('should navigate to create crew page', () => {

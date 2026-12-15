@@ -362,3 +362,18 @@
   background: var(--lf-color-accent-soft-bg);
   color: var(--lf-color-accent);
 }
+
+.attack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.attack-pill {
+  border: 1px solid var(--lf-color-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+

@@ -119,6 +119,20 @@
         <dt>Fleet</dt>
         <dd>{{ fleetName?.trim() || '—' }}</dd>
       </div>
+      <ng-container *ngIf="showMonsterStats">
+        <div class="id-card-field">
+          <dt>Monster Count</dt>
+          <dd>{{ monsterCount }}</dd>
+        </div>
+        <div class="id-card-field">
+          <dt>Monsters Vanquished</dt>
+          <dd>{{ vanquishedMonsterCount ?? 0 }}</dd>
+        </div>
+        <div class="id-card-field">
+          <dt>Captive Wealth</dt>
+          <dd>{{ captiveWealthDisplay }}</dd>
+        </div>
+      </ng-container>
     </dl>
   </div>
 </article>

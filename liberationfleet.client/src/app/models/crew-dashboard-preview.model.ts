@@ -79,17 +79,49 @@ export interface LibraryDashboardPreview {
   hasMore: boolean;
 }
 
+export interface AidDashboardPreviewItem {
+  userId: number;
+  username: string;
+  headline: string;
+  typeLabel: string;
+}
+
+export interface AidDashboardPreview {
+  kind: 'aid';
+  items: AidDashboardPreviewItem[];
+  hasMore: boolean;
+}
+
+export interface MonsterDashboardPreviewItem {
+  id: number;
+  name: string;
+  combatantDisplayName?: string | null;
+  amountNeeded: number;
+  amountRemaining: number;
+  monthlyLootAmount?: number | null;
+}
+
+export interface MonsterDashboardPreview {
+  kind: 'monster';
+  items: MonsterDashboardPreviewItem[];
+  hasMore: boolean;
+}
+
 export type CrewDashboardPreview =
   | ForumDashboardPreview
   | ChatDashboardPreview
   | GiftDashboardPreview
-  | LibraryDashboardPreview;
+  | LibraryDashboardPreview
+  | AidDashboardPreview
+  | MonsterDashboardPreview;
 
 export type CrewDashboardPreviewOpenTarget =
   | ForumDashboardPreviewItem
   | ChatDashboardPreviewItem
   | GiftDashboardPreviewItem
-  | LibraryDashboardPreviewItem;
+  | LibraryDashboardPreviewItem
+  | AidDashboardPreviewItem
+  | MonsterDashboardPreviewItem;
 
 export interface CrewDashboardPreviews {
   forum: ForumDashboardPreview | null;

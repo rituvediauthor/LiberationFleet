@@ -1,6 +1,7 @@
 import { EncryptedPayload } from './crypto.model';
 import { PaymentPlatformAccount } from './profile.model';
 import { ProposalAttachment, ResolvedAttachment } from './proposal.model';
+import { SeaMonsterAttack } from './sea-monster.model';
 
 export type GiftLogType =
   | 'direct'
@@ -69,6 +70,7 @@ export interface GiftLogEntry {
   commentCount?: number;
   isSeasonLocked?: boolean;
   crewId?: number;
+  attacks?: SeaMonsterAttack[];
 }
 
 export interface ContentLiker {
@@ -379,6 +381,10 @@ export interface NextAidInfo {
   platformHandle?: string;
   hasUnverifiedPending?: boolean;
   isUnlimitedNeed?: boolean;
+  monsterName?: string | null;
+  monsterMinimumMonthlyPayment?: number | null;
+  monsterAmountNeeded?: number | null;
+  monsterAmountRemaining?: number | null;
 }
 
 export interface GiftHistoryRecipientSummary {

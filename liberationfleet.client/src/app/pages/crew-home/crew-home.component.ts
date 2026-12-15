@@ -375,8 +375,8 @@ export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(['/app/crew/edit']);
   }
 
-  goToGiftLog() {
-    this.giftService.navigateToGiftLogEntry(this.router, this.membership?.seasonStarted);
+  goToBattleQuarters() {
+    void this.router.navigate(['/app/crew/battle-quarters']);
   }
 
   goToNextAidAction() {

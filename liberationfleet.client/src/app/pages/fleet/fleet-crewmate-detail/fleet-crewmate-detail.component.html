@@ -18,7 +18,10 @@
         [inNeedOfAid]="null"
         [isSurvivalThresholdRecipient]="null"
         [crewName]="null"
-        [fleetName]="fleetName">
+        [fleetName]="fleetName"
+        [monsterCount]="profile.monsterCount ?? 0"
+        [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
+        [captiveWealth]="profile.captiveWealth ?? 0">
       </app-crewmate-id-card>
 
       <app-collapsible-section title="Crewmate stats" [expanded]="true">

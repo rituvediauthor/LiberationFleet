@@ -47,8 +47,8 @@ In-season priority for LoT requests excludes active-season contributions when th
 
 ## Membership and capacity
 
-- **Financial membership** uses a 3-month contribution average **including** Library of Things gifts (plus honorary/role paths).
-- Averages shown as “monthly contributions (3 mo)” for capacity / in-need floor are **excluding** LoT unless a label says otherwise.
+- **Financial membership** uses a 3-month contribution average **including** Library of Things gifts and Sea Monster attacks on other crewmates’ monsters (plus honorary/role paths). Self-attacks on your own monsters do not count.
+- Averages shown as “monthly contributions (3 mo)” for capacity / in-need floor / cycle caps are **excluding** LoT and Sea Monster attack gifts (`CountsTowardGivingCapacity = false`). Only Crew Support (planned monthly) gifts drive giving capacity.
 - Cycle caps may be fixed or capacity-derived; emergency splits can segment a primary and create bound segment cycles.
 
 ## Survival thresholds and catch-up

@@ -35,6 +35,9 @@
             <span *ngIf="g.displayFlag === 'unverified' || g.status === 'unverified'" class="unverified-badge">Unverified</span>
           </div>
           <time class="log-time">{{ formatTimestamp(g.timestamp) }}</time>
+          <div class="attack-pills" *ngIf="g.attacks?.length">
+            <span class="attack-pill" *ngFor="let attack of g.attacks">{{ attackPill(attack) }}</span>
+          </div>
 
           <div *ngIf="g.availableActions?.length" class="verification-row">
             <button

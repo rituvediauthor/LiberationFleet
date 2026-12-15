@@ -5,6 +5,7 @@ using LiberationFleet.Server.Application.Features.Library;
 using LiberationFleet.Server.Application.Features.Profile.Commands.UpdateProfile;
 using LiberationFleet.Server.Application.Features.Profile.Contracts;
 using LiberationFleet.Server.Application.Features.Profile.Queries.GetMyProfile;
+using LiberationFleet.Server.Application.Features.SeaMonsters;
 using LiberationFleet.Server.Application.Services;
 using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Tests.TestHelpers;
@@ -124,6 +125,10 @@ public class GetMyProfileQueryHandlerTests
             .ReturnsAsync(HandlerTestFixture.CreateCrew());
 
         var unitOfWork = HandlerTestFixture.CreateUnitOfWorkMock();
+        var seaMonsters = new Mock<ISeaMonsterRepository>(MockBehavior.Loose);
+        seaMonsters
+            .Setup(r => r.WealthForUserAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CrewMonsterWealth(0, 0m, 0, 0m));
         var paymentPlatformPortability = new UserPaymentPlatformPortabilityService(
             userRepository.Object,
             HandlerTestFixture.CreateCrewPaymentPlatformRepositoryMock().Object,
@@ -140,7 +145,8 @@ public class GetMyProfileQueryHandlerTests
             CreateDonationRepositoryMock().Object,
             unitOfWork.Object,
             CreatePriorityTierService(),
-            paymentPlatformPortability);
+            paymentPlatformPortability,
+            seaMonsters.Object);
     }
 
     private static LibraryPriorityTierService CreatePriorityTierService()

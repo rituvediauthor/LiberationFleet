@@ -97,8 +97,11 @@ export function resolveNotificationArea(item: NotificationItem): CrewNotificatio
   if (path.startsWith('/app/fleet/crews')) {
     return 'fleetCrewmates';
   }
-  if (path.startsWith('/app/crew/emergency-requests')) {
-    return 'crewEmergency';
+  if (
+    path.startsWith('/app/crew/emergency-requests')
+    || path.startsWith('/app/crew/battle-quarters')
+  ) {
+    return 'crewGiftLog';
   }
   if (
     path === '/app/crew/gift-log'

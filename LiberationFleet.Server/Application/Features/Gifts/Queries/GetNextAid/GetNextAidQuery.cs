@@ -1,5 +1,4 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
-using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using MediatR;
 
 namespace LiberationFleet.Server.Application.Features.Gifts.Queries.GetNextAid;

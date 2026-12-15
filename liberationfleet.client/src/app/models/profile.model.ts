@@ -59,6 +59,9 @@ export interface UserProfile {
   libraryOfThingsPriority?: PriorityScoreBreakdown | null;
   libraryPriorityTier?: number;
   libraryPriorityAverage?: number;
+  monsterCount?: number;
+  vanquishedMonsterCount?: number;
+  captiveWealth?: number;
   /** Client-encrypted location; decrypt with user content key. */
   encryptedLocation?: EncryptedLocation | null;
 }

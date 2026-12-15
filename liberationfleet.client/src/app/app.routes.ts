@@ -177,10 +177,8 @@ export const routes: Routes = [
   },
   {
     path: 'app/fleet/emergency-requests',
-    loadComponent: () => import('./pages/fleet/fleet-emergency-list/fleet-emergency-list.component').then(m => m.FleetEmergencyListComponent),
-    pathMatch: 'full',
-    canActivate: [authGuard, fleetRulesAcceptedGuard],
-    data: { parentTab: 'fleet', locationHeader: 'Emergency Requests' }
+    redirectTo: 'app/crew/battle-quarters/sea-monsters',
+    pathMatch: 'full'
   },
   {
     path: 'app/fleet/library',
@@ -445,6 +443,26 @@ export const routes: Routes = [
     data: { parentTab: 'profile', locationHeader: 'Danger Zone' }
   },
   {
+    path: 'app/profile/sea-monsters/new',
+    redirectTo: 'app/crew/battle-quarters/sea-monsters/manage/new',
+    pathMatch: 'full'
+  },
+  {
+    path: 'app/profile/sea-monsters/vanquished',
+    redirectTo: 'app/crew/battle-quarters/sea-monsters/manage/vanquished',
+    pathMatch: 'full'
+  },
+  {
+    path: 'app/profile/sea-monsters/:id',
+    redirectTo: 'app/crew/battle-quarters/sea-monsters/manage/:id',
+    pathMatch: 'full'
+  },
+  {
+    path: 'app/profile/sea-monsters',
+    redirectTo: 'app/crew/battle-quarters/sea-monsters/manage',
+    pathMatch: 'full'
+  },
+  {
     path: 'app/profile/user',
     loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent),
     canActivate: [authGuard],
@@ -607,22 +625,18 @@ export const routes: Routes = [
   },
   {
     path: 'app/crew/emergency-requests',
-    loadComponent: () => import('./pages/emergency-requests/emergency-requests-list/emergency-requests-list.component').then(m => m.EmergencyRequestsListComponent),
-    pathMatch: 'full',
-    canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Emergency Requests' }
+    redirectTo: 'app/crew/battle-quarters/sea-monsters',
+    pathMatch: 'full'
   },
   {
     path: 'app/crew/emergency-requests/create',
-    loadComponent: () => import('./pages/emergency-requests/emergency-request-create/emergency-request-create.component').then(m => m.EmergencyRequestCreateComponent),
-    canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Create Emergency Request' }
+    redirectTo: 'app/crew/battle-quarters/sea-monsters/manage/new',
+    pathMatch: 'full'
   },
   {
     path: 'app/crew/emergency-requests/:id',
-    loadComponent: () => import('./pages/emergency-requests/emergency-request-detail/emergency-request-detail.component').then(m => m.EmergencyRequestDetailComponent),
-    canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Emergency Request' }
+    redirectTo: 'app/crew/battle-quarters/sea-monsters',
+    pathMatch: 'full'
   },
   {
     path: 'app/crew/season-setup',
@@ -659,6 +673,58 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/record-gift/edit-reception-order/edit-reception-order.component').then(m => m.EditReceptionOrderComponent),
     canActivate: [authGuard],
     data: { parentTab: 'crew', locationHeader: 'Edit Reception Order' }
+  },
+  {
+    path: 'app/crew/battle-quarters',
+    loadComponent: () => import('./pages/battle-quarters/battle-quarters-hub/battle-quarters-hub.component').then(m => m.BattleQuartersHubComponent),
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Battle Quarters' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/manage/new',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-form.component').then(m => m.SeaMonsterFormComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Report Sea Monster' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/manage/vanquished',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-vanquished.component').then(m => m.SeaMonsterVanquishedComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Vanquished Monsters' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/manage/:id',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-form.component').then(m => m.SeaMonsterFormComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Sea Monster' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/manage',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-list.component').then(m => m.SeaMonsterListComponent),
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'My Sea Monsters' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/all',
+    loadComponent: () => import('./pages/battle-quarters/sea-monsters/sea-monster-all.component').then(m => m.SeaMonsterAllComponent),
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Crew Sea Monsters' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/combat/:id',
+    loadComponent: () => import('./pages/battle-quarters/sea-monsters/sea-monster-combat.component').then(m => m.SeaMonsterCombatComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Attack Sea Monster' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters',
+    loadComponent: () => import('./pages/battle-quarters/sea-monsters/sea-monster-search.component').then(m => m.SeaMonsterSearchComponent),
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Sea Monsters' }
   },
   {
     path: 'app/crew/gift-log/:id',

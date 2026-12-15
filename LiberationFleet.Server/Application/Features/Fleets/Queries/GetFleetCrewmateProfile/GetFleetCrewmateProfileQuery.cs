@@ -21,7 +21,8 @@ public class GetFleetCrewmateProfileQueryHandler(
     IUserBlockRepository blockRepository,
     IMutualAidService mutualAidService,
     FleetAvatarVisibilityService fleetAvatarVisibility,
-    LibraryPriorityTierService priorityTierService) : IRequestHandler<GetFleetCrewmateProfileQuery, FleetCrewmateProfileResponse>
+    LibraryPriorityTierService priorityTierService,
+    ISeaMonsterRepository seaMonsters) : IRequestHandler<GetFleetCrewmateProfileQuery, FleetCrewmateProfileResponse>
 {
     public async Task<FleetCrewmateProfileResponse> Handle(
         GetFleetCrewmateProfileQuery request,
@@ -86,6 +87,7 @@ public class GetFleetCrewmateProfileQueryHandler(
             libraryPriorityAverage = tierSummary.AverageScore;
         }
 
+        var wealth = await seaMonsters.WealthForUserAsync(request.UserId, cancellationToken);
         var friendship = await friendshipRepository.GetBetweenUsersAsync(viewerId, request.UserId, cancellationToken);
         var friendshipState = CrewmateMapper.MapFriendshipState(
             viewerId,
@@ -110,7 +112,10 @@ public class GetFleetCrewmateProfileQueryHandler(
                 FriendshipState = friendshipState,
                 CanSocialInteract = true,
                 IsSelf = viewerId == request.UserId,
-                HomeCrewId = homeCrewId
+                HomeCrewId = homeCrewId,
+                MonsterCount = wealth.MonsterCount,
+                VanquishedMonsterCount = wealth.VanquishedMonsterCount,
+                CaptiveWealth = wealth.CaptiveWealth
             }
         };
     }

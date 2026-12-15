@@ -121,6 +121,7 @@ public class CompleteMiddlemanGiftCommandHandler(
             CustomGiftCategory = initiated.CustomGiftCategory,
             CountsTowardReception = true,
             CountsTowardContribution = true,
+            CountsTowardGivingCapacity = initiated.CountsTowardGivingCapacity,
             SeasonCycleId = initiated.SeasonCycleId,
             EmergencyRequestId = initiated.EmergencyRequestId,
             MonthlySurvivalThresholdId = initiated.MonthlySurvivalThresholdId,

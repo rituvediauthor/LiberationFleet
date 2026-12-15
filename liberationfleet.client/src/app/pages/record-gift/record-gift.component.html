@@ -56,31 +56,6 @@
         </div>
       </div>
 
-      <div class="add-non-member-row" *ngIf="!loading">
-        <button type="button" class="add-non-member-btn" (click)="goToEmergencyRequests()">
-          Emergency Requests
-        </button>
-        <p class="add-non-member-hint">View, create, and fulfill emergency aid requests for your crew.</p>
-      </div>
-
-      <section class="emergency-section" *ngIf="!loading && emergencyRequests.length > 0">
-        <h2>Open emergency requests</h2>
-        <div class="request-list">
-          <button
-            type="button"
-            class="request-row"
-            *ngFor="let item of emergencyRequests"
-            (click)="openEmergencyRequest(item)">
-            <div class="request-main">
-              <p class="request-name">{{ item.requesterUsername }}</p>
-              <p class="request-purpose">{{ item.purposePreview }}</p>
-              <p class="request-amount">${{ item.amountRemaining }} remaining of ${{ item.amountNeeded }}</p>
-            </div>
-            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-          </button>
-        </div>
-      </section>
-
       <form [formGroup]="form" *ngIf="!loading">
         <div class="gift-entry custom-entry">
           <h2>Custom gift</h2>
@@ -98,7 +73,6 @@
               <select id="customCategory" formControlName="customCategory" class="form-input">
                 <option value="cycle">Cycle</option>
                 <option value="survivalThreshold">Survival threshold</option>
-                <option value="emergency">Emergency</option>
                 <option value="other">Other</option>
               </select>
             </div>
@@ -119,6 +93,7 @@
         <div
           class="gift-entry"
           *ngFor="let entry of receptionEntries; let i = index"
+          [id]="'reception-entry-' + entry.userId"
           [class.own-entry]="isOwnEntry(entry)"
           [formGroup]="$any(entries.at(i))">
           <div class="entry-header">

@@ -110,6 +110,7 @@ public class RecordGiftCommandHandler(
             CustomGiftCategory = initiated.CustomGiftCategory,
             CountsTowardReception = true,
             CountsTowardContribution = true,
+            CountsTowardGivingCapacity = initiated.CountsTowardGivingCapacity,
             SeasonCycleId = initiated.SeasonCycleId,
             EmergencyRequestId = initiated.EmergencyRequestId,
             MonthlySurvivalThresholdId = initiated.MonthlySurvivalThresholdId,
@@ -181,6 +182,7 @@ public class RecordGiftCommandHandler(
             CrewPaymentPlatformId = paymentPlatformId,
             CountsTowardReception = countsTowardReception,
             CountsTowardContribution = true,
+            CountsTowardGivingCapacity = true,
             VerificationStatus = GiftVerificationStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };

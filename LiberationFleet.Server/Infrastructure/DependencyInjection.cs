@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ICrewMembershipRepository, CrewMembershipRepository>();
         services.AddScoped<ICrewCleanupRepository, CrewCleanupRepository>();
         services.AddScoped<IGiftRepository, GiftRepository>();
+        services.AddScoped<ISeaMonsterRepository, SeaMonsterRepository>();
         services.AddScoped<IMutualAidRepository, MutualAidRepository>();
         services.AddScoped<IPaymentPlatformRepository, PaymentPlatformRepository>();
         services.AddScoped<ICrewPaymentPlatformRepository, CrewPaymentPlatformRepository>();

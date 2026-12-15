@@ -162,7 +162,7 @@ public static class MutualAidCalculationService
     }
 
     public const string MonthlyContributionAverageExplanation =
-        "Last three completed calendar months of gifts, excluding Library of Things; emergency aid is included. The current month is not counted. Months before joining the season use your estimate; completed months after joining with no gifts count as $0.";
+        "Last three completed calendar months of gifts, excluding Library of Things and Sea Monster attacks; emergency aid and Crew Support gifts are included. The current month is not counted. Months before joining the season use your estimate; completed months after joining with no gifts count as $0.";
 
     public static PriorityScoreBreakdown CalculatePriorityScoreBreakdown(
         User user,

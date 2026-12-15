@@ -340,6 +340,7 @@ public class GiftRepository : IGiftRepository
             .Where(g => g.CrewId == crewId
                 && g.GiverUserId == userId
                 && g.CountsTowardContribution
+                && g.CountsTowardGivingCapacity
                 && (g.Type == GiftType.Direct || g.Type == GiftType.Completed || g.Type == GiftType.Initiated)
                 && g.CreatedAt >= rangeStart
                 && g.CreatedAt < rangeEnd

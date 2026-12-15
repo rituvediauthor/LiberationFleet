@@ -21,43 +21,43 @@ export const HOW_TO_USE_WELCOME =
 export const HOW_TO_USE_TOPICS: HowToGuideTopic[] = [
   {
     id: 'giving-season',
-    title: 'The Giving Season',
-    icon: 'fa-gift',
+    title: 'Battle Quarters',
+    icon: 'fa-shield-halved',
     blocks: [
       {
         type: 'paragraph',
         text:
-          'The giving season is a community powered mechanism to both recover from financial hardships and prevent the impact of hardships from being debilitating.'
+          'Battle Quarters is your crew’s mutual aid war room: a community-powered way to recover from financial hardships and keep them from becoming debilitating.'
       },
       {
         type: 'paragraph',
         text:
-          'There is little to gain from engaging with the Giving Season selfishly. Mechanisms are in place to make efforts to abuse the system yield very little. Meanwhile, engaging with the system genuinely will prove extremely fruitful for all involved.'
+          'There is little to gain from engaging selfishly. Mechanisms are in place so efforts to abuse the system yield very little. Engaging genuinely proves fruitful for everyone involved.'
       },
       {
         type: 'paragraph',
         text:
-          'Engaging with the Giving season requires very little as a bare minimum. You need only have at least one payment platform registered to your profile along with an estimated monthly contribution amount (the amount you anticipate you will be able to give financially to the system). After this you can either join an active giving season or vote to start the first for your crew.'
+          'To join, register at least one payment platform on your profile and set an estimated monthly contribution. Then join an active season or vote to start the first for your crew.'
       },
       {
         type: 'paragraph',
         text:
-          'Once a giving season has begun, you need only click the “Next aid” widget at the top of your crew dashboard to see who is next in line to receive aid and record a gift you have already given via a third party financial app. The amount you contribute is completely up to you. Give what you can, when you can, and if you want to. That is all you need to do.'
+          'Open Battle Quarters from your crew home. Crew Support is where you record planned monthly gifts along the reception order (also reachable from the Next aid widget). The Battle Log shows gifts, LoT exchanges, and monster attacks. Sea Monsters is where you report financial hurdles holding expendable money hostage and attack crewmates’ monsters with gifts outside your usual monthly giving—or record progress on your own monsters.'
       },
       {
         type: 'paragraph',
         text:
-          'Each participant in the Giving Season will receive their own turn to get concentrated aid up to a certain amount (either fixed or based on crew contribution averages).'
+          'Flag a sea monster as an emergency when the situation is urgent. Attacks on others’ monsters still count toward membership floors; only Crew Support gifts drive giving capacity for cycle caps. Self-attacks appear in the Battle Log but do not count as contributions.'
       },
       {
         type: 'paragraph',
         text:
-          'You may also toggle a “Survival Threshold” setting in your profile, and if your crew is set up to give survival threshold gifts, you may receive a small sum (varying in amount) to help you cover monthly expenses you may not have the funds to satisfy yourself.'
+          'Each participant receives a turn for concentrated aid up to a cycle cap (fixed or capacity-based). You may also toggle Survival Threshold in your profile so the crew can help cover basic monthly expenses when that feature is enabled.'
       },
       {
         type: 'paragraph',
         text:
-          'There are other metrics you can adjust in your profile to impact your priority score based upon emergency circumstances or your level of vulnerability to hardship due to belonging to a minority group that is commonly targeted with hardships by people and systems.'
+          'Profile emergency level and minority vulnerability still adjust your priority score for reception order—separate from Sea Monster emergency flags.'
       }
     ]
   },

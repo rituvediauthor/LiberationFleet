@@ -32,6 +32,11 @@ export class EntityIdCardComponent {
   @Input() allowCrossCrewGiving: boolean | null = null;
   @Input() emergencyMemberCount: number | null = null;
   @Input() emergencyLevelSum: number | null = null;
+  /** Crew settings only. Null hides the sea-monster fields on other cards. */
+  @Input() monsterCount: number | null = null;
+  @Input() captiveWealth: number | null = null;
+  @Input() vanquishedMonsterCount: number | null = null;
+  @Input() liberatedWealth: number | null = null;
   /** When true, show an edit control overlapping the entity image. */
   @Input() showImageEdit = false;
 
@@ -83,5 +88,21 @@ export class EntityIdCardComponent {
       this.emergencyLevelSum,
       this.emergencyMemberCount ?? this.memberCount
     );
+  }
+
+  get showMonsterStats(): boolean {
+    return this.kind === 'crew' && this.monsterCount != null;
+  }
+
+  get captiveWealthDisplay(): string {
+    return this.formatMonthly(this.captiveWealth);
+  }
+
+  get liberatedWealthDisplay(): string {
+    return this.formatMonthly(this.liberatedWealth);
+  }
+
+  private formatMonthly(value: number | null): string {
+    return `$${Number(value ?? 0).toFixed(2)}/month`;
   }
 }

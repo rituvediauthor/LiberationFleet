@@ -80,6 +80,35 @@
           <time class="time">{{ formatTime(asGift(item).timestamp) }}</time>
         </article>
 
+        <article *ngIf="aidPreview" class="preview-aid dash-preview">
+          <p class="meta">{{ asAid(item).username }}</p>
+          <h2 class="title aid-headline">{{ asAid(item).headline }}</h2>
+          <span class="badge">{{ asAid(item).typeLabel }}</span>
+        </article>
+
+        <article *ngIf="monsterPreview" class="preview-monster dash-preview">
+          <p class="meta" *ngIf="asMonster(item).combatantDisplayName">
+            {{ asMonster(item).combatantDisplayName }}
+          </p>
+          <h2 class="title">Fighting {{ asMonster(item).name }}.</h2>
+          <div
+            class="monster-hp"
+            role="meter"
+            [attr.aria-valuemin]="0"
+            [attr.aria-valuemax]="asMonster(item).amountNeeded"
+            [attr.aria-valuenow]="asMonster(item).amountRemaining"
+            [attr.aria-label]="'Health, ' + monsterHpLabel(asMonster(item))">
+            <div class="monster-hp-track">
+              <div class="monster-hp-fill" [style.width.%]="monsterHpPercent(asMonster(item))"></div>
+            </div>
+            <span class="monster-hp-label">
+              <i class="fa-solid fa-heart" aria-hidden="true"></i>
+              {{ monsterHpLabel(asMonster(item)) }}
+            </span>
+          </div>
+          <p class="monster-loot-line" *ngIf="monsterLootLine(asMonster(item)) as loot">{{ loot }}</p>
+        </article>
+
         <ng-container *ngIf="libraryPreview">
           <app-library-item-card
             *ngIf="asLibraryUnit(item) as unit"

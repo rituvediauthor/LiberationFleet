@@ -547,7 +547,7 @@ Apple requires a **6.7-inch iPhone** set. This project is iPhone only, so there 
    - Click the **Simulator** window (the fake phone), not the Xcode window.
    - Menu bar **File → Save Screen** (or **Cmd+S**). Files land on the Desktop.
    - Sign in as the demo account and repeat for each screen you need.
-2. Capture at least: sign-in or home, a crew, chat, Library of Things, and the donation screen if you want reviewers to recognize it. Do not show another company’s trademarks as if they were yours.
+2. Capture at least: sign-in or home, a crew, chat, and Library of Things. Do not show another company’s trademarks as if they were yours.
 3. Back in App Store Connect, on the version page, **iPhone** tab → **6.7" Display** → drag the PNGs into the well (or **Choose File**). Portrait only.
 4. **Save**.
 
@@ -1267,22 +1267,23 @@ Password: ReviewDemo!Harbor26
 abandon ability able about above absent absorb abstract absurd abuse access accident
 
 WHAT THIS BUILD IS
-Liberation Fleet is a native mutual-aid coordination app for private crews and fleets: encrypted chat, gift logging, Library of Things lending/quests, and crew governance proposals with multi-member voting. This is not a thin website wrapper — the iOS binary uses native haptics, pull-to-refresh, and swipeable dashboard previews.
+Liberation Fleet is a native mutual-aid coordination app for private crews and fleets: encrypted chat, gift logging, Library of Things lending/quests, and crew governance proposals with multi-member voting. The iOS binary uses native haptics, pull-to-refresh, and swipeable dashboard previews.
 
 Demo orgs are private: fleet Harbor Mutual Aid; crews Cedar Circle (Maya captain) and River House. Seeded: chat, verified gift log, LoT offerings + quest, open proposal.
 
 WALKTHROUGH (Maya)
-1. Sign in → enter the recovery phrase above (Remember on this device is fine).
-2. Open Cedar Circle.
+1. Sign in > enter the recovery phrase above (Remember on this device is fine).
+2. Open Cedar Circle, optionally make a post, back out with the bottom left back button or upper left crew link.
 3. Open General chat (read seeded messages; optionally send one).
-4. Open Giving Season / gift log, then Library of Things.
-5. Open Proposals and view the pending childcare-channel proposal.
-6. Open fleet Harbor Mutual Aid for multi-crew coordination.
-7. Optional: join a crew voice channel (mic permission) and leave.
-8. Optional: donations — see NONPROFIT / DONATIONS block below (Candid + Apple Pay). Not IAP; does not unlock features. Peer aid is logged in-app and paid on Venmo/PayPal/Cash App/Zelle; we do not hold that money.
+4. Open Giving Season / gift log.
+5. Open the Library of Things.
+6. Drop down the administrative section to access buttons for proposals, crewmates, and crew settings.
+7. Open Proposals and view the pending childcare-channel proposal.
+8. Open fleet Harbor Mutual Aid for multi-crew coordination.
+9. Optional: join a crew voice channel (mic permission) and leave.
 
 PROPOSAL VOTING (needs multiple accounts)
-Crew proposals require votes from more than one member. Use these Cedar Circle accounts (same password as Maya: ReviewDemo!Harbor26). After each sign-in, unlock with that account’s phrase, open Cedar Circle → Proposals, then Approve or Reject the pending proposal.
+Crew proposals require votes from a majority of crewmates. Use these Cedar Circle accounts (same password as Maya: ReviewDemo!Harbor26). After each sign-in, unlock with that account’s phrase, open Cedar Circle → Proposals, then Approve or Reject the pending proposal.
 
 1) jordan.okonkwo@lf-review.test
 Phrase: account accuse achieve acid acoustic acquire across act action actor actress actual
@@ -1300,7 +1301,8 @@ Phrase: alcohol alert alien all alley allow almost alone alpha already also alte
 Phrase: always amateur amazing among amount amused analyst anchor ancient anger angle angry
 
 ENCRYPTION / SAFETY
-Message, post, and most media bodies are end-to-end encrypted; operators cannot read those bodies. Reviewers use the in-app UI. Adults 18+. Members can report and block. Community Standards: https://liberationfleet.org/community-standards
+Message, post, and most media bodies are end-to-end encrypted; operators cannot read those bodies. Reviewers use the in-app UI. Adults 18+. Members can report and block.
+Community Standards: https://liberationfleet.org/community-standards
 Privacy: https://liberationfleet.org/privacy
 ```
 

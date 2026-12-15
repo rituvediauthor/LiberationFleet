@@ -131,9 +131,61 @@
 .preview-forum,
 .preview-chat,
 .preview-gift,
+.preview-aid,
+.preview-monster,
 .preview-quest,
 .preview-request {
-  padding: 12px 14px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+}
+
+.preview-aid,
+.preview-monster {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-aid .meta,
+.preview-monster .meta {
+  margin: 0;
+}
+
+.preview-aid .title,
+.preview-monster .title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.preview-aid .badge {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.preview-monster .monster-hp {
+  margin: 4px 0 0;
+}
+
+.preview-monster .monster-loot-line {
+  margin: 0;
+}
+
+.preview-gift .body {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-line-clamp: 4;
+}
+
+.preview-gift .gift-meta {
+  margin-top: 0;
+}
+
+.preview-gift .time {
+  margin-top: 4px;
 }
 
 .meta {

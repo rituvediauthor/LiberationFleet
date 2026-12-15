@@ -51,6 +51,10 @@ export interface Crew {
   crossCrewGiving?: number;
   emergencyMemberCount?: number;
   emergencyLevelSum?: number;
+  monsterCount?: number;
+  captiveWealth?: number;
+  vanquishedMonsterCount?: number;
+  liberatedWealth?: number;
 }
 
 export interface CrewMembershipStatus {

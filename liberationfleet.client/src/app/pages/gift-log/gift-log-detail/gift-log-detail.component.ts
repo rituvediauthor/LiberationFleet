@@ -9,6 +9,7 @@ import { CrewService } from '../../../services/crew.service';
 import { ProfileService } from '../../../services/profile.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { GiftComment, GiftDetail, GiftLogEntry, GiftVerificationAction, ContentLiker } from '../../../models/gift.model';
+import { SeaMonsterAttack } from '../../../models/sea-monster.model';
 import { ProposalComment } from '../../../models/proposal.model';
 import { EncryptionContentService, EncryptionReloadHandle } from '../../../services/encryption-content.service';
 import { AuthService } from '../../../services/auth.service';
@@ -166,6 +167,10 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
 
   get isFleetScope(): boolean {
     return this.route.snapshot.data['giftLogScope'] === 'fleet';
+  }
+
+  attackPill(attack: SeaMonsterAttack): string {
+    return `${attack.name} $${Number(attack.amount).toFixed(2)}`;
   }
 
   closeMenus() {
@@ -930,7 +935,8 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
               likeCount: detail.likeCount ?? decrypted.likeCount ?? 0,
               likedByCurrentUser: detail.likedByCurrentUser ?? decrypted.likedByCurrentUser ?? false,
               commentCount: detail.commentCount ?? decrypted.commentCount ?? 0,
-              comments: detail.comments
+              comments: detail.comments,
+              attacks: detail.attacks ?? decrypted.attacks
             };
             entry.comments = await this.discussionCrypto.decryptComments(
               detail.comments as ProposalComment[],

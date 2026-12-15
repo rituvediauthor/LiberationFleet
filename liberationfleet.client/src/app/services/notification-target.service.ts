@@ -62,6 +62,7 @@ export class NotificationTargetService {
       || path.startsWith('/app/fleet/proposals/list')
       || path.startsWith('/app/crew/emergency-requests')
       || path.startsWith('/app/fleet/emergency')
+      || path.startsWith('/app/crew/battle-quarters')
     ) {
       return of(true);
     }

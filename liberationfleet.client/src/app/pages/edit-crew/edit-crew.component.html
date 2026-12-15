@@ -17,6 +17,10 @@
         [allowCrossCrewGiving]="crew.allowCrossCrewGiving ?? false"
         [emergencyMemberCount]="crew.emergencyMemberCount ?? crew.memberCount"
         [emergencyLevelSum]="crew.emergencyLevelSum ?? 0"
+        [monsterCount]="crew.monsterCount ?? 0"
+        [captiveWealth]="crew.captiveWealth ?? 0"
+        [vanquishedMonsterCount]="crew.vanquishedMonsterCount ?? 0"
+        [liberatedWealth]="crew.liberatedWealth ?? 0"
         [showImageEdit]="true"
         (imageEdit)="goTo('general')">
       </app-entity-id-card>
@@ -29,7 +33,7 @@
         </button>
 
         <button type="button" class="menu-link" (click)="goTo('giving-season')">
-          <i class="fa-solid fa-gift menu-icon" aria-hidden="true"></i>
+          <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
           <span class="menu-label">Giving Season</span>
           <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
         </button>

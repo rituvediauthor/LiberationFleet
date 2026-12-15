@@ -236,6 +236,10 @@ public class NextAidDto
     public string? PlatformHandle { get; set; }
     public bool HasUnverifiedPending { get; set; }
     public bool IsUnlimitedNeed { get; set; }
+    public string? MonsterName { get; set; }
+    public decimal? MonsterMinimumMonthlyPayment { get; set; }
+    public decimal? MonsterAmountNeeded { get; set; }
+    public decimal? MonsterAmountRemaining { get; set; }
 }
 
 public static class NextAidPlatformDisplayKind

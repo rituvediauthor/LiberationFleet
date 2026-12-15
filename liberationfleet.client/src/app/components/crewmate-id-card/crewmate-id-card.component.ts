@@ -33,6 +33,10 @@ export class CrewmateIdCardComponent {
   @Input() votesInCrewProposals: boolean | null = null;
   @Input() crewName: string | null | undefined;
   @Input() fleetName: string | null | undefined;
+  /** This crewmate's own monsters. Null hides the fields. */
+  @Input() monsterCount: number | null = null;
+  @Input() vanquishedMonsterCount: number | null = null;
+  @Input() captiveWealth: number | null = null;
   @Input() isPlaceholderMember = false;
   @Input() isHonoraryMember = false;
   @Input() showHonoraryActions = false;
@@ -56,6 +60,14 @@ export class CrewmateIdCardComponent {
   readonly closePriorityInfoBound = () => this.closePriorityInfo();
   readonly closeHonoraryInfoBound = () => this.closeHonoraryInfo();
   readonly closeVotesInfoBound = () => this.closeVotesInfo();
+
+  get showMonsterStats(): boolean {
+    return this.monsterCount != null;
+  }
+
+  get captiveWealthDisplay(): string {
+    return `$${Number(this.captiveWealth ?? 0).toFixed(2)}/month`;
+  }
 
   get showPriorityInfoButton(): boolean {
     return !!(this.libraryOfThingsPriority || this.givingSeasonPriority);

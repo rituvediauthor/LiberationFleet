@@ -11,6 +11,7 @@ export function mergeGiftLogEntryPreserveEngagement<T extends GiftLogEntry>(
     timestamp: incoming.timestamp instanceof Date ? incoming.timestamp : new Date(incoming.timestamp),
     likeCount: existing.likeCount,
     likedByCurrentUser: existing.likedByCurrentUser,
-    commentCount: existing.commentCount
+    commentCount: existing.commentCount,
+    attacks: incoming.attacks ?? existing.attacks
   };
 }

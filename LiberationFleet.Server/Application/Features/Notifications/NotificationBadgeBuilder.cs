@@ -348,9 +348,10 @@ public static class NotificationBadgeBuilder
             return "fleetCrewmates";
         }
 
-        if (path.StartsWith("/app/crew/emergency-requests", StringComparison.Ordinal))
+        if (path.StartsWith("/app/crew/emergency-requests", StringComparison.Ordinal)
+            || path.StartsWith("/app/crew/battle-quarters", StringComparison.Ordinal))
         {
-            return "crewEmergency";
+            return "crewGiftLog";
         }
 
         if (path == "/app/crew/gift-log"
@@ -392,7 +393,7 @@ public static class NotificationBadgeBuilder
                 or NotificationKind.SurvivalThresholdsRefreshed
                 or NotificationKind.NewGiftComment or NotificationKind.NewGiftReply
                 or NotificationKind.GiftEntryLiked or NotificationKind.GiftCommentLiked => "crewGiftLog",
-            NotificationKind.NewEmergencyRequest => "crewEmergency",
+            NotificationKind.NewEmergencyRequest => "crewGiftLog",
             NotificationKind.NewFleetGifts or NotificationKind.FleetGiftReceivedByMe
                 or NotificationKind.FleetIntermediaryGift => "fleetGiftLog",
             NotificationKind.NewRule or NotificationKind.RuleDeleted or NotificationKind.RuleEdited => "crewRules",

@@ -24,7 +24,8 @@ public class GetCrewmateProfileQueryHandler(
     IUserBlockRepository blockRepository,
     IProposalRepository proposalRepository,
     ContentTenureService contentTenureService,
-    LibraryPriorityTierService priorityTierService) : IRequestHandler<GetCrewmateProfileQuery, CrewmateProfileResponse>
+    LibraryPriorityTierService priorityTierService,
+    ISeaMonsterRepository seaMonsters) : IRequestHandler<GetCrewmateProfileQuery, CrewmateProfileResponse>
 {
     public async Task<CrewmateProfileResponse> Handle(GetCrewmateProfileQuery request, CancellationToken cancellationToken)
     {
@@ -154,11 +155,7 @@ public class GetCrewmateProfileQueryHandler(
             request.UserId,
             cancellationToken);
 
-        return new CrewmateProfileResponse
-        {
-            Success = true,
-            Message = "Crewmate profile loaded.",
-            Profile = CrewmateMapper.MapProfile(
+        var profile = CrewmateMapper.MapProfile(
                 crewmate,
                 targetMembership,
                 viewerMembership,
@@ -187,7 +184,18 @@ public class GetCrewmateProfileQueryHandler(
                 tierSummary.ViewerTier,
                 tierSummary.AverageScore,
                 seasonAccounting,
-                pendingRoleChange?.ProposalId)
+                pendingRoleChange?.ProposalId);
+
+        var wealth = await seaMonsters.WealthForUserAsync(request.UserId, cancellationToken);
+        profile.MonsterCount = wealth.MonsterCount;
+        profile.VanquishedMonsterCount = wealth.VanquishedMonsterCount;
+        profile.CaptiveWealth = wealth.CaptiveWealth;
+
+        return new CrewmateProfileResponse
+        {
+            Success = true,
+            Message = "Crewmate profile loaded.",
+            Profile = profile
         };
     }
 

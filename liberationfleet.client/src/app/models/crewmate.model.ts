@@ -118,6 +118,9 @@ export interface CrewmateProfile {
   libraryOfThingsPriority?: PriorityScoreBreakdown | null;
   libraryPriorityTier?: number;
   libraryPriorityAverage?: number;
+  monsterCount?: number;
+  vanquishedMonsterCount?: number;
+  captiveWealth?: number;
 }
 
 export interface AidSurvivalThresholdDraft {

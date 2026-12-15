@@ -30,6 +30,11 @@ public class Gift
     public bool IsCustomGift { get; set; }
     public CustomGiftCategory? CustomGiftCategory { get; set; }
     public bool CountsTowardContribution { get; set; } = true;
+    /// <summary>
+    /// When true, included in 3-month giving-capacity averages used for cycle caps.
+    /// Sea Monster attack gifts set this false so bonuses do not inflate capacity.
+    /// </summary>
+    public bool CountsTowardGivingCapacity { get; set; } = true;
     public bool ReceptionApplied { get; set; }
     public GiftVerificationStatus VerificationStatus { get; set; } = GiftVerificationStatus.Pending;
     public int? EmergencyRequestId { get; set; }

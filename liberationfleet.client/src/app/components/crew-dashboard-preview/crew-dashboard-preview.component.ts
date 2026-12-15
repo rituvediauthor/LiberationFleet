@@ -27,8 +27,17 @@ import {
   LibraryDashboardPreviewItem,
   LibraryQuestDashboardPreview,
   LibraryRequestDashboardPreview,
-  LibraryUnitDashboardPreview
+  LibraryUnitDashboardPreview,
+  AidDashboardPreview,
+  AidDashboardPreviewItem,
+  MonsterDashboardPreview,
+  MonsterDashboardPreviewItem
 } from '../../models/crew-dashboard-preview.model';
+import {
+  formatMonsterMoney,
+  monsterHealthLabel,
+  monsterHealthPercent
+} from '../../models/sea-monster.model';
 import { LibraryItemCardComponent } from '../library-item-card/library-item-card.component';
 import { AuthorIdentityComponent } from '../author-identity/author-identity.component';
 import { formatDashboardTimestamp } from '../../utils/dashboard-preview.util';
@@ -41,7 +50,7 @@ import { questValueCardNote } from '../../pages/library/library-tasks/library-ta
   standalone: true,
   imports: [CommonModule, LibraryItemCardComponent, AuthorIdentityComponent],
   templateUrl: './crew-dashboard-preview.component.html',
-  styleUrl: './crew-dashboard-preview.component.css'
+  styleUrls: ['./crew-dashboard-preview.component.css', '../../styles/monster-health.css']
 })
 export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() preview: CrewDashboardPreview | null = null;
@@ -65,8 +74,9 @@ export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, 
       preferSwipe: () => this.useSwipe,
       onIndexChange: () => this.changeDetector.markForCheck(),
       onNeedMore: () => {
-        if (this.preview?.kind) {
-          this.needMore.emit(this.preview.kind);
+        const kind = this.preview?.kind;
+        if (kind === 'forum' || kind === 'chat' || kind === 'gift' || kind === 'library') {
+          this.needMore.emit(kind);
         }
       }
     });
@@ -88,11 +98,21 @@ export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, 
     return this.preview?.kind === 'library' ? this.preview : null;
   }
 
+  get aidPreview(): AidDashboardPreview | null {
+    return this.preview?.kind === 'aid' ? this.preview : null;
+  }
+
+  get monsterPreview(): MonsterDashboardPreview | null {
+    return this.preview?.kind === 'monster' ? this.preview : null;
+  }
+
   get items(): Array<
     ForumDashboardPreviewItem
     | ChatDashboardPreviewItem
     | GiftDashboardPreviewItem
     | LibraryDashboardPreviewItem
+    | AidDashboardPreviewItem
+    | MonsterDashboardPreviewItem
   > {
     return this.preview?.items ?? [];
   }
@@ -184,6 +204,30 @@ export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, 
   asLibraryRequest(item: unknown): LibraryRequestDashboardPreview | null {
     const lib = item as LibraryDashboardPreviewItem;
     return lib?.libraryKind === 'request' ? lib : null;
+  }
+
+  asAid(item: unknown): AidDashboardPreviewItem {
+    return item as AidDashboardPreviewItem;
+  }
+
+  asMonster(item: unknown): MonsterDashboardPreviewItem {
+    return item as MonsterDashboardPreviewItem;
+  }
+
+  monsterHpPercent(item: MonsterDashboardPreviewItem): number {
+    return monsterHealthPercent(item.amountNeeded, item.amountRemaining);
+  }
+
+  monsterHpLabel(item: MonsterDashboardPreviewItem): string {
+    return monsterHealthLabel(item.amountNeeded, item.amountRemaining);
+  }
+
+  monsterLootLine(item: MonsterDashboardPreviewItem): string | null {
+    const amount = item.monthlyLootAmount;
+    if (amount == null || amount <= 0) {
+      return null;
+    }
+    return `Loot: ${formatMonsterMoney(amount)}/month`;
   }
 
   onOpen(event?: Event, item?: CrewDashboardPreviewOpenTarget): void {

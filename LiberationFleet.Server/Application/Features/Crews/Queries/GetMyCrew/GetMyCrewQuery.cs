@@ -3,6 +3,7 @@ using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.Crews;
 using LiberationFleet.Server.Application.Features.Crews.Contracts;
 using LiberationFleet.Server.Application.Features.Library;
+using LiberationFleet.Server.Application.Features.SeaMonsters;
 using MediatR;
 
 namespace LiberationFleet.Server.Application.Features.Crews.Queries.GetMyCrew;
@@ -15,7 +16,8 @@ public class GetMyCrewQueryHandler(
     ICrewRepository crewRepository,
     IMutualAidService mutualAidService,
     IMutualAidRepository mutualAidRepository,
-    LibraryPriorityTierService priorityTierService) : IRequestHandler<GetMyCrewQuery, CrewOperationResponse>
+    LibraryPriorityTierService priorityTierService,
+    ISeaMonsterRepository seaMonsters) : IRequestHandler<GetMyCrewQuery, CrewOperationResponse>
 {
     public async Task<CrewOperationResponse> Handle(GetMyCrewQuery request, CancellationToken cancellationToken)
     {
@@ -53,23 +55,29 @@ public class GetMyCrewQueryHandler(
         var survivalThresholdRecipientCount = crew.AllowSurvivalThresholds
             ? await mutualAidRepository.CountSeasonParticipantsNeedingSurvivalAidAsync(crew.Id, cancellationToken)
             : 0;
+        var dto = CrewMapper.MapCrew(
+            crew,
+            memberCount,
+            monthlyGivingCapacity,
+            tierSnapshot.AverageScore,
+            scopeTierCounts,
+            homeCrewTierCounts,
+            contributionStats.GivingSeasonContributions,
+            contributionStats.LibraryOfThingsContributions,
+            contributionStats.CrossCrewGiving,
+            emergencyAggregate.MemberCount,
+            emergencyAggregate.EmergencyLevelSum,
+            survivalThresholdRecipientCount);
+        var wealth = await seaMonsters.WealthForCrewAsync(crew.Id, cancellationToken);
+        dto.MonsterCount = wealth.MonsterCount;
+        dto.CaptiveWealth = wealth.CaptiveWealth;
+        dto.VanquishedMonsterCount = wealth.VanquishedMonsterCount;
+        dto.LiberatedWealth = wealth.LiberatedWealth;
         return new CrewOperationResponse
         {
             Success = true,
             Message = "Crew loaded.",
-            Crew = CrewMapper.MapCrew(
-                crew,
-                memberCount,
-                monthlyGivingCapacity,
-                tierSnapshot.AverageScore,
-                scopeTierCounts,
-                homeCrewTierCounts,
-                contributionStats.GivingSeasonContributions,
-                contributionStats.LibraryOfThingsContributions,
-                contributionStats.CrossCrewGiving,
-                emergencyAggregate.MemberCount,
-                emergencyAggregate.EmergencyLevelSum,
-                survivalThresholdRecipientCount)
+            Crew = dto
         };
     }
 }

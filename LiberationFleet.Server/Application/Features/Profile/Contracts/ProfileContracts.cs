@@ -79,6 +79,9 @@ public class UserProfileDto
     public PriorityScoreBreakdownDto? LibraryOfThingsPriority { get; set; }
     public int LibraryPriorityTier { get; set; } = 1;
     public decimal LibraryPriorityAverage { get; set; }
+    public int MonsterCount { get; set; }
+    public int VanquishedMonsterCount { get; set; }
+    public decimal CaptiveWealth { get; set; }
 }
 
 public class ProfileOperationResponse

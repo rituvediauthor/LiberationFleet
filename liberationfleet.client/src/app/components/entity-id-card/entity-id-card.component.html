@@ -55,6 +55,24 @@
         <dt>Cross-crew giving</dt>
         <dd>{{ crossCrewDisplay }}</dd>
       </div>
+      <ng-container *ngIf="showMonsterStats">
+        <div class="id-card-field">
+          <dt>Number of Monsters</dt>
+          <dd>{{ monsterCount }}</dd>
+        </div>
+        <div class="id-card-field">
+          <dt>Captive wealth</dt>
+          <dd>{{ captiveWealthDisplay }}</dd>
+        </div>
+        <div class="id-card-field">
+          <dt>Vanquished Monster Count</dt>
+          <dd>{{ vanquishedMonsterCount }}</dd>
+        </div>
+        <div class="id-card-field">
+          <dt>Liberated wealth</dt>
+          <dd>{{ liberatedWealthDisplay }}</dd>
+        </div>
+      </ng-container>
       <div class="id-card-field">
         <dt>Emergency level</dt>
         <dd>{{ emergencyDisplay }}</dd>
