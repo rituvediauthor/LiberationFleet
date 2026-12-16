@@ -127,7 +127,7 @@ public class NotificationBadgeBuilderTests
     }
 
     [Fact]
-    public void Build_MapsEmergencyRequestToCrewEmergencyArea()
+    public void Build_MapsEmergencyRequestToCrewGiftLogArea()
     {
         var notifications = new[]
         {
@@ -146,8 +146,9 @@ public class NotificationBadgeBuilderTests
             new HashSet<int>());
 
         summary.UnreadCount.Should().Be(1);
-        summary.AreaCounts["crewEmergency"].Should().Be(1);
-        summary.AreaCounts["crewGiftLog"].Should().Be(0);
+        // Emergency requests / Battle Quarters badges roll into gift-log after Sea Monsters migration.
+        summary.AreaCounts["crewGiftLog"].Should().Be(1);
+        summary.AreaCounts["crewEmergency"].Should().Be(0);
     }
 
     [Fact]
