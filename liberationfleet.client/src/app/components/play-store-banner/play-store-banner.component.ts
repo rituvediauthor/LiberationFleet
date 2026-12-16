@@ -1,11 +1,19 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { isAndroidMobileBrowser } from '../../utils/app-platform.util';
+import {
+  isAndroidMobileBrowser,
+  isAppleMobileBrowser
+} from '../../utils/app-platform.util';
 
 const DISMISS_KEY = 'lf-play-store-banner-dismissed';
 
 export const GOOGLE_PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.liberationfleet.app';
+
+export const APPLE_APP_STORE_URL =
+  'https://apps.apple.com/us/app/liberation-fleet/id6825420639';
+
+type StoreBannerKind = 'android' | 'ios';
 
 @Component({
   selector: 'app-play-store-banner',
@@ -15,11 +23,21 @@ export const GOOGLE_PLAY_STORE_URL =
   styleUrl: './play-store-banner.component.css'
 })
 export class PlayStoreBannerComponent {
-  readonly storeUrl = GOOGLE_PLAY_STORE_URL;
   visible = false;
+  storeUrl = GOOGLE_PLAY_STORE_URL;
+  storeIconClass = 'fa-brands fa-google-play';
+  storeSubtitle = 'Get it on Google Play';
+  ariaLabel = 'Download Liberation Fleet on Google Play';
 
   constructor() {
-    this.visible = this.shouldShow();
+    const kind = this.detectStore();
+    if (!kind) {
+      this.visible = false;
+      return;
+    }
+
+    this.applyStore(kind);
+    this.visible = !this.isDismissed();
   }
 
   dismiss(event: Event): void {
@@ -33,14 +51,36 @@ export class PlayStoreBannerComponent {
     }
   }
 
-  private shouldShow(): boolean {
-    if (!isAndroidMobileBrowser()) {
-      return false;
+  private detectStore(): StoreBannerKind | null {
+    if (isAndroidMobileBrowser()) {
+      return 'android';
     }
+    if (isAppleMobileBrowser()) {
+      return 'ios';
+    }
+    return null;
+  }
+
+  private applyStore(kind: StoreBannerKind): void {
+    if (kind === 'ios') {
+      this.storeUrl = APPLE_APP_STORE_URL;
+      this.storeIconClass = 'fa-brands fa-apple';
+      this.storeSubtitle = 'Download on the App Store';
+      this.ariaLabel = 'Download Liberation Fleet on the App Store';
+      return;
+    }
+
+    this.storeUrl = GOOGLE_PLAY_STORE_URL;
+    this.storeIconClass = 'fa-brands fa-google-play';
+    this.storeSubtitle = 'Get it on Google Play';
+    this.ariaLabel = 'Download Liberation Fleet on Google Play';
+  }
+
+  private isDismissed(): boolean {
     try {
-      return localStorage.getItem(DISMISS_KEY) !== '1';
+      return localStorage.getItem(DISMISS_KEY) === '1';
     } catch {
-      return true;
+      return false;
     }
   }
 }
