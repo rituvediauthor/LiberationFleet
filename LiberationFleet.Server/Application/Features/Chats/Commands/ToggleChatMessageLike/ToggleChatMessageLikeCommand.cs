@@ -104,7 +104,10 @@ public class ToggleChatMessageLikeCommandHandler(
                         $"{actorName} liked your message in {where}."),
                     ActionUrl = actionUrl,
                     RelatedEntityId = message.Id,
-                    ActorUserId = userId
+                    SecondaryEntityId = room.Id,
+                    ActorUserId = userId,
+                    MuteCrewChatsId = room.FleetId.HasValue ? null : (room.CrewId ?? membership.CrewId),
+                    MuteFleetChatsId = room.FleetId
                 }, cancellationToken);
                 like.AuthorNotified = true;
             }

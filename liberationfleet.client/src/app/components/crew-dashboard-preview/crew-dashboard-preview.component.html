@@ -112,8 +112,10 @@
         <ng-container *ngIf="libraryPreview">
           <app-library-item-card
             *ngIf="asLibraryUnit(item) as unit"
+            class="dash-preview preview-unit"
             [item]="unit.unit"
-            [showFavorite]="true">
+            [showFavorite]="true"
+            variant="preview">
           </app-library-item-card>
 
           <article *ngIf="asLibraryQuest(item) as quest" class="preview-quest dash-preview">

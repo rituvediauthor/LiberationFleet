@@ -199,7 +199,7 @@ export const HOW_TO_USE_TOPICS: HowToGuideTopic[] = [
       {
         type: 'paragraph',
         text:
-          'Responsible for identifying concentrations of power and decentralizing them through the creation of back-up systems, back-up records, and nominating crewmates to spread out powers. Can export the gift log and crewmate states.'
+          'Responsible for identifying concentrations of power and decentralizing them through the creation of back-up systems, back-up records, and nominating crewmates to spread out powers. Can export the battle log and crewmate states.'
       },
       { type: 'heading', text: 'Ceremonial organizer' },
       {

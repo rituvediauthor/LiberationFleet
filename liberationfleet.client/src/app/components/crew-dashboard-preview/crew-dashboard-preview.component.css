@@ -275,10 +275,9 @@
   color: var(--lf-color-accent);
 }
 
-.dash-preview ::ng-deep .library-item-card {
-  border: none;
-  box-shadow: none;
-  background: transparent;
+.preview-unit {
+  display: block;
+  width: 100%;
 }
 
 .carousel-meta {

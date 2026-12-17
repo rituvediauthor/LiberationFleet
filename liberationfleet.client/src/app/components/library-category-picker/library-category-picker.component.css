@@ -55,8 +55,11 @@
   left: 0;
   right: 0;
   z-index: 20;
-  max-height: 220px;
+  max-height: min(220px, calc(100dvh - var(--lf-keyboard-inset, 0px) - 96px));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   margin: 0;
   padding: 4px;
   list-style: none;
@@ -64,6 +67,16 @@
   border-radius: 8px;
   background: var(--lf-color-bg-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+:host-context(.lf-keyboard-open) .dropdown-list {
+  position: fixed;
+  left: max(12px, var(--lf-safe-left, 0px));
+  right: max(12px, var(--lf-safe-right, 0px));
+  top: auto;
+  bottom: calc(var(--lf-keyboard-inset, 0px) + 12px);
+  max-height: min(280px, calc(100dvh - var(--lf-keyboard-inset, 0px) - 24px));
+  z-index: 1100;
 }
 
 .dropdown-option {

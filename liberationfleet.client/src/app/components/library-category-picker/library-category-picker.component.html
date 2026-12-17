@@ -11,23 +11,30 @@
     </button>
   </div>
 
-  <div class="dropdown-wrap" [class.open]="dropdownOpen">
+  <div class="dropdown-wrap" [class.open]="dropdownOpen" data-lf-no-form-accessory>
     <input
       type="search"
       class="dropdown-search"
       [(ngModel)]="searchQuery"
       (focus)="openDropdown()"
       (input)="onSearchInput()"
+      (keydown)="onSearchKeydown($event)"
       [placeholder]="searchPlaceholder"
       aria-label="Search categories"
       [attr.aria-expanded]="dropdownOpen"
       aria-haspopup="listbox"
-      autocomplete="off" />
+      enterkeyhint="search"
+      autocomplete="off"
+      data-lf-no-form-accessory />
 
     <ul class="dropdown-list" role="listbox" *ngIf="dropdownOpen">
       <li *ngIf="availableCategories.length === 0" class="dropdown-empty" role="option" aria-disabled="true">{{ emptyMessage }}</li>
       <li *ngFor="let category of availableCategories" role="option">
-        <button type="button" class="dropdown-option" (click)="selectCategory(category.id)">
+        <button
+          type="button"
+          class="dropdown-option"
+          (pointerdown)="onOptionPointerDown($event, category.id)"
+          (pointerup)="onOptionPointerUp($event, category.id)">
           {{ category.name }}
         </button>
       </li>

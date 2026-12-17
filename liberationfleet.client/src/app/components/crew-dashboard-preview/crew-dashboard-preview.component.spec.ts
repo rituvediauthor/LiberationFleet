@@ -30,7 +30,7 @@ class StubAuthorIdentityComponent {
 class StubLibraryItemCardComponent {
   @Input() item: unknown;
   @Input() showFavorite = false;
-}
+  @Input() variant: 'list' | 'preview' = 'list';}
 
 describe('CrewDashboardPreviewComponent', () => {
   let fixture: ComponentFixture<CrewDashboardPreviewComponent>;

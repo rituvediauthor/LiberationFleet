@@ -465,6 +465,8 @@ describe('CrewDashboardPreviewService', () => {
   });
 
   it('includes encrypted quests whose titles are empty until decrypt', async () => {
+    // Keep shuffle deterministic so the encrypted quest stays in the first 4 picks.
+    spyOn(Math, 'random').and.returnValue(0);
     libraryService.getDurableUnits.and.returnValue(of({
       items: [
         {

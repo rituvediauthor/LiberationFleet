@@ -14,6 +14,8 @@ export class LibraryItemCardComponent {
   @Input({ required: true }) item!: LibraryUnitListItem;
   @Input() holderLabel = 'Holder';
   @Input() showFavorite = false;
+  /** Dashboard / LoT carousel: strip list-card border, bevel, and surface fill. */
+  @Input() variant: 'list' | 'preview' = 'list';
 
   get showAvailableNow(): boolean {
     return this.item.offeringKind === 'Durable'

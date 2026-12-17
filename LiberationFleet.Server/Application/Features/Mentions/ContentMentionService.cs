@@ -151,7 +151,14 @@ public class ContentMentionService(
                 ActorUserId = context.OmitNotificationActorIdentity ? null : context.AuthorUserId,
                 MuteForumPostId = mutePostId,
                 MuteCrewSpaceId = mutePostId.HasValue && !context.FleetId.HasValue ? context.CrewId : null,
-                MuteFleetSpaceId = mutePostId.HasValue ? context.FleetId : null
+                MuteFleetSpaceId = mutePostId.HasValue ? context.FleetId : null,
+                MuteCrewChatsId = context.ContentType == MentionedContentType.ChatRoomMessage
+                    && !context.FleetId.HasValue
+                        ? context.CrewId
+                        : null,
+                MuteFleetChatsId = context.ContentType == MentionedContentType.ChatRoomMessage
+                    ? context.FleetId
+                    : null
             }),
             cancellationToken);
     }

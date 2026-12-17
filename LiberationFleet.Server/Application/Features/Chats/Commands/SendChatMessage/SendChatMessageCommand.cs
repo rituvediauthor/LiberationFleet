@@ -135,6 +135,8 @@ public class SendChatMessageCommandHandler(
                         actorUserId: notificationActorUserId,
                         omitActorIdentity: request.IsAnonymous,
                         mentionedUserIds: mentionedUserIds,
+                        secondaryMuteType: MutedContentType.FleetChats,
+                        secondaryMuteResourceId: room.FleetId,
                         cancellationToken: cancellationToken);
                 }
 
@@ -172,6 +174,8 @@ public class SendChatMessageCommandHandler(
                     actorUserId: notificationActorUserId,
                     omitActorIdentity: request.IsAnonymous,
                     mentionedUserIds: mentionedUserIds,
+                    secondaryMuteType: MutedContentType.CrewChats,
+                    secondaryMuteResourceId: membership.CrewId,
                     cancellationToken: cancellationToken);
 
                 await contentMentionService.ApplyMentionsAsync(new ContentMentionContext

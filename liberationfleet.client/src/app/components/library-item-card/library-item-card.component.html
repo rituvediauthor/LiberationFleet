@@ -1,4 +1,4 @@
-<div class="library-item-card">
+<div class="library-item-card" [class.library-item-card--preview]="variant === 'preview'">
   <app-library-favorite-button
     *ngIf="showFavorite"
     [unitId]="item.unitId"

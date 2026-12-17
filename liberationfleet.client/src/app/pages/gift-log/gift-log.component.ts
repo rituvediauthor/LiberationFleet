@@ -297,7 +297,7 @@ export class GiftLogComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goBack() {
-    this.navigation.back([this.isFleetScope ? '/app/fleet' : '/app/crew']);
+    this.navigation.back([this.isFleetScope ? '/app/fleet' : '/app/crew/battle-quarters']);
   }
 
   goToRecordGift() {
@@ -368,7 +368,10 @@ export class GiftLogComponent implements OnInit, AfterViewInit, OnDestroy {
     this.crewmateService.exportGiftLog().subscribe({
       next: async response => {
         if (!response.success) {
-          this.toastService.error(response.message || 'Failed to export gift log');
+          this.toastService.error(
+            response.message
+              || (this.isFleetScope ? 'Failed to export gift log' : 'Failed to export battle log')
+          );
           return;
         }
 
@@ -383,9 +386,14 @@ export class GiftLogComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         const csv = this.toGiftLogCsv(entries);
-        this.downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'gift-log.csv');
+        this.downloadBlob(
+          new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+          this.isFleetScope ? 'gift-log.csv' : 'battle-log.csv'
+        );
       },
-      error: () => this.toastService.error('Failed to export gift log')
+      error: () => this.toastService.error(
+        this.isFleetScope ? 'Failed to export gift log' : 'Failed to export battle log'
+      )
     });
   }
 

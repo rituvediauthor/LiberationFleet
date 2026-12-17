@@ -284,6 +284,11 @@ export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return !!crewId && this.notificationService.isMuted(this.mutedItems, 'CrewSpace', crewId);
   }
 
+  get chatsMuted(): boolean {
+    const crewId = this.membership?.crewId;
+    return !!crewId && this.notificationService.isMuted(this.mutedItems, 'CrewChats', crewId);
+  }
+
   openSpaceMute(event: Event) {
     event.stopPropagation();
     const crewId = this.membership?.crewId;
@@ -291,6 +296,15 @@ export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.muteTarget = { contentType: 'CrewSpace', resourceId: crewId, noun: 'Posts' };
+  }
+
+  openChatsMute(event: Event) {
+    event.stopPropagation();
+    const crewId = this.membership?.crewId;
+    if (!crewId) {
+      return;
+    }
+    this.muteTarget = { contentType: 'CrewChats', resourceId: crewId, noun: 'Chats' };
   }
 
   onMuteDuration(duration: MuteDuration) {
@@ -324,7 +338,7 @@ export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
         this.mutedItems = withMute(this.mutedItems, target.contentType, target.resourceId, duration);
-        this.toastService.success(muted ? 'Posts muted' : 'Posts unmuted');
+        this.toastService.success(muted ? `${target.noun} muted` : `${target.noun} unmuted`);
       },
       error: () => this.toastService.error('Failed to update mute setting')
     });

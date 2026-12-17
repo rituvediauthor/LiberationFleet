@@ -266,6 +266,91 @@ public class NotificationBadgeBuilderTests
     }
 
     [Fact]
+    public void Build_ExcludesCrewChatNotificationsWhenCrewChatsAreMuted()
+    {
+        var notifications = new[]
+        {
+            new Notification
+            {
+                Id = 1,
+                UserId = 1,
+                CrewId = 4,
+                Kind = NotificationKind.NewChatMessage,
+                Title = "Chat",
+                Body = "body",
+                ActionUrl = "/app/crew/chats/5?messageId=9",
+                RelatedEntityId = 9,
+                SecondaryEntityId = 5,
+                IsRead = false,
+                CreatedAt = DateTime.UtcNow
+            },
+            new Notification
+            {
+                Id = 2,
+                UserId = 1,
+                CrewId = 4,
+                Kind = NotificationKind.ChatMessageLiked,
+                Title = "Liked",
+                Body = "body",
+                ActionUrl = "/app/crew/chats/5?highlightId=9",
+                RelatedEntityId = 9,
+                IsRead = false,
+                CreatedAt = DateTime.UtcNow
+            }
+        };
+        var muted = new[]
+        {
+            new UserMutedContent { ContentType = MutedContentType.CrewChats, ResourceId = 4 }
+        };
+
+        var summary = NotificationBadgeBuilder.Build(
+            notifications,
+            Array.Empty<UserNotificationPreference>(),
+            muted,
+            Array.Empty<UserHiddenContent>(),
+            new HashSet<int>());
+
+        summary.UnreadCount.Should().Be(0);
+        summary.AreaCounts["crewChats"].Should().Be(0);
+    }
+
+    [Fact]
+    public void Build_ExcludesFleetChatNotificationsWhenFleetChatsAreMuted()
+    {
+        var notifications = new[]
+        {
+            new Notification
+            {
+                Id = 1,
+                UserId = 1,
+                CrewId = 4,
+                Kind = NotificationKind.NewFleetChatMessage,
+                Title = "Fleet chat",
+                Body = "body",
+                ActionUrl = "/app/fleet/chats/8?messageId=3",
+                RelatedEntityId = 3,
+                SecondaryEntityId = 8,
+                IsRead = false,
+                CreatedAt = DateTime.UtcNow
+            }
+        };
+        var muted = new[]
+        {
+            new UserMutedContent { ContentType = MutedContentType.FleetChats, ResourceId = 2 }
+        };
+
+        var summary = NotificationBadgeBuilder.Build(
+            notifications,
+            Array.Empty<UserNotificationPreference>(),
+            muted,
+            Array.Empty<UserHiddenContent>(),
+            new HashSet<int>());
+
+        summary.UnreadCount.Should().Be(0);
+        summary.AreaCounts["fleetChats"].Should().Be(0);
+    }
+
+    [Fact]
     public void Build_IgnoresExpiredMutes()
     {
         var notifications = new[]

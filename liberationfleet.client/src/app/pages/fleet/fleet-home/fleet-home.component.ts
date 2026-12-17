@@ -301,6 +301,11 @@ export class FleetHomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return !!fleetId && this.notificationService.isMuted(this.mutedItems, 'FleetSpace', fleetId);
   }
 
+  get chatsMuted(): boolean {
+    const fleetId = this.status?.fleetId;
+    return !!fleetId && this.notificationService.isMuted(this.mutedItems, 'FleetChats', fleetId);
+  }
+
   openSpaceMute(event: Event) {
     event.stopPropagation();
     const fleetId = this.status?.fleetId;
@@ -308,6 +313,15 @@ export class FleetHomeComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.muteTarget = { contentType: 'FleetSpace', resourceId: fleetId, noun: 'Posts' };
+  }
+
+  openChatsMute(event: Event) {
+    event.stopPropagation();
+    const fleetId = this.status?.fleetId;
+    if (!fleetId) {
+      return;
+    }
+    this.muteTarget = { contentType: 'FleetChats', resourceId: fleetId, noun: 'Chats' };
   }
 
   onMuteDuration(duration: MuteDuration) {
@@ -341,7 +355,7 @@ export class FleetHomeComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
         this.mutedItems = withMute(this.mutedItems, target.contentType, target.resourceId, duration);
-        this.toastService.success(muted ? 'Posts muted' : 'Posts unmuted');
+        this.toastService.success(muted ? `${target.noun} muted` : `${target.noun} unmuted`);
       },
       error: () => this.toastService.error('Failed to update mute setting')
     });

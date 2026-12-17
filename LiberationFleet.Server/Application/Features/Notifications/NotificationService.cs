@@ -171,14 +171,26 @@ public class NotificationService(
         int? actorUserId = null,
         bool omitActorIdentity = false,
         IReadOnlyCollection<int>? mentionedUserIds = null,
+        MutedContentType? secondaryMuteType = null,
+        int? secondaryMuteResourceId = null,
         CancellationToken cancellationToken = default)
     {
         var userIds = await notificationRepository.GetCrewMemberUserIdsAsync(crewId, excludeUserId, cancellationToken);
-        var mutedUserIds = await notificationRepository.GetUserIdsWithContentMutedAsync(
+        IReadOnlySet<int> mutedUserIds = await notificationRepository.GetUserIdsWithContentMutedAsync(
             userIds,
             muteType,
             resourceId,
             cancellationToken);
+
+        if (secondaryMuteType is MutedContentType extraType && secondaryMuteResourceId is > 0)
+        {
+            var secondaryMuted = await notificationRepository.GetUserIdsWithContentMutedAsync(
+                userIds,
+                extraType,
+                secondaryMuteResourceId.Value,
+                cancellationToken);
+            mutedUserIds = mutedUserIds.Concat(secondaryMuted).ToHashSet();
+        }
 
         var requests = userIds
             .Where(userId => !mutedUserIds.Contains(userId))
@@ -243,6 +255,26 @@ public class NotificationService(
                 request.UserId,
                 MutedContentType.FleetSpace,
                 request.MuteFleetSpaceId.Value,
+                cancellationToken))
+        {
+            return true;
+        }
+
+        if (request.MuteCrewChatsId is > 0
+            && await notificationRepository.IsContentMutedAsync(
+                request.UserId,
+                MutedContentType.CrewChats,
+                request.MuteCrewChatsId.Value,
+                cancellationToken))
+        {
+            return true;
+        }
+
+        if (request.MuteFleetChatsId is > 0
+            && await notificationRepository.IsContentMutedAsync(
+                request.UserId,
+                MutedContentType.FleetChats,
+                request.MuteFleetChatsId.Value,
                 cancellationToken))
         {
             return true;

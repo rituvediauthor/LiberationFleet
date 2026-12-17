@@ -101,10 +101,22 @@
   border-radius: 8px;
   background: var(--lf-color-bg-elevated, var(--lf-color-bg-surface));
   box-shadow: var(--lf-shadow-dropdown, 0 4px 12px rgba(0, 0, 0, 0.1));
-  max-height: 280px;
+  max-height: min(280px, calc(100dvh - var(--lf-keyboard-inset, 0px) - 96px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Touch/native sheet: keep the list above the soft keyboard and stable while it toggles. */
+.country-panel--sheet,
+:host-context(.lf-keyboard-open) .country-panel {
+  position: fixed;
+  left: max(12px, var(--lf-safe-left, 0px));
+  right: max(12px, var(--lf-safe-right, 0px));
+  top: auto;
+  bottom: calc(var(--lf-keyboard-inset, 0px) + 12px);
+  max-height: min(320px, calc(100dvh - var(--lf-keyboard-inset, 0px) - 24px));
+  z-index: 1100;
 }
 
 .country-search {
@@ -134,7 +146,12 @@
   margin: 0;
   padding: 4px;
   overflow-y: auto;
-  max-height: 220px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   background: var(--lf-color-bg-elevated, var(--lf-color-bg-surface));
 }
 

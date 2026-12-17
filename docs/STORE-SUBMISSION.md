@@ -1267,7 +1267,7 @@ Password: ReviewDemo!Harbor26
 abandon ability able about above absent absorb abstract absurd abuse access accident
 
 WHAT THIS BUILD IS
-Liberation Fleet is a native mutual-aid coordination app for private crews and fleets: encrypted chat, gift logging, Library of Things lending/quests, and crew governance proposals with multi-member voting. The iOS binary uses native haptics, pull-to-refresh, and swipeable dashboard previews.
+Liberation Fleet is a native mutual-aid coordination app for private crews and fleets: encrypted chat, Battle Quarters (gift logging / crew support / sea monsters), Library of Things lending/quests, and crew governance proposals with multi-member voting. The iOS binary uses native haptics, pull-to-refresh, and swipeable dashboard previews.
 
 Demo orgs are private: fleet Harbor Mutual Aid; crews Cedar Circle (Maya captain) and River House. Seeded: chat, verified gift log, LoT offerings + quest, open proposal.
 
@@ -1275,7 +1275,7 @@ WALKTHROUGH (Maya)
 1. Sign in > enter the recovery phrase above (Remember on this device is fine).
 2. Open Cedar Circle, optionally make a post, back out with the bottom left back button or upper left crew link.
 3. Open General chat (read seeded messages; optionally send one).
-4. Open Giving Season / gift log.
+4. Open Battle Quarters. Swipe the previews, then open Battle Log (gift history), Crew Support (record planned monthly gifts along reception order), and Sea Monsters (report/attack financial hurdles; optional Find Target with a gift amount).
 5. Open the Library of Things.
 6. Drop down the administrative section to access buttons for proposals, crewmates, and crew settings.
 7. Open Proposals and view the pending childcare-channel proposal.
@@ -1304,6 +1304,9 @@ ENCRYPTION / SAFETY
 Message, post, and most media bodies are end-to-end encrypted; operators cannot read those bodies. Reviewers use the in-app UI. Adults 18+. Members can report and block.
 Community Standards: https://liberationfleet.org/community-standards
 Privacy: https://liberationfleet.org/privacy
+
+NONPROFIT / DONATIONS (Guideline 3.2.2 iv / 3.2.1 vi)
+This iOS build does not solicit donations in the binary. Optional donations remain unavailable in the app until Liberation Fleet Co. completes Candid / Apple Pay nonprofit setup. Peer mutual-aid gifts between crewmates are paid outside the app (Venmo/PayPal/Cash App/Zelle) via Battle Quarters / Crew Support.
 ```
 
 ### Nonprofit / Apple Pay donations (required reading)

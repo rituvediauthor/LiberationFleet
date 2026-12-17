@@ -245,6 +245,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Bottom gutter on .detail-action-bar-inner so it sits above .lf-safe-bottom. */
   padding: 12px var(--lf-content-gutter, 20px) 0;
   background: var(--lf-color-bg-surface);
   border-top: 1px solid var(--lf-color-border);
@@ -255,20 +256,25 @@ h1 {
 
 .detail-action-bar-inner {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   width: 100%;
   max-width: var(--lf-content-max-width, 560px);
+  padding-bottom: 12px;
   box-sizing: border-box;
 }
 
 .back-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--lf-color-border-subtle);
   border-radius: 8px;
   background: var(--lf-color-bg-surface);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
 }
 
 .comment-input {

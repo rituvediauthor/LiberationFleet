@@ -5,7 +5,7 @@
   </label>
   <p class="hint-text" *ngIf="hint">{{ hint }}</p>
 
-  <div class="country-control" (focusout)="onControlFocusOut($event)">
+  <div class="country-control">
     <div
       class="country-trigger"
       role="combobox"
@@ -32,7 +32,13 @@
       </span>
     </div>
 
-    <div class="country-panel" *ngIf="open" role="listbox">
+    <div
+      #panel
+      class="country-panel"
+      [class.country-panel--sheet]="sheetLayout"
+      *ngIf="open"
+      role="listbox"
+      data-lf-no-form-accessory>
       <input
         #searchInput
         type="search"
@@ -40,8 +46,11 @@
         placeholder="Type to search"
         [(ngModel)]="query"
         (click)="$event.stopPropagation()"
+        (focus)="onSearchFocus()"
         (keydown)="onSearchKeydown($event)"
+        enterkeyhint="search"
         autocomplete="off"
+        data-lf-no-form-accessory
         aria-label="Search countries" />
       <ul class="country-list">
         <li *ngFor="let option of filtered">
@@ -50,7 +59,8 @@
             class="country-option"
             role="option"
             [attr.aria-selected]="option.code === countryCode"
-            (mousedown)="select(option)">
+            (pointerdown)="onOptionPointerDown($event, option)"
+            (pointerup)="onOptionPointerUp($event, option)">
             <span class="option-name">{{ option.name }}</span>
             <span class="option-code">{{ option.code }}</span>
           </button>

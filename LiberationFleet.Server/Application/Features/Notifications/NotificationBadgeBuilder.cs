@@ -59,6 +59,14 @@ public static class NotificationBadgeBuilder
             .Where(m => m.ContentType == MutedContentType.FleetSpace)
             .Select(m => m.ResourceId)
             .ToHashSet();
+        var mutedCrewChatsIds = activeMutes
+            .Where(m => m.ContentType == MutedContentType.CrewChats)
+            .Select(m => m.ResourceId)
+            .ToHashSet();
+        var mutedFleetChatsIds = activeMutes
+            .Where(m => m.ContentType == MutedContentType.FleetChats)
+            .Select(m => m.ResourceId)
+            .ToHashSet();
         var hiddenChatRoomIds = hiddenContents
             .Where(h => h.ContentType == MutedContentType.ChatRoom)
             .Select(h => h.ResourceId)
@@ -82,6 +90,8 @@ public static class NotificationBadgeBuilder
                     mutedFriendIds,
                     mutedCrewSpaceIds,
                     mutedFleetSpaceIds,
+                    mutedCrewChatsIds,
+                    mutedFleetChatsIds,
                     hiddenChatRoomIds,
                     hiddenForumIds,
                     hiddenUserIds))
@@ -121,6 +131,8 @@ public static class NotificationBadgeBuilder
         HashSet<int> mutedFriendIds,
         HashSet<int> mutedCrewSpaceIds,
         HashSet<int> mutedFleetSpaceIds,
+        HashSet<int> mutedCrewChatsIds,
+        HashSet<int> mutedFleetChatsIds,
         HashSet<int> hiddenChatRoomIds,
         HashSet<int> hiddenForumIds,
         IReadOnlySet<int> hiddenUserIds)
@@ -135,6 +147,11 @@ public static class NotificationBadgeBuilder
             return true;
         }
 
+        if (IsChatsMuted(notification, mutedCrewChatsIds, mutedFleetChatsIds))
+        {
+            return true;
+        }
+
         if (notification.ActorUserId.HasValue
             && hiddenUserIds.Contains(notification.ActorUserId.Value)
             && !NotificationActorPrivacy.ShouldOmitActorIdentity(notification))
@@ -143,7 +160,8 @@ public static class NotificationBadgeBuilder
         }
 
         if ((notification.Kind == NotificationKind.NewChatMessage
-                || notification.Kind == NotificationKind.NewFleetChatMessage)
+                || notification.Kind == NotificationKind.NewFleetChatMessage
+                || notification.Kind == NotificationKind.ChatMessageLiked)
             && IsMutedOrHiddenChatRoom(notification, mutedChatRoomIds, hiddenChatRoomIds))
         {
             return true;
@@ -187,6 +205,23 @@ public static class NotificationBadgeBuilder
 
         return path.StartsWith("/app/fleet/forums/", StringComparison.Ordinal)
             && mutedFleetSpaceIds.Count > 0;
+    }
+
+    private static bool IsChatsMuted(
+        Notification notification,
+        HashSet<int> mutedCrewChatsIds,
+        HashSet<int> mutedFleetChatsIds)
+    {
+        var path = NotificationLegacySupport.PathPrefix(notification.ActionUrl);
+        if (path.StartsWith("/app/crew/chats/", StringComparison.Ordinal)
+            && notification.CrewId is int crewId
+            && mutedCrewChatsIds.Contains(crewId))
+        {
+            return true;
+        }
+
+        return path.StartsWith("/app/fleet/chats/", StringComparison.Ordinal)
+            && mutedFleetChatsIds.Count > 0;
     }
 
     private static bool IsMutedOrHiddenChatRoom(

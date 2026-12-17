@@ -92,6 +92,11 @@ body {
  * Place as the last child of bottom-nav / action-bar flex columns (or as a
  * sibling under page-layout / nav-layout). Background matches the bars.
  * Hidden on web/PWA so we do not stack on the browser's own bottom inset.
+ *
+ * When nested inside a fixed composer/action bar, keep the bar's padding-bottom
+ * at 0 and put the 12px content gutter on the row above this spacer (same as
+ * page-layout). Padding below the spacer sits under the home indicator and
+ * makes controls look like they hug the bottom edge.
  */
 .lf-safe-bottom {
   display: none;

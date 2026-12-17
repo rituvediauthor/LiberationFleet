@@ -621,7 +621,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/gift-log/gift-log.component').then(m => m.GiftLogComponent),
     pathMatch: 'full',
     canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Gift Log' }
+    data: { parentTab: 'crew', locationHeader: 'Battle Log' }
   },
   {
     path: 'app/crew/emergency-requests',
@@ -666,7 +666,7 @@ export const routes: Routes = [
     path: 'app/crew/gift-log/record',
     loadComponent: () => import('./pages/record-gift/record-gift.component').then(m => m.RecordGiftComponent),
     canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Record Gift' }
+    data: { parentTab: 'crew', locationHeader: 'Crew Support' }
   },
   {
     path: 'app/crew/gift-log/record/reception-order',

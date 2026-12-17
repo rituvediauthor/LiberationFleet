@@ -17,7 +17,9 @@
 
 .page-menu-panel {
   position: absolute;
-  top: calc(100% + 6px);
+  /* Open upward — this kebab lives in the bottom action bar. */
+  bottom: calc(100% + 6px);
+  top: auto;
   right: 0;
   z-index: 20;
   min-width: 160px;

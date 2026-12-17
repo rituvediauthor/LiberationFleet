@@ -21,6 +21,7 @@ export class LibraryCategoryPickerComponent {
 
   searchQuery = '';
   dropdownOpen = false;
+  private optionPointer: { id: number; x: number; y: number } | null = null;
 
   get selectedSet(): Set<number> {
     return new Set(this.selectedIds);
@@ -47,6 +48,42 @@ export class LibraryCategoryPickerComponent {
     this.dropdownOpen = true;
   }
 
+  onSearchKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && this.dropdownOpen) {
+      event.preventDefault();
+      this.dropdownOpen = false;
+      return;
+    }
+
+    if (event.key === 'Enter' && this.dropdownOpen) {
+      event.preventDefault();
+      const matches = this.availableCategories;
+      if (matches.length === 1) {
+        this.selectCategory(matches[0].id);
+        return;
+      }
+      // Soft-keyboard Done/Go: dismiss keyboard but keep options open.
+      (event.target as HTMLInputElement | null)?.blur();
+    }
+  }
+
+  onOptionPointerDown(event: PointerEvent, categoryId: number) {
+    this.optionPointer = { id: categoryId, x: event.clientX, y: event.clientY };
+  }
+
+  onOptionPointerUp(event: PointerEvent, categoryId: number) {
+    const start = this.optionPointer;
+    this.optionPointer = null;
+    if (!start || start.id !== categoryId) {
+      return;
+    }
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) {
+      return;
+    }
+    event.preventDefault();
+    this.selectCategory(categoryId);
+  }
+
   selectCategory(categoryId: number) {
     if (this.selectedSet.has(categoryId)) {
       return;
@@ -68,8 +105,15 @@ export class LibraryCategoryPickerComponent {
     if (!this.dropdownOpen) {
       return;
     }
+    const target = event.target;
+    if (!(target instanceof Node)) {
+      return;
+    }
+    if (target instanceof Element && target.closest('.form-keyboard-accessory')) {
+      return;
+    }
     const root = this.dropdownRoot?.nativeElement;
-    if (root && !root.contains(event.target as Node)) {
+    if (root && !root.contains(target)) {
       this.dropdownOpen = false;
     }
   }

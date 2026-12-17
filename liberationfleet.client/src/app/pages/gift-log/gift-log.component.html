@@ -4,12 +4,17 @@
   </app-location-header>
   <div class="log-scroll" #logContainer [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body log-channel-body">
-      <p *ngIf="loading" class="state-text">Loading gift log…</p>
+      <p *ngIf="loading" class="state-text">{{ isFleetScope ? 'Loading gift log…' : 'Loading battle log…' }}</p>
       <p *ngIf="errorMessage" class="state-text error">{{ errorMessage }}</p>
-      <p *ngIf="loadingMore" class="state-text">Loading older gifts…</p>
+      <p *ngIf="loadingMore" class="state-text">Loading older entries…</p>
 
       <p *ngIf="!loading && !errorMessage && entries.length === 0" class="state-text">
-        {{ userInSeason ? 'No gifts recorded yet.' : 'Join the season to record gifts. You can still view the gift log if available.' }}
+        <ng-container *ngIf="isFleetScope; else crewEmpty">
+          {{ userInSeason ? 'No gifts recorded yet.' : 'Join the season to record gifts. You can still view the gift log if available.' }}
+        </ng-container>
+        <ng-template #crewEmpty>
+          {{ userInSeason ? 'No battles recorded yet.' : 'Join the season to use Crew Support. You can still view the battle log if available.' }}
+        </ng-template>
       </p>
 
       <div class="log-list" *ngIf="!loading && !errorMessage && entries.length > 0">
@@ -105,14 +110,6 @@
         </article>
       </div>
 
-      <button
-        type="button"
-        class="export-btn"
-        *ngIf="!loading && !errorMessage && canExportCrewData && !isFleetScope"
-        (click)="exportGiftLog()">
-        Download gift log
-      </button>
-
       <div
         class="pull-refresh pull-refresh-bottom"
         [class.active]="pullDistance > 8 || refreshing"
@@ -131,12 +128,12 @@
       <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
     </button>
     <button
-      *ngIf="!isFleetScope && seasonStarted && userInSeason"
+      *ngIf="!isFleetScope && canExportCrewData"
       type="button"
       class="record-btn"
-      (click)="goToRecordGift()">Record Gift</button>
+      (click)="exportGiftLog()">Download battle log</button>
     <button
-      *ngIf="!isFleetScope && seasonStarted && !userInSeason"
+      *ngIf="!isFleetScope && !canExportCrewData && seasonStarted && !userInSeason"
       type="button"
       class="record-btn"
       (click)="goToJoinSeason()">Join season</button>

@@ -67,7 +67,14 @@ export type NotificationPreferenceCategory = 'Crew' | 'Fleet' | 'Friends';
 
 export type NotificationFilterCategory = 'All' | 'Comments' | 'Mentions' | 'Proposals' | 'Rules';
 
-export type MutedContentType = 'ChatRoom' | 'Forum' | 'Friend' | 'CrewSpace' | 'FleetSpace';
+export type MutedContentType =
+  | 'ChatRoom'
+  | 'Forum'
+  | 'Friend'
+  | 'CrewSpace'
+  | 'FleetSpace'
+  | 'CrewChats'
+  | 'FleetChats';
 
 export type MuteDuration = 'OneHour' | 'EightHours' | 'OneDay' | 'OneWeek' | 'Always';
 

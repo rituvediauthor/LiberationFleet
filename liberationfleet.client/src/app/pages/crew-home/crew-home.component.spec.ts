@@ -424,8 +424,9 @@ describe('CrewHomeComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const chatsButton = Array.from(fixture.nativeElement.querySelectorAll('.menu-link') as NodeListOf<Element>)
-      .find(button => button.textContent?.includes('Chats')) as HTMLButtonElement | undefined;
+    const chatsButton = Array.from(
+      fixture.nativeElement.querySelectorAll('.menu-link-main') as NodeListOf<Element>
+    ).find(button => button.textContent?.includes('Chats')) as HTMLButtonElement | undefined;
 
     expect(chatsButton).toBeDefined();
 

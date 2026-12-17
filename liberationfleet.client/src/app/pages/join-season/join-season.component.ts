@@ -102,7 +102,7 @@ export class JoinSeasonComponent implements OnInit {
           }
         } else if (status.userInSeason) {
           if (this.isOnJoinSeasonRoute()) {
-            void this.router.navigate(['/app/crew/gift-log'], { replaceUrl: true });
+            void this.router.navigate(['/app/crew/battle-quarters'], { replaceUrl: true });
           }
         }
       }
@@ -267,10 +267,10 @@ export class JoinSeasonComponent implements OnInit {
                   return;
                 }
                 this.toastService.success(result.message);
-                // Drop cached membership so gift-log shows Record Gift, not Join season.
+                // Drop cached membership so Battle Quarters / Crew Support reflect in-season state.
                 this.crewService.clearMembershipCache();
                 if (this.isOnJoinSeasonRoute()) {
-                  void this.router.navigate(['/app/crew/gift-log'], { replaceUrl: true });
+                  void this.router.navigate(['/app/crew/battle-quarters'], { replaceUrl: true });
                 }
               },
               error: (err) => {

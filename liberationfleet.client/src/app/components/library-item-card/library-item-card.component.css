@@ -17,6 +17,20 @@
   border-color: var(--lf-color-accent);
 }
 
+/* Embedded in dashboard/LoT previews: match other preview slides (no nested card chrome). */
+.library-item-card--preview {
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  padding: 14px 16px;
+}
+
+.library-item-card--preview:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
 .card-thumb {
   flex-shrink: 0;
   width: 72px;

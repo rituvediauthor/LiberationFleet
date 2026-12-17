@@ -111,14 +111,26 @@
             linkScope="fleet"
             (open)="openPreview($event)"
             (needMore)="onPreviewNeedMore($event)">
-            <button type="button" class="menu-link" (click)="goToChats()">
-              <span class="menu-icon-wrap">
-                <i class="fa-solid fa-comments menu-icon" aria-hidden="true"></i>
-                <app-content-badge [count]="areaCounts.fleetChats"></app-content-badge>
-              </span>
-              <span class="menu-label">Chats</span>
-              <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-            </button>
+            <div class="menu-link menu-link-split">
+              <button type="button" class="menu-link-main" (click)="goToChats()">
+                <span class="menu-icon-wrap">
+                  <i class="fa-solid fa-comments menu-icon" aria-hidden="true"></i>
+                  <app-content-badge [count]="areaCounts.fleetChats"></app-content-badge>
+                </span>
+                <span class="menu-label">Chats</span>
+              </button>
+              <button
+                type="button"
+                class="space-mute-btn"
+                [class.active]="chatsMuted"
+                (click)="openChatsMute($event)"
+                [attr.aria-label]="chatsMuted ? 'Chats muted. Change mute' : 'Mute chats'">
+                <i class="fa-solid" [class.fa-bell-slash]="chatsMuted" [class.fa-bell]="!chatsMuted" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="menu-chevron-btn" (click)="goToChats()" aria-label="Open chats">
+                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+              </button>
+            </div>
           </app-crew-dashboard-preview>
 
           <app-crew-dashboard-preview
