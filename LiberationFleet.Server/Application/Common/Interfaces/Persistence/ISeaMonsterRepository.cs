@@ -1,5 +1,6 @@
 using LiberationFleet.Server.Application.Features.SeaMonsters;
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 
 namespace LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 
@@ -13,11 +14,12 @@ public interface ISeaMonsterRepository
 
     Task<bool> ActivePriorityTakenAsync(
         int userId,
+        SeaMonsterKind kind,
         int priority,
         int? exceptMonsterId,
         CancellationToken cancellationToken = default);
 
-    Task<int> NextActivePriorityAsync(int userId, CancellationToken cancellationToken = default);
+    Task<int> NextActivePriorityAsync(int userId, SeaMonsterKind kind, CancellationToken cancellationToken = default);
 
     Task AddAsync(SeaMonster monster, CancellationToken cancellationToken = default);
 

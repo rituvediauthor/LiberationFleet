@@ -6,7 +6,15 @@ import { PageLayoutComponent, ActionBarButton } from '../../../components/page-l
 import { NavigationService } from '../../../services/navigation.service';
 import { SeaMonsterService } from '../../../services/sea-monster.service';
 import { ToastService } from '../../../components/toast/toast.component';
-import { SeaMonster, SEA_MONSTER_MANAGE_BASE } from '../../../models/sea-monster.model';
+import { SeaMonsterCryptoService } from '../../../services/crypto/sea-monster-crypto.service';
+import {
+  SeaMonster,
+  SeaMonsterEncryptedContentRequest,
+  SeaMonsterKind,
+  isTreasureMap,
+  manageBaseFor,
+  routeKind
+} from '../../../models/sea-monster.model';
 import { CharCounterComponent } from '../../../components/char-counter/char-counter.component';
 import { TextFieldLimits } from '../../../utils/text-field-limits';
 
@@ -26,8 +34,13 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
         </label>
         <label>Amount needed <input name="amountNeeded" [(ngModel)]="amountNeeded" inputmode="decimal" /></label>
         <label *ngIf="editing">Amount remaining <input name="amountRemaining" [(ngModel)]="amountRemaining" inputmode="decimal" /></label>
-        <label>Minimum monthly payment <input name="minimum" [(ngModel)]="minimum" inputmode="decimal" /></label>
-        <label>Monthly amount I will give to the crew upon vanquishing <input name="monthlyLoot" [(ngModel)]="monthlyLoot" inputmode="decimal" /></label>
+        <label *ngIf="!treasure">Minimum monthly payment <input name="minimum" [(ngModel)]="minimum" inputmode="decimal" /></label>
+        <label>
+          {{ treasure
+            ? 'Potential monthly or per service value acquiring this treasure will bring or save the crew.'
+            : 'Monthly amount I will give to the crew upon vanquishing' }}
+          <input name="monthlyLoot" [(ngModel)]="monthlyLoot" inputmode="decimal" />
+        </label>
         <label class="checkbox-row">
           <input type="checkbox" name="isEmergency" [(ngModel)]="isEmergency" />
           Flag as emergency
@@ -62,29 +75,41 @@ export class SeaMonsterFormComponent implements OnInit {
   saving = false;
   private original = '';
   private monsterId = 0;
+  private crewId: number | null = null;
+  private wasEncrypted = false;
+  private nameUnavailable = false;
+  private monsterCrypto = inject(SeaMonsterCryptoService);
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private navigation = inject(NavigationService);
   private seaMonsters = inject(SeaMonsterService);
   private toast = inject(ToastService);
+  readonly kind: SeaMonsterKind = routeKind(this.route.snapshot.data);
+  readonly treasure = this.kind === 'TreasureMap';
+  private readonly noun = this.treasure ? 'treasure map' : 'monster';
+  private readonly base = manageBaseFor(this.kind);
 
   ngOnInit() {
-    this.backButton = this.navigation.createBackButton([SEA_MONSTER_MANAGE_BASE]);
+    this.backButton = this.navigation.createBackButton([this.base]);
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) {
-      this.loading = false;
-      this.capture();
-      return;
+    this.editing = !!id;
+    this.monsterId = Number(id ?? 0);
+    if (!this.monsterCrypto.isUnlocked()) {
+      this.error = `Unlock encryption to ${this.editing ? 'edit' : 'create'} a ${this.noun}.`;
     }
-
-    this.editing = true;
-    this.monsterId = Number(id);
     this.seaMonsters.list().subscribe({
       next: result => {
-        const monster = (result.items ?? []).find(item => item.id === this.monsterId && !item.isVanquished);
+        this.crewId = result.crewId ?? null;
+        if (!this.editing) {
+          this.capture();
+          this.loading = false;
+          return;
+        }
+        const monster = (result.items ?? []).find(item =>
+          item.id === this.monsterId && !item.isVanquished && isTreasureMap(item) === this.treasure);
         if (!monster) {
-          this.error = 'Monster not found.';
+          this.error = this.treasure ? 'Treasure map not found.' : 'Monster not found.';
           this.loading = false;
           return;
         }
@@ -92,7 +117,7 @@ export class SeaMonsterFormComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Failed to load sea monster';
+        this.error = `Failed to load ${this.treasure ? 'treasure map' : 'sea monster'}`;
         this.loading = false;
       }
     });
@@ -113,21 +138,29 @@ export class SeaMonsterFormComponent implements OnInit {
     }
 
     return {
-      label: 'Report Sea Monster',
+      label: this.treasure ? 'Chart Treasure Map' : 'Report Sea Monster',
       type: 'primary',
       disabled: this.saving,
       onClick: () => this.save()
     };
   }
 
-  save() {
+  async save() {
     if (this.saving || (this.editing && !this.dirty)) {
+      return;
+    }
+    if (!this.monsterCrypto.isUnlocked() || this.nameUnavailable) {
+      this.error = `Unlock encryption to save this ${this.noun}.`;
+      return;
+    }
+    if (this.description.length > this.descriptionMaxLength) {
+      this.error = `Description cannot exceed ${this.descriptionMaxLength} characters.`;
       return;
     }
     const needed = parseMoney(this.amountNeeded);
     const priorityText = this.priority.trim();
     const priority = priorityText === '' ? null : Number(priorityText);
-    const minimum = this.minimum.trim() === '' ? null : parseMoney(this.minimum);
+    const minimum = this.treasure || this.minimum.trim() === '' ? null : parseMoney(this.minimum);
     const monthlyLoot = this.monthlyLoot.trim() === '' ? null : parseMoney(this.monthlyLoot);
     if (!this.name.trim() || needed == null || needed <= 0) {
       this.error = 'Check the name and amount needed.';
@@ -142,15 +175,31 @@ export class SeaMonsterFormComponent implements OnInit {
       return;
     }
     if (monthlyLoot === undefined || (monthlyLoot != null && monthlyLoot < 0)) {
-      this.error = 'Monthly loot amount cannot be negative.';
+      this.error = this.treasure ? 'Potential value cannot be negative.' : 'Monthly loot amount cannot be negative.';
       return;
     }
 
     this.saving = true;
+    const original = JSON.parse(this.original) as FormSnapshot;
+    const secretChanged = !this.editing
+      || !this.wasEncrypted
+      || this.name !== original.name
+      || this.description !== original.description;
+    let encrypted: SeaMonsterEncryptedContentRequest | null = null;
+    if (secretChanged) {
+      try {
+        encrypted = await this.monsterCrypto.encrypt(this.crewId, { name: this.name, description: this.description });
+      } catch {
+        this.saving = false;
+        this.error = 'Could not encrypt. Make sure encryption is unlocked and your crew key is ready.';
+        return;
+      }
+    }
+
     if (!this.editing) {
       this.seaMonsters.create({
-        name: this.name.trim(),
-        description: this.description.trim() || null,
+        kind: this.kind,
+        encrypted: encrypted!,
         amountNeeded: needed,
         priority: priority ?? undefined,
         minimumMonthlyPayment: minimum,
@@ -163,21 +212,20 @@ export class SeaMonsterFormComponent implements OnInit {
             this.error = result.message;
             return;
           }
-          this.toast.success('Monster created.');
-          void this.router.navigate([SEA_MONSTER_MANAGE_BASE]);
+          this.toast.success(this.treasure ? 'Treasure map charted.' : 'Monster created.');
+          void this.router.navigate([this.base]);
         },
         error: err => {
           this.saving = false;
-          this.error = err?.error?.message || 'Could not create the monster';
+          this.error = err?.error?.message || `Could not create the ${this.noun}`;
         }
       });
       return;
     }
 
     const body: Record<string, unknown> = {};
-    const original = JSON.parse(this.original) as FormSnapshot;
-    if (this.name !== original.name) {
-      body['name'] = this.name.trim();
+    if (encrypted) {
+      body['encrypted'] = encrypted;
     }
     if (this.amountNeeded !== original.amountNeeded) {
       body['amountNeeded'] = needed;
@@ -197,9 +245,6 @@ export class SeaMonsterFormComponent implements OnInit {
       }
       body['amountRemaining'] = remaining;
     }
-    if (this.description !== original.description) {
-      body['description'] = this.description.trim() || null;
-    }
     if (this.monthlyLoot !== original.monthlyLoot) {
       body['monthlyLootAmount'] = monthlyLoot;
     }
@@ -214,17 +259,22 @@ export class SeaMonsterFormComponent implements OnInit {
           this.error = result.message;
           return;
         }
-        this.toast.success('Monster updated.');
+        this.toast.success(this.treasure ? 'Treasure map updated.' : 'Monster updated.');
         this.apply(result.monster);
       },
       error: err => {
         this.saving = false;
-        this.error = err?.error?.message || 'Could not update the monster';
+        this.error = err?.error?.message || `Could not update the ${this.noun}`;
       }
     });
   }
 
   private apply(monster: SeaMonster) {
+    this.wasEncrypted = !!monster.hasEncryptedContent;
+    this.nameUnavailable = !!monster.nameUnavailable;
+    if (this.nameUnavailable) {
+      this.error = `Unlock encryption to edit this ${this.noun}.`;
+    }
     this.name = monster.name;
     this.description = monster.description ?? '';
     this.amountNeeded = String(monster.amountNeeded);

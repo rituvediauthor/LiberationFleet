@@ -33,11 +33,8 @@ import {
   MonsterDashboardPreview,
   MonsterDashboardPreviewItem
 } from '../../models/crew-dashboard-preview.model';
-import {
-  formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent
-} from '../../models/sea-monster.model';
+import { formatMonsterMoney } from '../../models/sea-monster.model';
+import { MonsterMeterComponent } from '../monster-meter/monster-meter.component';
 import { LibraryItemCardComponent } from '../library-item-card/library-item-card.component';
 import { AuthorIdentityComponent } from '../author-identity/author-identity.component';
 import { formatDashboardTimestamp } from '../../utils/dashboard-preview.util';
@@ -48,7 +45,7 @@ import { questValueCardNote } from '../../pages/library/library-tasks/library-ta
 @Component({
   selector: 'app-crew-dashboard-preview',
   standalone: true,
-  imports: [CommonModule, LibraryItemCardComponent, AuthorIdentityComponent],
+  imports: [CommonModule, LibraryItemCardComponent, AuthorIdentityComponent, MonsterMeterComponent],
   templateUrl: './crew-dashboard-preview.component.html',
   styleUrls: ['./crew-dashboard-preview.component.css', '../../styles/monster-health.css']
 })
@@ -214,20 +211,12 @@ export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, 
     return item as MonsterDashboardPreviewItem;
   }
 
-  monsterHpPercent(item: MonsterDashboardPreviewItem): number {
-    return monsterHealthPercent(item.amountNeeded, item.amountRemaining);
-  }
-
-  monsterHpLabel(item: MonsterDashboardPreviewItem): string {
-    return monsterHealthLabel(item.amountNeeded, item.amountRemaining);
-  }
-
   monsterLootLine(item: MonsterDashboardPreviewItem): string | null {
     const amount = item.monthlyLootAmount;
     if (amount == null || amount <= 0) {
       return null;
     }
-    return `Loot: ${formatMonsterMoney(amount)}/month`;
+    return `${item.monsterKind === 'TreasureMap' ? 'Value' : 'Loot'}: ${formatMonsterMoney(amount)}/month`;
   }
 
   onOpen(event?: Event, item?: CrewDashboardPreviewOpenTarget): void {

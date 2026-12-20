@@ -4,6 +4,7 @@ using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.Crypto;
 using LiberationFleet.Server.Application.Features.Gifts;
 using LiberationFleet.Server.Application.Features.Gifts.Contracts;
+using LiberationFleet.Server.Application.Features.SeaMonsters;
 using LiberationFleet.Server.Application.Services;
 using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
@@ -183,7 +184,9 @@ public class GetGiftDetailQueryHandler(
         }).ToList();
 
         var detail = GiftEngagementMapper.MapDetail(entry, commentDtos);
-        detail.Attacks = await seaMonsters.ListAttacksForGiftAsync(request.GiftId, cancellationToken);
+        var attacks = await seaMonsters.ListAttacksForGiftAsync(request.GiftId, cancellationToken);
+        await SeaMonsterEncryption.AttachToAttacksAsync(cryptoRepository, attacks, membership.CrewId, cancellationToken);
+        detail.Attacks = attacks;
         return new GiftDetailResponse
         {
             Success = true,

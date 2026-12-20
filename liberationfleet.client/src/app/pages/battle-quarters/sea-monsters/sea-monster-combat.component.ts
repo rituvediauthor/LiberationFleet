@@ -11,47 +11,39 @@ import { SeaMonsterService } from '../../../services/sea-monster.service';
 import { ProfileService } from '../../../services/profile.service';
 import { CrewmateService } from '../../../services/crewmate.service';
 import { ToastService } from '../../../components/toast/toast.component';
-import {
-  SeaMonster,
-  formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent
-} from '../../../models/sea-monster.model';
+import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
+import { SeaMonster, SeaMonsterResultsReturnState, formatMonsterMoney, isTreasureMap } from '../../../models/sea-monster.model';
 import { CrewmatePaymentPlatform } from '../../../models/crewmate.model';
 import { SeaMonsterCombatNavState } from './sea-monster-search.component';
 
 @Component({
   selector: 'app-sea-monster-combat',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, CopyTextButtonComponent],
+  imports: [CommonModule, FormsModule, PageLayoutComponent, CopyTextButtonComponent, MonsterMeterComponent],
   template: `
-    <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="attackButton">
+    <app-page-layout
+      [showFallibleFooter]="false"
+      [backButton]="backButton"
+      [primaryButton]="attackButton"
+      [parentTab]="treasure ? 'crew' : null"
+      [locationHeader]="treasure ? 'Voyage to Treasure' : null">
       <div class="combat-page" *ngIf="!loading && monster">
         <p *ngIf="monster.combatantDisplayName" class="combatant">{{ monster.combatantDisplayName }}</p>
         <h1 class="monster-title">{{ monster.name }}</h1>
         <p *ngIf="monster.description" class="description">{{ monster.description }}</p>
-        <p *ngIf="monster.isEmergency" class="emergency-tag">Emergency monster</p>
+        <p *ngIf="monster.isEmergency" class="emergency-tag">Emergency {{ treasure ? 'treasure map' : 'monster' }}</p>
 
-        <div
-          class="monster-hp"
-          role="meter"
-          [attr.aria-valuemin]="0"
-          [attr.aria-valuemax]="monster.amountNeeded"
-          [attr.aria-valuenow]="monster.amountRemaining"
-          [attr.aria-label]="'Health, ' + hpLabel()">
-          <div class="monster-hp-track">
-            <div class="monster-hp-fill" [style.width.%]="hpPercent()"></div>
-          </div>
-          <span class="monster-hp-label">
-            <i class="fa-solid fa-heart" aria-hidden="true"></i>
-            {{ hpLabel() }}
-          </span>
-        </div>
+        <app-monster-meter
+          [needed]="monster.amountNeeded"
+          [remaining]="monster.amountRemaining"
+          [kind]="monster.kind"
+          [announce]="true">
+        </app-monster-meter>
 
         <p class="loot-line" *ngIf="lootLine">{{ lootLine }}</p>
 
         <label class="field">
-          <span>Attack amount ($)</span>
+          <span>{{ treasure ? 'Voyage' : 'Attack' }} amount ($)</span>
           <input type="text" inputmode="decimal" [(ngModel)]="amount" name="amount" [disabled]="attacking" />
           <span class="hint">The amount of money you sent to this crewmate</span>
         </label>
@@ -70,7 +62,7 @@ import { SeaMonsterCombatNavState } from './sea-monster-search.component';
           <p *ngIf="!recipientPlatforms.length" class="hint">No payment handles shared for this crewmate.</p>
 
           <label class="field" *ngIf="recipientPlatforms.length">
-            <span>Platform used for this attack</span>
+            <span>Platform used for this {{ treasure ? 'voyage' : 'attack' }}</span>
             <select [(ngModel)]="platformId" name="platformId" [disabled]="attacking">
               <option [ngValue]="''">Select platform</option>
               <option *ngFor="let p of recipientPlatforms" [ngValue]="p.platformId">{{ p.platformName }}</option>
@@ -79,16 +71,16 @@ import { SeaMonsterCombatNavState } from './sea-monster-search.component';
         </div>
 
         <p *ngIf="isSelfMonster" class="hint">
-          Recording progress on your own monster. This appears in the battle log but does not count as a crew contribution.
+          Recording progress on your own {{ treasure ? 'treasure map' : 'monster' }}. This appears in the battle log but does not count as a crew contribution.
         </p>
 
         <p *ngIf="error" class="state-text error">{{ error }}</p>
       </div>
-      <p *ngIf="loading" class="state-text">Loading monster…</p>
+      <p *ngIf="loading" class="state-text">Loading target…</p>
       <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
     </app-page-layout>
   `,
-  styleUrls: ['./sea-monster-combat.component.css', '../../../styles/monster-health.css']
+  styleUrls: ['./sea-monster-combat.component.css']
 })
 export class SeaMonsterCombatComponent implements OnInit {
   loading = true;
@@ -148,9 +140,12 @@ export class SeaMonsterCombatComponent implements OnInit {
           ?? mineItems.find(item => item.id === this.monsterId)
           ?? null;
         if (!this.monster) {
-          this.loadError = 'Monster not found or already vanquished.';
+          this.loadError = 'Target not found, or already vanquished or claimed.';
           this.loading = false;
           return;
+        }
+        if (this.treasure) {
+          this.attackButton = { ...this.attackButton, label: 'Voyage' };
         }
         if (!this.amount) {
           this.amount = String(this.monster.amountRemaining);
@@ -184,26 +179,16 @@ export class SeaMonsterCombatComponent implements OnInit {
     return !!this.monster?.userId && this.monster.userId === this.currentUserId;
   }
 
+  get treasure(): boolean {
+    return isTreasureMap(this.monster);
+  }
+
   get lootLine(): string | null {
     const loot = this.monster?.monthlyLootAmount;
     if (loot == null || loot <= 0) {
       return null;
     }
-    return `Loot: ${formatMonsterMoney(loot)}/month`;
-  }
-
-  hpPercent(): number {
-    if (!this.monster) {
-      return 0;
-    }
-    return monsterHealthPercent(this.monster.amountNeeded, this.monster.amountRemaining);
-  }
-
-  hpLabel(): string {
-    if (!this.monster) {
-      return '';
-    }
-    return monsterHealthLabel(this.monster.amountNeeded, this.monster.amountRemaining);
+    return `${this.treasure ? 'Value' : 'Loot'}: ${formatMonsterMoney(loot)}/month`;
   }
 
   attack() {
@@ -212,12 +197,14 @@ export class SeaMonsterCombatComponent implements OnInit {
     }
     const text = this.amount.trim();
     if (!/^\d+(\.\d{1,2})?$/.test(text) || Number(text) <= 0) {
-      this.error = 'Enter a valid attack amount.';
+      this.error = `Enter a valid ${this.treasure ? 'voyage' : 'attack'} amount.`;
       return;
     }
     const parsed = Number(text);
     if (parsed > this.monster.amountRemaining) {
-      this.error = 'Attack cannot exceed remaining health.';
+      this.error = this.treasure
+        ? 'Voyage cannot exceed what the treasure map still needs.'
+        : 'Attack cannot exceed remaining health.';
       return;
     }
     if (!this.isSelfMonster && !this.platformId) {
@@ -237,12 +224,19 @@ export class SeaMonsterCombatComponent implements OnInit {
           this.error = result.message;
           return;
         }
-        this.toast.success(result.message || 'Monster attacked.');
+        this.toast.success(result.message || (this.treasure ? 'Voyage recorded.' : 'Monster attacked.'));
+        const updated = result.monster;
+        if (updated && !updated.isVanquished && updated.amountRemaining > 0) {
+          this.seaMonsters.applyProgress(updated);
+          const state: SeaMonsterResultsReturnState = { restoreResults: true };
+          void this.router.navigate(this.returnTo, { state });
+          return;
+        }
         this.goToNextTarget();
       },
       error: err => {
         this.attacking = false;
-        this.error = err?.error?.message || 'Attack failed.';
+        this.error = err?.error?.message || (this.treasure ? 'Voyage failed.' : 'Attack failed.');
       }
     });
   }

@@ -34,7 +34,7 @@ public static class ConvertOpenEmergenciesToSeaMonsters
 
             if (remaining > 0)
             {
-                var priority = await seaMonsters.NextActivePriorityAsync(request.RequesterUserId, cancellationToken);
+                var priority = await seaMonsters.NextActivePriorityAsync(request.RequesterUserId, SeaMonsterKind.SeaMonster, cancellationToken);
                 var name = TruncateName(request.Purpose);
                 var monster = new SeaMonster
                 {

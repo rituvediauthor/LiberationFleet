@@ -195,6 +195,8 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
   private intersectionObserver?: IntersectionObserver;
   private bottomStickObserver?: ResizeObserver;
   private preferStickToBottom = true;
+  /** First message at the top of the viewport while reading history; held still when content above it grows. */
+  private scrollAnchor: { el: HTMLElement; offset: number } | null = null;
   private outboxPumpRunning = false;
   private nextOptimisticId = -1;
   private hubSubscription?: Subscription;
@@ -1111,8 +1113,6 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const oldestId = this.messages[0].id;
-    const scrollEl = this.messageScroll?.nativeElement;
-    const previousHeight = scrollEl?.scrollHeight ?? 0;
     const preserveScroll = options?.preserveScroll !== false;
 
     this.loadingOlder = true;
@@ -1131,15 +1131,11 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
           const older = this.crewId > 0
             ? await this.chatCrypto.decryptMessages(response.items ?? [], this.getCryptoScope())
             : response.items ?? [];
+          if (preserveScroll && !options?.forHighlightSeek && !this.preferStickToBottom) {
+            this.scrollAnchor = this.captureScrollAnchor();
+          }
           this.messages = [...older, ...this.messages];
           this.loadingOlder = false;
-          if (preserveScroll && !options?.forHighlightSeek) {
-            setTimeout(() => {
-              if (scrollEl) {
-                scrollEl.scrollTop = scrollEl.scrollHeight - previousHeight;
-              }
-            }, 0);
-          }
           if (options?.forHighlightSeek) {
             this.continueHighlightSeek();
           }
@@ -1426,16 +1422,61 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
+    // ResizeObserver runs after layout and before paint, so corrections never flash.
     this.bottomStickObserver = new ResizeObserver(() => {
       if (this.preferStickToBottom) {
         scrollEl.scrollTop = scrollEl.scrollHeight;
+        return;
+      }
+      if (!this.highlightSeekActive) {
+        this.restoreScrollAnchor();
       }
     });
     this.bottomStickObserver.observe(body);
 
+    let anchorFrame: number | null = null;
     scrollEl.addEventListener('scroll', () => {
       this.preferStickToBottom = this.isNearBottom(120);
+      if (anchorFrame != null) {
+        return;
+      }
+      anchorFrame = requestAnimationFrame(() => {
+        anchorFrame = null;
+        this.scrollAnchor = this.preferStickToBottom ? null : this.captureScrollAnchor();
+      });
     }, { passive: true });
+  }
+
+  private captureScrollAnchor(): { el: HTMLElement; offset: number } | null {
+    const scrollEl = this.messageScroll?.nativeElement;
+    if (!scrollEl || !this.messageItems) {
+      return null;
+    }
+    const viewTop = scrollEl.getBoundingClientRect().top;
+    for (const item of this.messageItems) {
+      const rect = item.nativeElement.getBoundingClientRect();
+      if (rect.bottom > viewTop) {
+        return { el: item.nativeElement, offset: rect.top - viewTop };
+      }
+    }
+    return null;
+  }
+
+  private restoreScrollAnchor() {
+    const scrollEl = this.messageScroll?.nativeElement;
+    const anchor = this.scrollAnchor;
+    if (!scrollEl || !anchor || !anchor.el.isConnected) {
+      return;
+    }
+    const viewTop = scrollEl.getBoundingClientRect().top;
+    const drift = anchor.el.getBoundingClientRect().top - viewTop - anchor.offset;
+    if (Math.abs(drift) >= 1) {
+      scrollEl.scrollTop += drift;
+    }
+  }
+
+  trackByMessageId(_index: number, message: ChatMessage): number {
+    return message.id;
   }
 
   private isNearBottom(thresholdPx = 80): boolean {

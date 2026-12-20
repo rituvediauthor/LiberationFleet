@@ -60,6 +60,9 @@ describe('ProductLandingComponent', () => {
     expect(element.querySelectorAll('.menu-link').length).toBeGreaterThan(0);
     expect(element.textContent).toContain('Guide to run a crew without the app');
     expect(element.textContent).toContain('Donate to Liberation Fleet Co.');
+    expect(element.textContent).toContain('© 2026 Liberation Fleet Co.');
+    expect(element.textContent).toContain('rituvedi@liberationfleetco.org');
+    expect(element.querySelectorAll('nav[aria-label="Legal"]').length).toBe(1);
     expect(element.textContent).toContain('Active crews');
     expect(element.textContent).toContain('Active crewmates');
     expect(element.textContent).toContain('18');

@@ -53,11 +53,10 @@ export class BattleQuartersPreviewService {
       if (!result.success) {
         return null;
       }
-      const sorted = [...(result.items ?? [])].sort(
-        (a, b) => a.amountRemaining - b.amountRemaining || a.priority - b.priority || a.id - b.id
-      );
+      const sorted = result.items ?? [];
       const items: MonsterDashboardPreviewItem[] = sorted.slice(0, MONSTER_PREVIEW_LIMIT).map(monster => ({
         id: monster.id,
+        monsterKind: monster.kind,
         name: monster.name,
         combatantDisplayName: monster.combatantDisplayName,
         amountNeeded: monster.amountNeeded,

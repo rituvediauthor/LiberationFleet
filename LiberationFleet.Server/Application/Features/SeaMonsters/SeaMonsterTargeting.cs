@@ -82,6 +82,10 @@ public static class SeaMonsterTargeting
         return selected;
     }
 
+    /// <summary>Search ranking as if the gift could cover any target (View all).</summary>
+    public static IReadOnlyList<SeaMonster> RankUnlimited(IEnumerable<SeaMonster> monsters) =>
+        Rank(monsters, decimal.MaxValue);
+
     public static IReadOnlyList<SeaMonster> RankAndCover(IEnumerable<SeaMonster> monsters, decimal giftAmount) =>
         CoverWithGift(Rank(monsters, giftAmount), giftAmount);
 }

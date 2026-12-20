@@ -21,6 +21,13 @@ import {
   resolveActiveMentionQuery
 } from '../utils/mention.util';
 import { beginMentionSelection, isMentionSelectionPending } from '../utils/mention-focus.util';
+import { isAppleMobileBrowser, isNativeIos } from '../utils/app-platform.util';
+
+const IOS_TEXTAREA_INSET_PX = 3;
+
+function isAppleTouchWebKit(): boolean {
+  return isNativeIos() || isAppleMobileBrowser();
+}
 
 @Directive({
   selector: 'textarea[appMentionAutocomplete]',
@@ -301,6 +308,14 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
     props.forEach(prop => {
       this.renderer.setStyle(this.backdrop, prop, styles[prop]);
     });
+    if (isAppleTouchWebKit()) {
+      // iOS WebKit insets textarea text 3px per side beyond its CSS padding, so it
+      // wraps sooner than the backdrop and the caret lands on a different line.
+      const left = parseFloat(styles.paddingLeft) || 0;
+      const right = parseFloat(styles.paddingRight) || 0;
+      this.renderer.setStyle(this.backdrop, 'paddingLeft', `${left + IOS_TEXTAREA_INSET_PX}px`);
+      this.renderer.setStyle(this.backdrop, 'paddingRight', `${right + IOS_TEXTAREA_INSET_PX}px`);
+    }
     // Keep border transparent so only the textarea chrome shows, but widths must match.
     this.renderer.setStyle(this.backdrop, 'borderColor', 'transparent');
     this.renderer.setStyle(this.backdrop, 'background', 'transparent');

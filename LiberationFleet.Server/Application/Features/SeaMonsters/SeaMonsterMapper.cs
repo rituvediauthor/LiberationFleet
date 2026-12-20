@@ -1,4 +1,5 @@
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 
 namespace LiberationFleet.Server.Application.Features.SeaMonsters;
 
@@ -8,8 +9,10 @@ public static class SeaMonsterMapper
     {
         Id = monster.Id,
         UserId = monster.UserId,
-        Name = monster.Name,
-        Description = monster.Description,
+        Kind = monster.Kind,
+        Name = monster.HasEncryptedContent ? string.Empty : monster.Name,
+        Description = monster.HasEncryptedContent ? null : monster.Description,
+        HasEncryptedContent = monster.HasEncryptedContent,
         AmountNeeded = monster.AmountNeeded,
         AmountRemaining = monster.AmountRemaining,
         MinimumMonthlyPayment = monster.MinimumMonthlyPayment,
@@ -23,6 +26,9 @@ public static class SeaMonsterMapper
             ?? monster.User?.DisplayName
             ?? monster.User?.Username
     };
+
+    public static string Noun(SeaMonsterKind kind) =>
+        kind == SeaMonsterKind.TreasureMap ? "Treasure map" : "Monster";
 
     public static IReadOnlyList<SeaMonsterDto> InListOrder(IEnumerable<SeaMonster> monsters)
     {

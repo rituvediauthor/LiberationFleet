@@ -1,77 +1,83 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NavigationService } from '../../../services/navigation.service';
 import { SeaMonsterService } from '../../../services/sea-monster.service';
-import {
-  SeaMonster,
-  formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent
-} from '../../../models/sea-monster.model';
-import { SeaMonsterCombatNavState } from './sea-monster-search.component';
+import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
+import { SeaMonster, SeaMonsterResultsReturnState, formatMonsterMoney, isTreasureMap } from '../../../models/sea-monster.model';
+import { SeaMonsterCombatNavState, restoreResultsScroll } from './sea-monster-search.component';
+
+const SEARCH_BASE = '/app/crew/battle-quarters/sea-monsters';
+const ALL_ROUTE = `${SEARCH_BASE}/all`;
 
 @Component({
   selector: 'app-sea-monster-all',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
+  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
   template: `
     <app-page-layout [backButton]="backButton">
       <div class="all-page">
-        <p *ngIf="loading" class="state-text">Loading crew monsters...</p>
+        <p *ngIf="loading" class="state-text">Loading crew monsters and treasure maps...</p>
         <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
         <button
           type="button"
           class="monster-card"
           [class.emergency]="monster.isEmergency"
-          *ngFor="let monster of monsters"
+          *ngFor="let monster of monsters; trackBy: trackById"
           (click)="openCombat(monster)">
           <div class="monster-main">
             <span class="combatant" *ngIf="monster.combatantDisplayName">{{ monster.combatantDisplayName }}</span>
-            <span class="monster-name">{{ monster.name }}</span>
+            <span class="monster-name">
+              <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
+              {{ monster.name }}
+            </span>
             <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
-            <div
-              class="monster-hp"
-              role="presentation">
-              <div class="monster-hp-track">
-                <div class="monster-hp-fill" [style.width.%]="hpPercent(monster)"></div>
-              </div>
-              <span class="monster-hp-label">
-                <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                {{ hpLabel(monster) }}
-              </span>
-            </div>
-            <span class="monster-remaining">{{ formatMonsterMoney(monster.amountRemaining) }} remaining</span>
+            <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
+            <span class="monster-remaining">
+              {{ formatMonsterMoney(monster.amountRemaining) }} {{ isTreasureMap(monster) ? 'to go' : 'remaining' }}
+            </span>
             <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-              Loot: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+              {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
             </span>
           </div>
           <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
         </button>
-        <p *ngIf="!loading && !error && !monsters.length" class="state-text">No active crew monsters right now.</p>
+        <p *ngIf="!loading && !error && !monsters.length" class="state-text">No active crew monsters or treasure maps right now.</p>
       </div>
     </app-page-layout>
   `,
-  styleUrls: ['./sea-monster-all.component.css', '../../../styles/monster-health.css']
+  styleUrls: ['./sea-monster-all.component.css']
 })
-export class SeaMonsterAllComponent implements OnInit {
+export class SeaMonsterAllComponent implements OnInit, AfterViewInit {
+  @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;
+
   loading = true;
+  private restoreScrollTop: number | null = null;
   error = '';
   monsters: SeaMonster[] = [];
   backButton!: ActionBarButton;
   formatMonsterMoney = formatMonsterMoney;
+  isTreasureMap = isTreasureMap;
 
   private router = inject(Router);
   private navigation = inject(NavigationService);
   private seaMonsters = inject(SeaMonsterService);
 
   ngOnInit() {
-    this.backButton = this.navigation.createBackButton(['/app/crew/battle-quarters/sea-monsters']);
+    this.backButton = this.navigation.createBackButton([SEARCH_BASE]);
+    const navState = this.router.getCurrentNavigation()?.extras.state as SeaMonsterResultsReturnState | undefined
+      ?? (history.state as SeaMonsterResultsReturnState | undefined);
+    const session = this.seaMonsters.takeResultsSession(ALL_ROUTE);
+    if (navState?.restoreResults && session) {
+      this.monsters = session.results;
+      this.loading = false;
+      this.restoreScrollTop = session.scrollTop;
+    }
     this.seaMonsters.listCrew(true).subscribe({
       next: result => {
         if (!result.success) {
-          this.error = result.message || 'Failed to load monsters.';
+          this.error = result.message || 'Failed to load monsters and treasure maps.';
           this.loading = false;
           return;
         }
@@ -79,26 +85,36 @@ export class SeaMonsterAllComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Failed to load crew monsters';
+        this.error = 'Failed to load crew monsters and treasure maps';
         this.loading = false;
       }
     });
   }
 
-  hpPercent(monster: SeaMonster): number {
-    return monsterHealthPercent(monster.amountNeeded, monster.amountRemaining);
+  ngAfterViewInit() {
+    const scrollTop = this.restoreScrollTop;
+    this.restoreScrollTop = null;
+    if (scrollTop != null) {
+      restoreResultsScroll(this.pageLayout, scrollTop);
+    }
   }
 
-  hpLabel(monster: SeaMonster): string {
-    return monsterHealthLabel(monster.amountNeeded, monster.amountRemaining);
+  trackById(_: number, monster: SeaMonster): number {
+    return monster.id;
   }
 
   openCombat(monster: SeaMonster) {
+    this.seaMonsters.saveResultsSession({
+      route: ALL_ROUTE,
+      amount: '',
+      results: this.monsters,
+      scrollTop: this.pageLayout?.scrollElement?.scrollTop ?? 0
+    });
     const state: SeaMonsterCombatNavState = {
       targetQueue: [monster.id],
       attackAmount: monster.amountRemaining,
-      returnTo: ['/app/crew/battle-quarters/sea-monsters/all']
+      returnTo: [ALL_ROUTE]
     };
-    void this.router.navigate(['/app/crew/battle-quarters/sea-monsters/combat', monster.id], { state });
+    void this.router.navigate([`${SEARCH_BASE}/combat`, monster.id], { state });
   }
 }

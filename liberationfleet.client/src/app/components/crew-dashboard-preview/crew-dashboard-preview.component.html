@@ -90,22 +90,15 @@
           <p class="meta" *ngIf="asMonster(item).combatantDisplayName">
             {{ asMonster(item).combatantDisplayName }}
           </p>
-          <h2 class="title">Fighting {{ asMonster(item).name }}.</h2>
-          <div
-            class="monster-hp"
-            role="meter"
-            [attr.aria-valuemin]="0"
-            [attr.aria-valuemax]="asMonster(item).amountNeeded"
-            [attr.aria-valuenow]="asMonster(item).amountRemaining"
-            [attr.aria-label]="'Health, ' + monsterHpLabel(asMonster(item))">
-            <div class="monster-hp-track">
-              <div class="monster-hp-fill" [style.width.%]="monsterHpPercent(asMonster(item))"></div>
-            </div>
-            <span class="monster-hp-label">
-              <i class="fa-solid fa-heart" aria-hidden="true"></i>
-              {{ monsterHpLabel(asMonster(item)) }}
-            </span>
-          </div>
+          <h2 class="title">
+            {{ asMonster(item).monsterKind === 'TreasureMap' ? 'Voyaging to' : 'Fighting' }} {{ asMonster(item).name }}.
+          </h2>
+          <app-monster-meter
+            [needed]="asMonster(item).amountNeeded"
+            [remaining]="asMonster(item).amountRemaining"
+            [kind]="asMonster(item).monsterKind"
+            [announce]="true">
+          </app-monster-meter>
           <p class="monster-loot-line" *ngIf="monsterLootLine(asMonster(item)) as loot">{{ loot }}</p>
         </article>
 

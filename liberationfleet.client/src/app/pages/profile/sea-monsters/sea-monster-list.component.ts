@@ -1,31 +1,33 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
+import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
 import { NavigationService } from '../../../services/navigation.service';
 import { SeaMonsterService } from '../../../services/sea-monster.service';
 import {
   SeaMonster,
+  SeaMonsterKind,
   formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent,
-  SEA_MONSTER_MANAGE_BASE
+  isTreasureMap,
+  manageBaseFor,
+  routeKind
 } from '../../../models/sea-monster.model';
 
 @Component({
   selector: 'app-sea-monster-list',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
+  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
   template: `
     <app-page-layout [backButton]="backButton" [primaryButton]="reportButton">
       <div class="monster-page">
-        <p *ngIf="loading" class="state-text">Loading sea monsters...</p>
+        <p *ngIf="loading" class="state-text">Loading {{ plural }}...</p>
         <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
         <button *ngIf="!loading && !error" type="button" class="menu-link" (click)="vanquished()">
           <span class="menu-icon-wrap">
-            <i class="fa-solid fa-skull-crossbones menu-icon" aria-hidden="true"></i>
+            <i class="fa-solid menu-icon" [class.fa-skull-crossbones]="!treasure" [class.fa-gem]="treasure" aria-hidden="true"></i>
           </span>
-          <span class="menu-label">Vanquished Monsters</span>
+          <span class="menu-label">{{ treasure ? 'Claimed Treasure' : 'Vanquished Monsters' }}</span>
           <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
         </button>
         <button
@@ -36,27 +38,18 @@ import {
           (click)="edit(monster)">
           <span class="monster-main">
             <span class="monster-name">{{ monster.name }}</span>
-            <div class="monster-hp" role="presentation">
-              <div class="monster-hp-track">
-                <div class="monster-hp-fill" [style.width.%]="hpPercent(monster)"></div>
-              </div>
-              <span class="monster-hp-label">
-                <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                {{ hpLabel(monster) }}
-              </span>
-            </div>
+            <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
             <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-              Loot: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+              {{ treasure ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
             </span>
             <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
           </span>
           <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
         </button>
-        <p *ngIf="!loading && !error && !active.length" class="state-text">No active sea monsters.</p>
+        <p *ngIf="!loading && !error && !active.length" class="state-text">No active {{ plural }}.</p>
       </div>
     </app-page-layout>
   `,
-  styleUrls: ['../../../styles/monster-health.css'],
   styles: [`
     .monster-page {
       display: flex;
@@ -154,48 +147,48 @@ export class SeaMonsterListComponent implements OnInit {
   error = '';
   active: SeaMonster[] = [];
   backButton!: ActionBarButton;
-  reportButton: ActionBarButton = {
-    label: 'Report Sea Monster',
-    type: 'primary',
-    onClick: () => this.report()
-  };
+  reportButton!: ActionBarButton;
   formatMonsterMoney = formatMonsterMoney;
 
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private navigation = inject(NavigationService);
   private seaMonsters = inject(SeaMonsterService);
+  readonly kind: SeaMonsterKind = routeKind(this.route.snapshot.data);
+  readonly treasure = this.kind === 'TreasureMap';
+  readonly plural = this.treasure ? 'treasure maps' : 'sea monsters';
+  private readonly base = manageBaseFor(this.kind);
 
   ngOnInit() {
+    this.reportButton = {
+      label: this.treasure ? 'Chart Treasure Map' : 'Report Sea Monster',
+      type: 'primary',
+      onClick: () => this.report()
+    };
     this.backButton = this.navigation.createBackButton(['/app/crew/battle-quarters/sea-monsters']);
     this.seaMonsters.list().subscribe({
       next: result => {
-        this.active = (result.items ?? []).filter(monster => !monster.isVanquished);
+        this.active = (result.items ?? [])
+          .filter(monster => !monster.isVanquished && isTreasureMap(monster) === this.treasure);
         this.loading = false;
+        void this.seaMonsters.secureMine(result.items ?? [], result.crewId);
       },
       error: () => {
-        this.error = 'Failed to load sea monsters';
+        this.error = `Failed to load ${this.plural}`;
         this.loading = false;
       }
     });
   }
 
-  hpPercent(monster: SeaMonster): number {
-    return monsterHealthPercent(monster.amountNeeded, monster.amountRemaining);
-  }
-
-  hpLabel(monster: SeaMonster): string {
-    return monsterHealthLabel(monster.amountNeeded, monster.amountRemaining);
-  }
-
   report() {
-    void this.router.navigate([`${SEA_MONSTER_MANAGE_BASE}/new`]);
+    void this.router.navigate([`${this.base}/new`]);
   }
 
   vanquished() {
-    void this.router.navigate([`${SEA_MONSTER_MANAGE_BASE}/vanquished`]);
+    void this.router.navigate([`${this.base}/${this.treasure ? 'claimed' : 'vanquished'}`]);
   }
 
   edit(monster: SeaMonster) {
-    void this.router.navigate([SEA_MONSTER_MANAGE_BASE, monster.id]);
+    void this.router.navigate([this.base, monster.id]);
   }
 }

@@ -18,7 +18,9 @@ export type EncryptedContentType =
   | 'ForumComment'
   | 'ChatRoomName'
   | 'ProfileAvatar'
-  | 'GiftComment';
+  | 'GiftComment'
+  | 'SeaMonster'
+  | 'SeaMonsterOwnerCopy';
 
 export interface UserKeyBundle {
   userId: number;

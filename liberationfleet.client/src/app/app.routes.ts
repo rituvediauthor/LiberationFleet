@@ -707,11 +707,36 @@ export const routes: Routes = [
     data: { parentTab: 'crew', locationHeader: 'My Sea Monsters' }
   },
   {
+    path: 'app/crew/battle-quarters/sea-monsters/treasure-maps/new',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-form.component').then(m => m.SeaMonsterFormComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Chart Treasure Map', kind: 'TreasureMap' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/treasure-maps/claimed',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-vanquished.component').then(m => m.SeaMonsterVanquishedComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Claimed Treasure', kind: 'TreasureMap' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/treasure-maps/:id',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-form.component').then(m => m.SeaMonsterFormComponent),
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'Treasure Map', kind: 'TreasureMap' }
+  },
+  {
+    path: 'app/crew/battle-quarters/sea-monsters/treasure-maps',
+    loadComponent: () => import('./pages/profile/sea-monsters/sea-monster-list.component').then(m => m.SeaMonsterListComponent),
+    pathMatch: 'full',
+    canActivate: [authGuard],
+    data: { parentTab: 'crew', locationHeader: 'My Treasure Maps', kind: 'TreasureMap' }
+  },
+  {
     path: 'app/crew/battle-quarters/sea-monsters/all',
     loadComponent: () => import('./pages/battle-quarters/sea-monsters/sea-monster-all.component').then(m => m.SeaMonsterAllComponent),
     pathMatch: 'full',
     canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Crew Sea Monsters' }
+    data: { parentTab: 'crew', locationHeader: 'Crew Monsters and Treasures' }
   },
   {
     path: 'app/crew/battle-quarters/sea-monsters/combat/:id',
@@ -724,7 +749,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/battle-quarters/sea-monsters/sea-monster-search.component').then(m => m.SeaMonsterSearchComponent),
     pathMatch: 'full',
     canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Sea Monsters' }
+    data: { parentTab: 'crew', locationHeader: 'Monsters and Treasures' }
   },
   {
     path: 'app/crew/gift-log/:id',

@@ -1880,6 +1880,8 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.Property(e => e.MinimumMonthlyPayment).HasPrecision(18, 2);
             entity.Property(e => e.MonthlyLootAmount).HasPrecision(18, 2);
             entity.Property(e => e.IsEmergency).HasDefaultValue(false);
+            entity.Property(e => e.Kind).HasDefaultValue(SeaMonsterKind.SeaMonster);
+            entity.Property(e => e.HasEncryptedContent).HasDefaultValue(false);
             entity.HasOne(e => e.User)
                 .WithMany()
                 .HasForeignKey(e => e.UserId)

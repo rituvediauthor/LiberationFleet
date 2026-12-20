@@ -10,6 +10,7 @@ import { ProfileService } from '../../../services/profile.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { GiftComment, GiftDetail, GiftLogEntry, GiftVerificationAction, ContentLiker } from '../../../models/gift.model';
 import { SeaMonsterAttack } from '../../../models/sea-monster.model';
+import { SeaMonsterCryptoService } from '../../../services/crypto/sea-monster-crypto.service';
 import { ProposalComment } from '../../../models/proposal.model';
 import { EncryptionContentService, EncryptionReloadHandle } from '../../../services/encryption-content.service';
 import { AuthService } from '../../../services/auth.service';
@@ -111,6 +112,7 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
   private notificationContent = inject(NotificationContentService);
   private giftService = inject(GiftService);
   private giftLogCrypto = inject(GiftLogCryptoService);
+  private monsterCrypto = inject(SeaMonsterCryptoService);
   private discussionCrypto = inject(ProposalCryptoService);
   private crewService = inject(CrewService);
   private profileService = inject(ProfileService);
@@ -170,7 +172,9 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
   }
 
   attackPill(attack: SeaMonsterAttack): string {
-    return `${attack.name} $${Number(attack.amount).toFixed(2)}`;
+    const treasure = attack.kind === 'TreasureMap';
+    const name = attack.name || (treasure ? 'Encrypted treasure map' : 'Encrypted sea monster');
+    return `${treasure ? 'Voyage: ' : ''}${name} $${Number(attack.amount).toFixed(2)}`;
   }
 
   closeMenus() {
@@ -936,7 +940,7 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
               likedByCurrentUser: detail.likedByCurrentUser ?? decrypted.likedByCurrentUser ?? false,
               commentCount: detail.commentCount ?? decrypted.commentCount ?? 0,
               comments: detail.comments,
-              attacks: detail.attacks ?? decrypted.attacks
+              attacks: await this.monsterCrypto.revealAttacks(detail.attacks ?? decrypted.attacks ?? [])
             };
             entry.comments = await this.discussionCrypto.decryptComments(
               detail.comments as ProposalComment[],

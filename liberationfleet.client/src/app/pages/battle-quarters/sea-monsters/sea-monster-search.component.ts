@@ -1,15 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { AfterViewInit, Component, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NavigationService } from '../../../services/navigation.service';
 import { SeaMonsterService } from '../../../services/sea-monster.service';
+import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
 import {
   SeaMonster,
+  SeaMonsterResultsReturnState,
+  SEA_MONSTER_MANAGE_BASE,
+  TREASURE_MAP_MANAGE_BASE,
   formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent
+  isTreasureMap
 } from '../../../models/sea-monster.model';
 
 export interface SeaMonsterCombatNavState {
@@ -18,10 +21,22 @@ export interface SeaMonsterCombatNavState {
   returnTo?: string[];
 }
 
+const SEARCH_ROUTE = '/app/crew/battle-quarters/sea-monsters';
+
+/** Waits for the restored cards to render before scrolling back to where the user left. */
+export function restoreResultsScroll(pageLayout: PageLayoutComponent | undefined, scrollTop: number) {
+  setTimeout(() => requestAnimationFrame(() => {
+    const el = pageLayout?.scrollElement;
+    if (el) {
+      el.scrollTop = scrollTop;
+    }
+  }), 0);
+}
+
 @Component({
   selector: 'app-sea-monster-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
+  imports: [CommonModule, FormsModule, PageLayoutComponent, MonsterMeterComponent],
   template: `
     <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="findButton">
       <div class="search-page">
@@ -38,17 +53,17 @@ export interface SeaMonsterCombatNavState {
 
         <p class="page-note" *ngIf="!hasResults">
           This is where you come to give gifts outside of your usual monthly gift by attacking financial hurdles
-          directly. Or you can record progress you have made attacking your own financial hurdles. Enter the amount
-          you intend to give and then search for a target. You will then be shown the monster(s) your attack will be
-          most effective against.
+          (sea monsters) or sailing toward assets the crew wants to acquire or maintain (treasure maps). Or you can
+          record progress on your own. Enter the amount you intend to give and then search for a target. You will
+          then be shown the monster(s) and treasure map(s) your gift will be most effective toward.
         </p>
 
-        <nav class="monster-nav" *ngIf="!hasResults" aria-label="Sea monster actions">
+        <nav class="monster-nav" *ngIf="!hasResults" aria-label="Monster and treasure actions">
           <button type="button" class="menu-link" (click)="viewAll()">
             <span class="menu-icon-wrap">
               <i class="fa-solid fa-list menu-icon" aria-hidden="true"></i>
             </span>
-            <span class="menu-label">View all monsters</span>
+            <span class="menu-label">View all</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
           <button type="button" class="menu-link" (click)="manage()">
@@ -56,6 +71,13 @@ export interface SeaMonsterCombatNavState {
               <i class="fa-solid fa-dragon menu-icon" aria-hidden="true"></i>
             </span>
             <span class="menu-label">Manage my monsters</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="manageMaps()">
+            <span class="menu-icon-wrap">
+              <i class="fa-solid fa-map menu-icon" aria-hidden="true"></i>
+            </span>
+            <span class="menu-label">Manage my treasure maps</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
         </nav>
@@ -67,22 +89,17 @@ export interface SeaMonsterCombatNavState {
             type="button"
             class="monster-card"
             [class.emergency]="monster.isEmergency"
-            *ngFor="let monster of results"
+            *ngFor="let monster of results; trackBy: trackById"
             (click)="openCombat(monster)">
             <div class="monster-main">
               <span class="combatant" *ngIf="monster.combatantDisplayName">{{ monster.combatantDisplayName }}</span>
-              <span class="monster-name">{{ monster.name }}</span>
-              <div class="monster-hp" role="presentation">
-                <div class="monster-hp-track">
-                  <div class="monster-hp-fill" [style.width.%]="hpPercent(monster)"></div>
-                </div>
-                <span class="monster-hp-label">
-                  <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                  {{ hpLabel(monster) }}
-                </span>
-              </div>
+              <span class="monster-name">
+                <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
+                {{ monster.name }}
+              </span>
+              <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
               <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-                Loot: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+                {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
               </span>
               <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
             </div>
@@ -92,7 +109,6 @@ export interface SeaMonsterCombatNavState {
       </div>
     </app-page-layout>
   `,
-  styleUrls: ['../../../styles/monster-health.css'],
   styles: [`
     .search-page {
       display: flex;
@@ -217,12 +233,13 @@ export interface SeaMonsterCombatNavState {
     .state-text.error { color: var(--lf-color-danger); font-size: 14px; margin: 0; }
   `]
 })
-export class SeaMonsterSearchComponent {
+export class SeaMonsterSearchComponent implements AfterViewInit {
   amount = '';
   error = '';
   searching = false;
   results: SeaMonster[] = [];
   formatMonsterMoney = formatMonsterMoney;
+  isTreasureMap = isTreasureMap;
   backButton!: ActionBarButton;
   findButton: ActionBarButton = {
     label: 'Find Target',
@@ -230,12 +247,39 @@ export class SeaMonsterSearchComponent {
     onClick: () => this.findTarget()
   };
 
+  @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;
+
   private router = inject(Router);
   private navigation = inject(NavigationService);
   private seaMonsters = inject(SeaMonsterService);
+  private restoreScrollTop: number | null = null;
 
   constructor() {
     this.backButton = this.navigation.createBackButton(['/app/crew/battle-quarters']);
+    const navState = this.router.getCurrentNavigation()?.extras.state as SeaMonsterResultsReturnState | undefined
+      ?? (history.state as SeaMonsterResultsReturnState | undefined);
+    const session = this.seaMonsters.takeResultsSession(SEARCH_ROUTE);
+    if (navState?.restoreResults && session) {
+      this.amount = session.amount;
+      this.results = session.results;
+      this.restoreScrollTop = session.scrollTop;
+    }
+    this.seaMonsters.list().subscribe({
+      next: result => void this.seaMonsters.secureMine(result.items ?? [], result.crewId),
+      error: () => undefined
+    });
+  }
+
+  ngAfterViewInit() {
+    const scrollTop = this.restoreScrollTop;
+    this.restoreScrollTop = null;
+    if (scrollTop != null) {
+      restoreResultsScroll(this.pageLayout, scrollTop);
+    }
+  }
+
+  trackById(_: number, monster: SeaMonster): number {
+    return monster.id;
   }
 
   get hasResults(): boolean {
@@ -278,6 +322,12 @@ export class SeaMonsterSearchComponent {
   openCombat(monster: SeaMonster) {
     const parsed = Number(this.amount.trim());
     const queue = this.results.map(item => item.id);
+    this.seaMonsters.saveResultsSession({
+      route: SEARCH_ROUTE,
+      amount: this.amount,
+      results: this.results,
+      scrollTop: this.pageLayout?.scrollElement?.scrollTop ?? 0
+    });
     const state: SeaMonsterCombatNavState = {
       targetQueue: queue,
       attackAmount: parsed
@@ -288,19 +338,15 @@ export class SeaMonsterSearchComponent {
     );
   }
 
-  hpPercent(monster: SeaMonster): number {
-    return monsterHealthPercent(monster.amountNeeded, monster.amountRemaining);
-  }
-
-  hpLabel(monster: SeaMonster): string {
-    return monsterHealthLabel(monster.amountNeeded, monster.amountRemaining);
-  }
-
   viewAll() {
     void this.router.navigate(['/app/crew/battle-quarters/sea-monsters/all']);
   }
 
   manage() {
-    void this.router.navigate(['/app/crew/battle-quarters/sea-monsters/manage']);
+    void this.router.navigate([SEA_MONSTER_MANAGE_BASE]);
+  }
+
+  manageMaps() {
+    void this.router.navigate([TREASURE_MAP_MANAGE_BASE]);
   }
 }

@@ -517,7 +517,6 @@ export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const oldestId = this.messages[0].id;
     const scrollEl = this.messageScroll?.nativeElement;
-    const previousHeight = scrollEl?.scrollHeight ?? 0;
 
     this.loadingOlder = true;
     this.friendService.getMessages(this.friendUserId, 50, oldestId).subscribe({
@@ -529,11 +528,14 @@ export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           this.hasMore = response.hasMore;
           const older = await this.decryptMessages(response.items ?? []);
+          // Measure after decrypt: the user keeps scrolling while the page is in flight.
+          const previousHeight = scrollEl?.scrollHeight ?? 0;
+          const previousTop = scrollEl?.scrollTop ?? 0;
           this.messages = [...older, ...this.messages];
           this.loadingOlder = false;
           setTimeout(() => {
             if (scrollEl) {
-              scrollEl.scrollTop = scrollEl.scrollHeight - previousHeight;
+              scrollEl.scrollTop = previousTop + (scrollEl.scrollHeight - previousHeight);
             }
           }, 0);
           void this.resolveLoadedMessageAttachments();

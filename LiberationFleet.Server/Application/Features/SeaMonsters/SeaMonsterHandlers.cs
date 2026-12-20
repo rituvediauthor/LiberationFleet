@@ -15,6 +15,7 @@ public class ListSeaMonstersQueryHandler(
     ICrewMembershipRepository membershipRepository,
     ISeaMonsterRepository seaMonsters,
     IEmergencyRequestRepository emergencies,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<ListSeaMonstersQuery, SeaMonsterListResponse>
 {
     public async Task<SeaMonsterListResponse> Handle(ListSeaMonstersQuery request, CancellationToken cancellationToken)
@@ -35,12 +36,15 @@ public class ListSeaMonstersQueryHandler(
                 cancellationToken);
         }
 
-        var items = await seaMonsters.ListForUserAsync(currentUser.UserId.Value, cancellationToken);
+        var items = SeaMonsterMapper.InListOrder(
+            await seaMonsters.ListForUserAsync(currentUser.UserId.Value, cancellationToken));
+        await SeaMonsterEncryption.AttachAsync(crypto, items, currentUser.UserId.Value, membership?.CrewId, cancellationToken);
         return new SeaMonsterListResponse
         {
             Success = true,
             Message = "Monsters loaded.",
-            Items = SeaMonsterMapper.InListOrder(items)
+            Items = items,
+            CrewId = membership?.CrewId
         };
     }
 }
@@ -52,6 +56,7 @@ public class ListCrewSeaMonstersQueryHandler(
     ICrewMembershipRepository membershipRepository,
     ISeaMonsterRepository seaMonsters,
     IEmergencyRequestRepository emergencies,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<ListCrewSeaMonstersQuery, SeaMonsterListResponse>
 {
     public async Task<SeaMonsterListResponse> Handle(ListCrewSeaMonstersQuery request, CancellationToken cancellationToken)
@@ -74,22 +79,22 @@ public class ListCrewSeaMonstersQueryHandler(
             unitOfWork,
             cancellationToken);
 
-        var items = await seaMonsters.ListActiveForCrewAsync(membership.CrewId, cancellationToken);
+        var monsters = await seaMonsters.ListActiveForCrewAsync(membership.CrewId, cancellationToken);
         if (!request.ActiveOnly)
         {
             // Active list is the only crew-wide list for now; vanquished stay personal.
         }
 
+        var items = SeaMonsterTargeting.RankUnlimited(monsters)
+            .Select(m => SeaMonsterMapper.ToDto(m))
+            .ToList();
+        await SeaMonsterEncryption.AttachAsync(crypto, items, currentUser.UserId.Value, membership.CrewId, cancellationToken);
         return new SeaMonsterListResponse
         {
             Success = true,
             Message = "Crew monsters loaded.",
-            Items = items
-                .OrderBy(m => m.AmountRemaining)
-                .ThenBy(m => m.Priority)
-                .ThenBy(m => m.Id)
-                .Select(m => SeaMonsterMapper.ToDto(m))
-                .ToList()
+            Items = items,
+            CrewId = membership.CrewId
         };
     }
 }
@@ -101,6 +106,7 @@ public class FindSeaMonsterTargetsQueryHandler(
     ICrewMembershipRepository membershipRepository,
     ISeaMonsterRepository seaMonsters,
     IEmergencyRequestRepository emergencies,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<FindSeaMonsterTargetsQuery, SeaMonsterListResponse>
 {
     public async Task<SeaMonsterListResponse> Handle(FindSeaMonsterTargetsQuery request, CancellationToken cancellationToken)
@@ -133,12 +139,14 @@ public class FindSeaMonsterTargetsQueryHandler(
         var ranked = SeaMonsterTargeting.RankAndCover(monsters, request.Amount)
             .Select(m => SeaMonsterMapper.ToDto(m))
             .ToList();
+        await SeaMonsterEncryption.AttachAsync(crypto, ranked, currentUser.UserId.Value, membership.CrewId, cancellationToken);
 
         return new SeaMonsterListResponse
         {
             Success = true,
-            Message = ranked.Count == 0 ? "No active monsters found." : "Targets found.",
-            Items = ranked
+            Message = ranked.Count == 0 ? "No active monsters or treasure maps found." : "Targets found.",
+            Items = ranked,
+            CrewId = membership.CrewId
         };
     }
 }
@@ -147,7 +155,9 @@ public record CreateSeaMonsterCommand(CreateSeaMonsterRequest Body) : IRequest<S
 
 public class CreateSeaMonsterCommandHandler(
     ICurrentUserService currentUser,
+    ICrewMembershipRepository membershipRepository,
     ISeaMonsterRepository seaMonsters,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<CreateSeaMonsterCommand, SeaMonsterResponse>
 {
     public async Task<SeaMonsterResponse> Handle(CreateSeaMonsterCommand request, CancellationToken cancellationToken)
@@ -158,10 +168,17 @@ public class CreateSeaMonsterCommandHandler(
         }
 
         var body = request.Body;
-        var nameError = SeaMonsterValidation.ValidateName(body.Name);
-        if (nameError != null)
+        if (!Enum.IsDefined(body.Kind))
         {
-            return Fail(nameError);
+            return Fail("Kind is invalid.");
+        }
+
+        var isTreasureMap = body.Kind == SeaMonsterKind.TreasureMap;
+        var membership = await membershipRepository.GetActiveMembershipAsync(currentUser.UserId.Value, cancellationToken);
+        var encryptionError = SeaMonsterEncryption.Validate(body.Encrypted, membership?.CrewId);
+        if (encryptionError != null)
+        {
+            return Fail(encryptionError);
         }
 
         var neededError = SeaMonsterValidation.ValidateAmountNeeded(body.AmountNeeded);
@@ -170,7 +187,9 @@ public class CreateSeaMonsterCommandHandler(
             return Fail(neededError);
         }
 
-        var minimum = SeaMonsterValidation.NormalizeMinimum(body.MinimumMonthlyPayment, out var minimumError);
+        var minimum = SeaMonsterValidation.NormalizeMinimum(
+            isTreasureMap ? null : body.MinimumMonthlyPayment,
+            out var minimumError);
         if (minimumError != null)
         {
             return Fail(minimumError);
@@ -182,12 +201,6 @@ public class CreateSeaMonsterCommandHandler(
             return Fail(lootError);
         }
 
-        var descriptionError = SeaMonsterValidation.ValidateDescription(body.Description);
-        if (descriptionError != null)
-        {
-            return Fail(descriptionError);
-        }
-
         var userId = currentUser.UserId.Value;
         int priority;
         if (body.Priority is int requestedPriority)
@@ -197,7 +210,7 @@ public class CreateSeaMonsterCommandHandler(
                 return Fail("Priority must be an integer greater than 0.");
             }
 
-            if (await seaMonsters.ActivePriorityTakenAsync(userId, requestedPriority, null, cancellationToken))
+            if (await seaMonsters.ActivePriorityTakenAsync(userId, body.Kind, requestedPriority, null, cancellationToken))
             {
                 return Fail("A duplicate priority is refused.");
             }
@@ -206,15 +219,15 @@ public class CreateSeaMonsterCommandHandler(
         }
         else
         {
-            priority = await seaMonsters.NextActivePriorityAsync(userId, cancellationToken);
+            priority = await seaMonsters.NextActivePriorityAsync(userId, body.Kind, cancellationToken);
         }
 
         var now = DateTime.UtcNow;
         var monster = new SeaMonster
         {
             UserId = userId,
-            Name = body.Name!.Trim(),
-            Description = SeaMonsterValidation.NormalizeDescription(body.Description),
+            Kind = body.Kind,
+            HasEncryptedContent = true,
             AmountNeeded = body.AmountNeeded,
             AmountRemaining = body.AmountNeeded,
             MinimumMonthlyPayment = minimum,
@@ -225,21 +238,30 @@ public class CreateSeaMonsterCommandHandler(
         };
         await seaMonsters.AddAsync(monster, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Ok(monster, "Monster created.");
+        await SeaMonsterEncryption.StoreAsync(crypto, monster, body.Encrypted!, membership?.CrewId, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var dto = SeaMonsterMapper.ToDto(monster);
+        await SeaMonsterEncryption.AttachAsync(crypto, [dto], userId, membership?.CrewId, cancellationToken);
+        return new SeaMonsterResponse
+        {
+            Success = true,
+            Message = isTreasureMap ? "Treasure map charted." : "Monster created.",
+            Monster = dto
+        };
     }
 
     private static SeaMonsterResponse Fail(string message) =>
         new() { Success = false, Message = message };
-
-    private static SeaMonsterResponse Ok(SeaMonster monster, string message) =>
-        new() { Success = true, Message = message, Monster = SeaMonsterMapper.ToDto(monster) };
 }
 
 public record UpdateSeaMonsterCommand(int Id, JsonObject Body) : IRequest<SeaMonsterResponse>;
 
 public class UpdateSeaMonsterCommandHandler(
     ICurrentUserService currentUser,
+    ICrewMembershipRepository membershipRepository,
     ISeaMonsterRepository seaMonsters,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<UpdateSeaMonsterCommand, SeaMonsterResponse>
 {
     public async Task<SeaMonsterResponse> Handle(UpdateSeaMonsterCommand request, CancellationToken cancellationToken)
@@ -255,49 +277,44 @@ public class UpdateSeaMonsterCommandHandler(
             return Fail("Monster not found.");
         }
 
-        if (monster.IsVanquished)
-        {
-            return Fail("A vanquished monster cannot be edited.");
-        }
-
         var body = request.Body;
         if (body is null)
         {
             return Fail("Request body is required.");
         }
 
-        if (TryRead(body, "name", out var nameNode))
+        if (TryRead(body, "name", out _) || TryRead(body, "description", out _))
         {
-            var name = nameNode?.GetValueKind() == JsonValueKind.String ? nameNode.GetValue<string>() : null;
-            var nameError = SeaMonsterValidation.ValidateName(name);
-            if (nameError != null)
-            {
-                return Fail(nameError);
-            }
-
-            monster.Name = name!.Trim();
+            return Fail("Name and description must be sent encrypted.");
         }
 
-        if (TryRead(body, "description", out var descriptionNode))
+        // Re-encrypting (legacy plaintext migration or crew change) is allowed after vanquishing.
+        var encryptionOnly = body.Count == 1 && TryRead(body, "encrypted", out _);
+        if (monster.IsVanquished && !encryptionOnly)
         {
-            string? description = null;
-            if (descriptionNode != null && descriptionNode.GetValueKind() != JsonValueKind.Null)
-            {
-                if (descriptionNode.GetValueKind() != JsonValueKind.String)
-                {
-                    return Fail("Description must be text.");
-                }
+            return Fail(monster.Kind == SeaMonsterKind.TreasureMap
+                ? "A claimed treasure map cannot be edited."
+                : "A vanquished monster cannot be edited.");
+        }
 
-                description = descriptionNode.GetValue<string>();
+        var membership = await membershipRepository.GetActiveMembershipAsync(monster.UserId, cancellationToken);
+        SeaMonsterEncryptedContentRequest? encrypted = null;
+        if (TryRead(body, "encrypted", out var encryptedNode))
+        {
+            try
+            {
+                encrypted = encryptedNode?.Deserialize<SeaMonsterEncryptedContentRequest>(JsonSerializerOptions.Web);
+            }
+            catch (JsonException)
+            {
+                return Fail("Encrypted content is invalid.");
             }
 
-            var descriptionError = SeaMonsterValidation.ValidateDescription(description);
-            if (descriptionError != null)
+            var encryptionError = SeaMonsterEncryption.Validate(encrypted, membership?.CrewId);
+            if (encryptionError != null)
             {
-                return Fail(descriptionError);
+                return Fail(encryptionError);
             }
-
-            monster.Description = SeaMonsterValidation.NormalizeDescription(description);
         }
 
         decimal? nextNeeded = null;
@@ -354,7 +371,7 @@ public class UpdateSeaMonsterCommandHandler(
             }
 
             if (priority != monster.Priority
-                && await seaMonsters.ActivePriorityTakenAsync(monster.UserId, priority, monster.Id, cancellationToken))
+                && await seaMonsters.ActivePriorityTakenAsync(monster.UserId, monster.Kind, priority, monster.Id, cancellationToken))
             {
                 return Fail("A duplicate priority is refused.");
             }
@@ -364,7 +381,11 @@ public class UpdateSeaMonsterCommandHandler(
 
         if (TryRead(body, "minimumMonthlyPayment", out var minimumNode))
         {
-            if (minimumNode == null || minimumNode.GetValueKind() == JsonValueKind.Null)
+            if (monster.Kind == SeaMonsterKind.TreasureMap)
+            {
+                monster.MinimumMonthlyPayment = null;
+            }
+            else if (minimumNode == null || minimumNode.GetValueKind() == JsonValueKind.Null)
             {
                 monster.MinimumMonthlyPayment = null;
             }
@@ -428,13 +449,25 @@ public class UpdateSeaMonsterCommandHandler(
 
         monster.AmountNeeded = neededValue;
         monster.AmountRemaining = remainingValue;
-        if (monster.AmountRemaining == 0)
+        if (monster.AmountRemaining == 0 && !monster.IsVanquished)
         {
             SeaMonsterMath.Vanquish(monster, DateTime.UtcNow);
         }
 
+        if (encrypted != null)
+        {
+            await SeaMonsterEncryption.StoreAsync(crypto, monster, encrypted, membership?.CrewId, cancellationToken);
+        }
+
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Ok(monster, "Monster updated.");
+        var dto = SeaMonsterMapper.ToDto(monster);
+        await SeaMonsterEncryption.AttachAsync(crypto, [dto], monster.UserId, membership?.CrewId, cancellationToken);
+        return new SeaMonsterResponse
+        {
+            Success = true,
+            Message = $"{SeaMonsterMapper.Noun(monster.Kind)} updated.",
+            Monster = dto
+        };
     }
 
     private static bool TryRead(JsonObject body, string camel, out JsonNode? node)
@@ -499,9 +532,6 @@ public class UpdateSeaMonsterCommandHandler(
 
     private static SeaMonsterResponse Fail(string message) =>
         new() { Success = false, Message = message };
-
-    private static SeaMonsterResponse Ok(SeaMonster monster, string message) =>
-        new() { Success = true, Message = message, Monster = SeaMonsterMapper.ToDto(monster) };
 }
 
 public record AttackSeaMonsterCommand(int MonsterId, decimal Amount, int? CrewPaymentPlatformId)
@@ -513,6 +543,7 @@ public class AttackSeaMonsterCommandHandler(
     ISeaMonsterRepository seaMonsters,
     IGiftRepository gifts,
     ICrewPaymentPlatformRepository crewPaymentPlatformRepository,
+    ICryptoRepository crypto,
     IUnitOfWork unitOfWork) : IRequestHandler<AttackSeaMonsterCommand, SeaMonsterAttackResponse>
 {
     public async Task<SeaMonsterAttackResponse> Handle(AttackSeaMonsterCommand request, CancellationToken cancellationToken)
@@ -547,9 +578,12 @@ public class AttackSeaMonsterCommandHandler(
             return Fail("Attack was rejected.");
         }
 
+        var isTreasureMap = monster.Kind == SeaMonsterKind.TreasureMap;
         if (request.Amount > monster.AmountRemaining)
         {
-            return Fail("Attack amount cannot exceed the monster's remaining health.");
+            return Fail(isTreasureMap
+                ? "Voyage amount cannot exceed what the treasure map still needs."
+                : "Attack amount cannot exceed the monster's remaining health.");
         }
 
         var isSelfAttack = monster.UserId == attackerId;
@@ -557,7 +591,9 @@ public class AttackSeaMonsterCommandHandler(
         {
             if (!request.CrewPaymentPlatformId.HasValue)
             {
-                return Fail("A payment platform is required to attack another crewmate's monster.");
+                return Fail(isTreasureMap
+                    ? "A payment platform is required to voyage toward another crewmate's treasure map."
+                    : "A payment platform is required to attack another crewmate's monster.");
             }
 
             if (!await crewPaymentPlatformRepository.ExistsForCrewAsync(
@@ -602,23 +638,26 @@ public class AttackSeaMonsterCommandHandler(
         {
             GiftId = gift.Id,
             MonsterId = monster.Id,
-            Name = monster.Name,
             Amount = request.Amount,
             CreatedAt = DateTime.UtcNow
         };
         await seaMonsters.AddAttackAsync(attack, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var monsterDto = SeaMonsterMapper.ToDto(monster);
+        await SeaMonsterEncryption.AttachAsync(crypto, [monsterDto], attackerId, membership.CrewId, cancellationToken);
         return new SeaMonsterAttackResponse
         {
             Success = true,
-            Message = isSelfAttack ? "Progress recorded." : "Monster attacked.",
-            Monster = SeaMonsterMapper.ToDto(monster),
+            Message = isSelfAttack ? "Progress recorded." : isTreasureMap ? "Voyage recorded." : "Monster attacked.",
+            Monster = monsterDto,
             GiftId = gift.Id,
             Attack = new SeaMonsterAttackDto
             {
                 MonsterId = monster.Id,
-                Name = attack.Name,
+                Kind = monster.Kind,
+                Name = monsterDto.Name,
+                EncryptedContent = monsterDto.EncryptedContent,
                 Amount = attack.Amount
             }
         };
@@ -630,38 +669,6 @@ public class AttackSeaMonsterCommandHandler(
 
 file static class SeaMonsterValidation
 {
-    public const int DescriptionMaxLength = 2000;
-
-    public static string? ValidateName(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return "Name is required.";
-        }
-
-        return null;
-    }
-
-    public static string? ValidateDescription(string? description)
-    {
-        if (description != null && description.Length > DescriptionMaxLength)
-        {
-            return $"Description cannot exceed {DescriptionMaxLength} characters.";
-        }
-
-        return null;
-    }
-
-    public static string? NormalizeDescription(string? description)
-    {
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            return null;
-        }
-
-        return description.Trim();
-    }
-
     public static string? ValidateAmountNeeded(decimal amountNeeded)
     {
         var moneyError = SeaMonsterMath.MoneyError(amountNeeded, "Amount needed");

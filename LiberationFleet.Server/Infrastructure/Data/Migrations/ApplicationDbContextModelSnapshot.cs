@@ -4087,6 +4087,11 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<bool>("HasEncryptedContent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsEmergency")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -4094,6 +4099,11 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
 
                     b.Property<bool>("IsVanquished")
                         .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<decimal?>("MinimumMonthlyPayment")
                         .HasPrecision(18, 2)

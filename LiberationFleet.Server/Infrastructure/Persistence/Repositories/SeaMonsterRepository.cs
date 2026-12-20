@@ -1,6 +1,7 @@
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.SeaMonsters;
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 using LiberationFleet.Server.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,21 +37,26 @@ public class SeaMonsterRepository : ISeaMonsterRepository
 
     public Task<bool> ActivePriorityTakenAsync(
         int userId,
+        SeaMonsterKind kind,
         int priority,
         int? exceptMonsterId,
         CancellationToken cancellationToken = default) =>
         _context.SeaMonsters.AnyAsync(
             m => m.UserId == userId
+                && m.Kind == kind
                 && !m.IsVanquished
                 && m.Priority == priority
                 && (exceptMonsterId == null || m.Id != exceptMonsterId),
             cancellationToken);
 
-    public async Task<int> NextActivePriorityAsync(int userId, CancellationToken cancellationToken = default)
+    public async Task<int> NextActivePriorityAsync(
+        int userId,
+        SeaMonsterKind kind,
+        CancellationToken cancellationToken = default)
     {
         var max = await _context.SeaMonsters
             .AsNoTracking()
-            .Where(m => m.UserId == userId && !m.IsVanquished)
+            .Where(m => m.UserId == userId && m.Kind == kind && !m.IsVanquished)
             .Select(m => (int?)m.Priority)
             .MaxAsync(cancellationToken);
         return (max ?? 0) + 1;
@@ -69,7 +75,8 @@ public class SeaMonsterRepository : ISeaMonsterRepository
             .Select(a => new SeaMonsterAttackDto
             {
                 MonsterId = a.MonsterId,
-                Name = a.Name,
+                Kind = a.Monster.Kind,
+                Name = a.Monster.HasEncryptedContent ? string.Empty : a.Monster.Name,
                 Amount = a.Amount
             })
             .ToListAsync(cancellationToken);
@@ -105,7 +112,7 @@ public class SeaMonsterRepository : ISeaMonsterRepository
 
         var monsters = await _context.SeaMonsters
             .AsNoTracking()
-            .Where(m => memberIds.Contains(m.UserId))
+            .Where(m => memberIds.Contains(m.UserId) && m.Kind == SeaMonsterKind.SeaMonster)
             .Select(m => new { m.IsVanquished, m.MonthlyLootAmount })
             .ToListAsync(cancellationToken);
 
@@ -116,7 +123,7 @@ public class SeaMonsterRepository : ISeaMonsterRepository
     {
         var monsters = await _context.SeaMonsters
             .AsNoTracking()
-            .Where(m => m.UserId == userId)
+            .Where(m => m.UserId == userId && m.Kind == SeaMonsterKind.SeaMonster)
             .Select(m => new { m.IsVanquished, m.MonthlyLootAmount })
             .ToListAsync(cancellationToken);
 

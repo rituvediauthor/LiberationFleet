@@ -87,8 +87,21 @@
   color: var(--lf-color-text-muted);
 }
 
-.fallible-legal .fallible-link {
+.fallible-legal .fallible-link,
+.fallible-org-line .fallible-link {
   font-size: 11px;
+}
+
+.fallible-org-line {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--lf-color-text-muted);
+  text-align: center;
+}
+
+.fallible-legal + .fallible-org-line {
+  margin-top: 6px;
 }
 
 .fallible-donate {

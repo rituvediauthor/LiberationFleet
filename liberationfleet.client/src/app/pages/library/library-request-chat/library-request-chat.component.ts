@@ -385,7 +385,6 @@ export class LibraryRequestChatComponent implements OnInit, AfterViewInit, OnDes
 
     const oldestId = this.messages[0].id;
     const scrollEl = this.messageScroll?.nativeElement;
-    const previousHeight = scrollEl?.scrollHeight ?? 0;
 
     this.loadingOlder = true;
     this.libraryService.getRequestMessages(this.requestId, {
@@ -401,10 +400,13 @@ export class LibraryRequestChatComponent implements OnInit, AfterViewInit, OnDes
 
           this.hasMore = response.hasMore;
           const older = await this.libraryCrypto.decryptRequestMessages(response.items, this.crewId);
+          // Measure after decrypt: the user keeps scrolling while the page is in flight.
+          const previousHeight = scrollEl?.scrollHeight ?? 0;
+          const previousTop = scrollEl?.scrollTop ?? 0;
           this.messages = [...older, ...this.messages];
           setTimeout(() => {
             if (scrollEl) {
-              scrollEl.scrollTop = scrollEl.scrollHeight - previousHeight;
+              scrollEl.scrollTop = previousTop + (scrollEl.scrollHeight - previousHeight);
             }
             this.setupLazyLoadObserver();
           }, 0);

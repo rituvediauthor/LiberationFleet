@@ -25,5 +25,9 @@ public enum EncryptedContentType
     LibraryMaintenanceRecord = 18,
     ProfileAvatar = 19,
     GiftComment = 20,
-    LibraryTask = 21
+    LibraryTask = 21,
+    /// <summary>Sea monster / treasure map name + description under the owner's current crew key.</summary>
+    SeaMonster = 22,
+    /// <summary>Same payload under the owner's personal content key so it survives crew changes.</summary>
+    SeaMonsterOwnerCopy = 23
 }

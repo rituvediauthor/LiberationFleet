@@ -1,4 +1,5 @@
 import { LibraryRequestListItem, LibraryTaskListItem, LibraryUnitListItem } from './library.model';
+import { SeaMonsterKind } from './sea-monster.model';
 
 export type CrewDashboardPreviewKind = 'forum' | 'chat' | 'gift' | 'library';
 
@@ -94,6 +95,7 @@ export interface AidDashboardPreview {
 
 export interface MonsterDashboardPreviewItem {
   id: number;
+  monsterKind?: SeaMonsterKind;
   name: string;
   combatantDisplayName?: string | null;
   amountNeeded: number;

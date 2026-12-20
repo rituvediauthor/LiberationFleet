@@ -1,47 +1,43 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
+import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
 import { NavigationService } from '../../../services/navigation.service';
 import { SeaMonsterService } from '../../../services/sea-monster.service';
 import {
   SeaMonster,
+  SeaMonsterKind,
   formatMonsterMoney,
-  monsterHealthLabel,
-  monsterHealthPercent,
-  SEA_MONSTER_MANAGE_BASE
+  isTreasureMap,
+  manageBaseFor,
+  routeKind
 } from '../../../models/sea-monster.model';
 
 @Component({
   selector: 'app-sea-monster-vanquished',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
+  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
   template: `
     <app-page-layout [backButton]="backButton">
       <div class="monster-page">
-        <p *ngIf="loading" class="state-text">Loading sea monsters...</p>
+        <p *ngIf="loading" class="state-text">Loading {{ treasure ? 'treasure maps' : 'sea monsters' }}...</p>
         <article class="monster-card" *ngFor="let monster of monsters">
           <p class="monster-name">{{ monster.name }}</p>
-          <div class="monster-hp" role="presentation">
-            <div class="monster-hp-track">
-              <div class="monster-hp-fill" [style.width.%]="hpPercent(monster)"></div>
-            </div>
-            <span class="monster-hp-label">
-              <i class="fa-solid fa-heart" aria-hidden="true"></i>
-              {{ hpLabel(monster) }}
-            </span>
-          </div>
+          <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
           <p class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-            Loot liberated: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+            {{ treasure ? 'Value gained' : 'Loot liberated' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
           </p>
           <p class="monster-meta" *ngIf="monster.vanquishedAt">
-            Vanquished {{ monster.vanquishedAt | date:'mediumDate' }}
+            {{ treasure ? 'Claimed' : 'Vanquished' }} {{ monster.vanquishedAt | date:'mediumDate' }}
           </p>
         </article>
-        <p *ngIf="!loading && !monsters.length" class="state-text">No vanquished sea monsters.</p>
+        <p *ngIf="!loading && !monsters.length" class="state-text">
+          {{ treasure ? 'No claimed treasure yet.' : 'No vanquished sea monsters.' }}
+        </p>
       </div>
     </app-page-layout>
   `,
-  styleUrls: ['../../../styles/monster-health.css'],
   styles: [`
     .monster-page {
       display: flex;
@@ -82,25 +78,21 @@ export class SeaMonsterVanquishedComponent implements OnInit {
 
   private navigation = inject(NavigationService);
   private seaMonsters = inject(SeaMonsterService);
+  private route = inject(ActivatedRoute);
+  readonly kind: SeaMonsterKind = routeKind(this.route.snapshot.data);
+  readonly treasure = this.kind === 'TreasureMap';
 
   ngOnInit() {
-    this.backButton = this.navigation.createBackButton([SEA_MONSTER_MANAGE_BASE]);
+    this.backButton = this.navigation.createBackButton([manageBaseFor(this.kind)]);
     this.seaMonsters.list().subscribe({
       next: result => {
-        this.monsters = (result.items ?? []).filter(monster => monster.isVanquished);
+        this.monsters = (result.items ?? [])
+          .filter(monster => monster.isVanquished && isTreasureMap(monster) === this.treasure);
         this.loading = false;
       },
       error: () => {
         this.loading = false;
       }
     });
-  }
-
-  hpPercent(monster: SeaMonster): number {
-    return monsterHealthPercent(monster.amountNeeded, monster.amountRemaining);
-  }
-
-  hpLabel(monster: SeaMonster): string {
-    return monsterHealthLabel(monster.amountNeeded, monster.amountRemaining);
   }
 }

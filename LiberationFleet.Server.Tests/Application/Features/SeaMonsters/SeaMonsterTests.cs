@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Features.Gifts.Queries.GetNextAid;
@@ -7,6 +8,7 @@ using LiberationFleet.Server.Domain.Enums;
 using LiberationFleet.Server.Infrastructure.Data;
 using LiberationFleet.Server.Infrastructure.Persistence.Repositories;
 using LiberationFleet.Server.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 
 namespace LiberationFleet.Server.Tests.Application.Features.SeaMonsters;
@@ -45,26 +47,28 @@ public class SeaMonsterTests
 
         var created = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = " Kraken ",
+            Encrypted = Enc(null, "kraken"),
             AmountNeeded = 40.5m,
             Priority = 1,
             MinimumMonthlyPayment = 0,
             MonthlyLootAmount = 5,
-            IsEmergency = true,
-            Description = "Credit card"
+            IsEmergency = true
         }), CancellationToken.None);
 
         created.Success.Should().BeTrue();
-        created.Monster!.Name.Should().Be("Kraken");
+        created.Monster!.HasEncryptedContent.Should().BeTrue();
+        created.Monster.Name.Should().BeEmpty();
+        created.Monster.Description.Should().BeNull();
+        created.Monster.OwnerEncryptedContent!.Ciphertext.Should().Be("owner-kraken");
+        created.Monster.EncryptedContent.Should().BeNull();
         created.Monster.AmountRemaining.Should().Be(40.5m);
         created.Monster.MinimumMonthlyPayment.Should().BeNull();
         created.Monster.MonthlyLootAmount.Should().Be(5m);
         created.Monster.IsEmergency.Should().BeTrue();
-        created.Monster.Description.Should().Be("Credit card");
 
         var duplicate = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "Twin",
+            Encrypted = Enc(null),
             AmountNeeded = 10,
             Priority = 1
         }), CancellationToken.None);
@@ -72,7 +76,7 @@ public class SeaMonsterTests
 
         var auto = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "AutoPriority",
+            Encrypted = Enc(null),
             AmountNeeded = 12
         }), CancellationToken.None);
         auto.Success.Should().BeTrue();
@@ -80,7 +84,7 @@ public class SeaMonsterTests
 
         var negative = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "Negative",
+            Encrypted = Enc(null),
             AmountNeeded = 10,
             Priority = 3,
             MinimumMonthlyPayment = -1
@@ -89,11 +93,70 @@ public class SeaMonsterTests
 
         var decimals = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "Decimals",
+            Encrypted = Enc(null),
             AmountNeeded = 10.001m,
             Priority = 3
         }), CancellationToken.None);
         decimals.Success.Should().BeFalse();
+
+        var plaintext = await handler.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            AmountNeeded = 10
+        }), CancellationToken.None);
+        plaintext.Success.Should().BeFalse();
+        plaintext.Message.Should().Be("Encrypted name and description are required.");
+    }
+
+    [Fact]
+    public async Task Encryption_CrewCopyRequiredForCrewKey_StoresOnlyCiphertext_AndScopesPayloadsToViewer()
+    {
+        await using var context = await TestDbContextFactory.CreateSqliteAsync();
+        var ada = await AddUserAsync(context, "enc-ada");
+        var bea = await AddUserAsync(context, "enc-bea");
+        var crew = await AddCrewAsync(context, ada, "Enc Crew", "ENCCREW1");
+        await AddMemberAsync(context, bea, crew);
+
+        var missingCrewCopy = await Create(context, ada.Id).Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Encrypted = Enc(null),
+            AmountNeeded = 10
+        }), CancellationToken.None);
+        missingCrewCopy.Success.Should().BeFalse();
+
+        var wrongCrew = await Create(context, ada.Id).Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Encrypted = Enc(crew.Id + 99),
+            AmountNeeded = 10
+        }), CancellationToken.None);
+        wrongCrew.Success.Should().BeFalse();
+
+        var created = await Create(context, ada.Id).Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Encrypted = Enc(crew.Id, "secret"),
+            AmountNeeded = 10
+        }), CancellationToken.None);
+        created.Success.Should().BeTrue();
+
+        var row = await context.SeaMonsters.AsNoTracking().SingleAsync(m => m.Id == created.Monster!.Id);
+        row.Name.Should().BeEmpty();
+        row.Description.Should().BeNull();
+        row.HasEncryptedContent.Should().BeTrue();
+        var envelopes = await context.EncryptedContentEnvelopes.AsNoTracking()
+            .Where(e => e.ResourceId == row.Id.ToString())
+            .ToListAsync();
+        envelopes.Should().ContainSingle(e => e.ContentType == EncryptedContentType.SeaMonster && e.CrewId == crew.Id);
+        envelopes.Should().ContainSingle(e => e.ContentType == EncryptedContentType.SeaMonsterOwnerCopy && e.CrewId == null);
+
+        var asCrewmate = (await ListCrew(context, bea.Id).Handle(new ListCrewSeaMonstersQuery(), CancellationToken.None))
+            .Items.Single();
+        asCrewmate.EncryptedContent!.Ciphertext.Should().Be("crew-secret");
+        asCrewmate.OwnerEncryptedContent.Should().BeNull();
+        asCrewmate.CrewCopyCrewId.Should().BeNull();
+
+        var asOwner = (await List(context, ada.Id).Handle(new ListSeaMonstersQuery(), CancellationToken.None));
+        asOwner.CrewId.Should().Be(crew.Id);
+        asOwner.Items.Single().OwnerEncryptedContent!.Ciphertext.Should().Be("owner-secret");
+        asOwner.Items.Single().CrewCopyCrewId.Should().Be(crew.Id);
     }
 
     [Fact]
@@ -104,7 +167,7 @@ public class SeaMonsterTests
         var create = Create(context, user.Id);
         var created = await create.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "Serpent",
+            Encrypted = Enc(null, "serpent"),
             AmountNeeded = 30,
             Priority = 4,
             MinimumMonthlyPayment = 12,
@@ -113,11 +176,16 @@ public class SeaMonsterTests
         var id = created.Monster!.Id;
         var update = Update(context, user.Id);
 
-        var renamed = await update.Handle(
+        var plaintextRename = await update.Handle(
             new UpdateSeaMonsterCommand(id, new JsonObject { ["name"] = "Serpent II" }),
             CancellationToken.None);
+        plaintextRename.Success.Should().BeFalse();
+
+        var renamed = await update.Handle(
+            new UpdateSeaMonsterCommand(id, new JsonObject { ["encrypted"] = EncNode(null, "serpent-2") }),
+            CancellationToken.None);
         renamed.Success.Should().BeTrue();
-        renamed.Monster!.Name.Should().Be("Serpent II");
+        renamed.Monster!.OwnerEncryptedContent!.Ciphertext.Should().Be("owner-serpent-2");
         renamed.Monster.MinimumMonthlyPayment.Should().Be(12);
         renamed.Monster.MonthlyLootAmount.Should().Be(8);
         renamed.Monster.Priority.Should().Be(4);
@@ -148,10 +216,16 @@ public class SeaMonsterTests
         vanquished.Monster.VanquishedAt.Should().NotBeNull();
 
         var refused = await update.Handle(
-            new UpdateSeaMonsterCommand(id, new JsonObject { ["name"] = "Nope" }),
+            new UpdateSeaMonsterCommand(id, new JsonObject { ["priority"] = 7 }),
             CancellationToken.None);
         refused.Success.Should().BeFalse();
         refused.Message.Should().Be("A vanquished monster cannot be edited.");
+
+        var rekeyed = await update.Handle(
+            new UpdateSeaMonsterCommand(id, new JsonObject { ["encrypted"] = EncNode(null, "rekey") }),
+            CancellationToken.None);
+        rekeyed.Success.Should().BeTrue();
+        rekeyed.Monster!.OwnerEncryptedContent!.Ciphertext.Should().Be("owner-rekey");
     }
 
     [Fact]
@@ -169,7 +243,7 @@ public class SeaMonsterTests
 
         var monster = await Create(context, recipient.Id).Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "Kraken",
+            Encrypted = Enc(crew.Id, "kraken"),
             AmountNeeded = 25,
             Priority = 1,
             MonthlyLootAmount = 8
@@ -181,8 +255,11 @@ public class SeaMonsterTests
             CancellationToken.None);
         first.Success.Should().BeTrue();
         first.Monster!.AmountRemaining.Should().Be(15);
-        first.Attack!.Name.Should().Be("Kraken");
+        first.Attack!.Name.Should().BeEmpty();
+        first.Attack.EncryptedContent!.Ciphertext.Should().Be("crew-kraken");
         first.GiftId.Should().NotBeNull();
+        (await context.SeaMonsterAttacks.AsNoTracking().SingleAsync(a => a.GiftId == first.GiftId))
+            .Name.Should().BeEmpty();
 
         var gift = await context.Gifts.FindAsync(first.GiftId!.Value);
         gift.Should().NotBeNull();
@@ -204,7 +281,7 @@ public class SeaMonsterTests
 
         var own = await Create(context, giver.Id).Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
         {
-            Name = "MyDebt",
+            Encrypted = Enc(crew.Id),
             AmountNeeded = 40
         }), CancellationToken.None);
         var selfAttack = await Attack(context, giver.Id).Handle(
@@ -240,6 +317,7 @@ public class SeaMonsterTests
                 new CrewMembershipRepository(context),
                 Repo(context),
                 new EmergencyRequestRepository(context),
+                Crypto(context),
                 context)
             .Handle(new FindSeaMonsterTargetsQuery(10), CancellationToken.None);
 
@@ -345,13 +423,112 @@ public class SeaMonsterTests
         ranked.Select(m => m.Name).Should().Equal("Emerg", "Looty");
     }
 
+    [Fact]
+    public async Task TreasureMap_DropsMinimum_HasOwnPriorities_AndIsExcludedFromWealth()
+    {
+        await using var context = await TestDbContextFactory.CreateSqliteAsync();
+        var user = await AddUserAsync(context, "mapper");
+        var crew = await AddCrewAsync(context, user, "Map Crew", "MAPCREW1");
+        var create = Create(context, user.Id);
+
+        var monster = await create.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Encrypted = Enc(crew.Id),
+            AmountNeeded = 50,
+            Priority = 1,
+            MonthlyLootAmount = 4
+        }), CancellationToken.None);
+        var map = await create.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Kind = SeaMonsterKind.TreasureMap,
+            Encrypted = Enc(crew.Id),
+            AmountNeeded = 30,
+            Priority = 1,
+            MinimumMonthlyPayment = 10,
+            MonthlyLootAmount = 25
+        }), CancellationToken.None);
+
+        monster.Success.Should().BeTrue();
+        map.Success.Should().BeTrue();
+        map.Message.Should().Be("Treasure map charted.");
+        map.Monster!.Kind.Should().Be(SeaMonsterKind.TreasureMap);
+        map.Monster.MinimumMonthlyPayment.Should().BeNull();
+        map.Monster.MonthlyLootAmount.Should().Be(25m);
+
+        var autoMap = await create.Handle(new CreateSeaMonsterCommand(new CreateSeaMonsterRequest
+        {
+            Kind = SeaMonsterKind.TreasureMap,
+            Encrypted = Enc(crew.Id),
+            AmountNeeded = 5
+        }), CancellationToken.None);
+        autoMap.Monster!.Priority.Should().Be(2);
+
+        var updated = await Update(context, user.Id).Handle(
+            new UpdateSeaMonsterCommand(map.Monster.Id, new JsonObject { ["minimumMonthlyPayment"] = 9 }),
+            CancellationToken.None);
+        updated.Monster!.MinimumMonthlyPayment.Should().BeNull();
+        updated.Message.Should().Be("Treasure map updated.");
+
+        var wealth = await Repo(context).WealthForCrewAsync(crew.Id);
+        wealth.MonsterCount.Should().Be(1);
+        wealth.CaptiveWealth.Should().Be(4m);
+    }
+
+    [Fact]
+    public async Task ListCrew_MixesKindsInSearchRankOrder_AndVoyageWording()
+    {
+        await using var context = await TestDbContextFactory.CreateSqliteAsync();
+        var ada = await AddUserAsync(context, "ada4");
+        var bea = await AddUserAsync(context, "bea4");
+        var crew = await AddCrewAsync(context, ada, "Mix Crew", "MIXCREW1");
+        await AddMemberAsync(context, bea, crew);
+        var platform = new CrewPaymentPlatform { CrewId = crew.Id, Name = "Cash" };
+        context.CrewPaymentPlatforms.Add(platform);
+        var map = Monster(bea, "Garden", 500, 500, 1, loot: 30m);
+        map.Kind = SeaMonsterKind.TreasureMap;
+        context.SeaMonsters.AddRange(
+            Monster(ada, "Small", 5, 5, 1),
+            map,
+            Monster(bea, "Emergency", 900, 900, 2, emergency: true));
+        await context.SaveChangesAsync();
+
+        var result = await ListCrew(context, ada.Id)
+            .Handle(new ListCrewSeaMonstersQuery(), CancellationToken.None);
+
+        result.Items.Select(i => i.Name).Should().Equal("Emergency", "Garden", "Small");
+        result.Items[1].Kind.Should().Be(SeaMonsterKind.TreasureMap);
+
+        var voyage = await Attack(context, ada.Id).Handle(
+            new AttackSeaMonsterCommand(map.Id, 50, platform.Id),
+            CancellationToken.None);
+        voyage.Success.Should().BeTrue();
+        voyage.Message.Should().Be("Voyage recorded.");
+        voyage.Attack!.Kind.Should().Be(SeaMonsterKind.TreasureMap);
+        voyage.Monster!.AmountRemaining.Should().Be(450);
+        (await Repo(context).ListAttacksForGiftAsync(voyage.GiftId!.Value))
+            .Single().Kind.Should().Be(SeaMonsterKind.TreasureMap);
+    }
+
     private static SeaMonsterRepository Repo(ApplicationDbContext context) => new(context);
 
+    private static CryptoRepository Crypto(ApplicationDbContext context) => new(context);
+
+    private static SeaMonsterEncryptedContentRequest Enc(int? crewId, string tag = "x") => new()
+    {
+        OwnerCopy = new SeaMonsterEncryptedContentDto { KeyVersion = 1, Nonce = "n-own", Ciphertext = $"owner-{tag}" },
+        CrewCopy = crewId is null
+            ? null
+            : new SeaMonsterEncryptedContentDto { CrewId = crewId, KeyVersion = 2, Nonce = "n-crew", Ciphertext = $"crew-{tag}" }
+    };
+
+    private static JsonObject EncNode(int? crewId, string tag) =>
+        (JsonObject)JsonSerializer.SerializeToNode(Enc(crewId, tag), JsonSerializerOptions.Web)!;
+
     private static CreateSeaMonsterCommandHandler Create(ApplicationDbContext context, int userId) =>
-        new(User(userId), Repo(context), context);
+        new(User(userId), new CrewMembershipRepository(context), Repo(context), Crypto(context), context);
 
     private static UpdateSeaMonsterCommandHandler Update(ApplicationDbContext context, int userId) =>
-        new(User(userId), Repo(context), context);
+        new(User(userId), new CrewMembershipRepository(context), Repo(context), Crypto(context), context);
 
     private static ListSeaMonstersQueryHandler List(ApplicationDbContext context, int userId) =>
         new(
@@ -359,6 +536,16 @@ public class SeaMonsterTests
             new CrewMembershipRepository(context),
             Repo(context),
             new EmergencyRequestRepository(context),
+            Crypto(context),
+            context);
+
+    private static ListCrewSeaMonstersQueryHandler ListCrew(ApplicationDbContext context, int userId) =>
+        new(
+            User(userId),
+            new CrewMembershipRepository(context),
+            Repo(context),
+            new EmergencyRequestRepository(context),
+            Crypto(context),
             context);
 
     private static AttackSeaMonsterCommandHandler Attack(ApplicationDbContext context, int userId) =>
@@ -368,6 +555,7 @@ public class SeaMonsterTests
             Repo(context),
             new GiftRepository(context),
             new CrewPaymentPlatformRepository(context),
+            Crypto(context),
             context);
 
     private static ICurrentUserService User(int userId) =>

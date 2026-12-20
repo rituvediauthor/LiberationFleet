@@ -79,7 +79,9 @@ public enum EncryptedContentTypeDto
     LibraryMaintenanceRecord = 18,
     ProfileAvatar = 19,
     GiftComment = 20,
-    LibraryTask = 21
+    LibraryTask = 21,
+    SeaMonster = 22,
+    SeaMonsterOwnerCopy = 23
 }
 
 public class CryptoOperationResponse

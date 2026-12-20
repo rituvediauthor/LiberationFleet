@@ -13,8 +13,19 @@
 }
 
 .monster-hp-fill {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   height: 100%;
   background: #3d9a56;
+}
+
+/* Rides the fill's leading edge; at 0% it overflows left and the track clips it. */
+.monster-hp-direction {
+  flex-shrink: 0;
+  margin-right: 6px;
+  font-size: 12px;
+  color: #2c7540;
 }
 
 .monster-hp-label {

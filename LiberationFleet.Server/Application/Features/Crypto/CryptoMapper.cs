@@ -85,6 +85,8 @@ public static class CryptoMapper
         EncryptedContentTypeDto.ProfileAvatar => EncryptedContentType.ProfileAvatar,
         EncryptedContentTypeDto.GiftComment => EncryptedContentType.GiftComment,
         EncryptedContentTypeDto.LibraryTask => EncryptedContentType.LibraryTask,
+        EncryptedContentTypeDto.SeaMonster => EncryptedContentType.SeaMonster,
+        EncryptedContentTypeDto.SeaMonsterOwnerCopy => EncryptedContentType.SeaMonsterOwnerCopy,
         _ => EncryptedContentType.GiftLogEntry
     };
 
@@ -110,6 +112,8 @@ public static class CryptoMapper
         EncryptedContentType.ProfileAvatar => EncryptedContentTypeDto.ProfileAvatar,
         EncryptedContentType.GiftComment => EncryptedContentTypeDto.GiftComment,
         EncryptedContentType.LibraryTask => EncryptedContentTypeDto.LibraryTask,
+        EncryptedContentType.SeaMonster => EncryptedContentTypeDto.SeaMonster,
+        EncryptedContentType.SeaMonsterOwnerCopy => EncryptedContentTypeDto.SeaMonsterOwnerCopy,
         _ => EncryptedContentTypeDto.GiftLogEntry
     };
 }

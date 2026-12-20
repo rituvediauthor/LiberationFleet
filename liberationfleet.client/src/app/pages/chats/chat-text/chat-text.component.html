@@ -12,7 +12,7 @@
       <article
         #messageItem
         class="message-bubble"
-        *ngFor="let message of messages"
+        *ngFor="let message of messages; trackBy: trackByMessageId"
         [lfNotificationTarget]="message.id"
         [lfNotificationPrefix]="notifyPrefix"
         [lfHighlightId]="highlightId"
