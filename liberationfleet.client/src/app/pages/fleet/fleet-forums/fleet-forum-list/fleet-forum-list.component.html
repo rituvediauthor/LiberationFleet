@@ -11,6 +11,8 @@
       <span *ngIf="!refreshing && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
     </div>
 
+    <app-upcoming-events-widget scope="fleet" [spaceId]="fleetId" (open)="openEvent($event)"></app-upcoming-events-widget>
+
     <p *ngIf="loading" class="state-text">Loading...</p>
     <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
     <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">No posts yet.</p>
@@ -44,6 +46,10 @@
                 <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
               </span>
               <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
+              <span *ngIf="item.eventStartsAt" class="card-event">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                Event · {{ eventStartLabel(item.eventStartsAt) }}
+              </span>
             </button>
           </div>
 
@@ -154,6 +160,10 @@
                 <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
               </span>
               <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
+              <span *ngIf="item.eventStartsAt" class="card-event">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                Event · {{ eventStartLabel(item.eventStartsAt) }}
+              </span>
             </button>
           </div>
 

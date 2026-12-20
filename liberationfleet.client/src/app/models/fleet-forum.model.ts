@@ -20,6 +20,10 @@ export interface FleetForumListItem {
   likeCount?: number;
   likedByCurrentUser?: boolean;
   commentCount?: number;
+  /** UTC ISO start time when the post is an event. */
+  eventStartsAt?: string | null;
+  attendeeCount?: number;
+  isAttending?: boolean;
 }
 
 export interface FleetForumComment {
@@ -54,6 +58,7 @@ export interface FleetForumPost extends FleetForumListItem {
   createdAt: string;
   canEdit: boolean;
   canDelete: boolean;
+  myReminderMinutesBefore?: number | null;
   description?: string | null;
   attachments?: ProposalAttachment[];
   resolvedAttachments?: ResolvedAttachment[];
@@ -96,10 +101,13 @@ export interface CreateFleetForumRequest extends EncryptedFleetForumSend {
   isAdultContent: boolean;
   mentionedUserIds?: number[];
   notificationPreview?: string | null;
+  eventStartsAt?: string | null;
 }
 
 export interface UpdateFleetForumRequest extends EncryptedFleetForumSend {
   mentionedUserIds?: number[];
+  /** Null turns an event back into a regular post. */
+  eventStartsAt: string | null;
 }
 
 export interface CreateFleetForumCommentRequest extends EncryptedFleetForumSend {

@@ -1,0 +1,98 @@
+<section class="event-panel" [class.past]="!isUpcoming" aria-label="Event">
+  <div class="event-when">
+    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+    <div>
+      <span class="event-label">{{ isUpcoming ? 'Event' : 'Past event' }}</span>
+      <p class="event-start">{{ startLabel }}</p>
+    </div>
+  </div>
+
+  <div class="event-attendance">
+    <label class="attending-toggle" *ngIf="isUpcoming">
+      <input
+        type="checkbox"
+        [checked]="isAttending"
+        [disabled]="savingAttendance"
+        (change)="toggleAttending($event)" />
+      <span>Attending</span>
+    </label>
+    <span class="attendee-count">
+      {{ attendeeLabel }}
+      <button
+        *ngIf="attendeeCount > 0"
+        type="button"
+        class="link-btn"
+        (click)="openAttendees()">
+        View
+      </button>
+    </span>
+  </div>
+
+  <div class="event-reminder" *ngIf="isUpcoming">
+    <ng-container *ngIf="!editingReminder; else reminderForm">
+      <span class="reminder-status">
+        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+        <ng-container *ngIf="reminderLabel; else noReminder">Reminder: {{ reminderLabel }}</ng-container>
+        <ng-template #noReminder>No reminder set</ng-template>
+      </span>
+      <span class="reminder-actions">
+        <button type="button" class="link-btn" (click)="startReminderEdit()">
+          {{ reminderLabel ? 'Change' : 'Set reminder' }}
+        </button>
+        <button
+          *ngIf="reminderLabel"
+          type="button"
+          class="link-btn"
+          [disabled]="savingReminder"
+          (click)="removeReminder()">
+          Remove
+        </button>
+      </span>
+    </ng-container>
+
+    <ng-template #reminderForm>
+      <form class="reminder-form" (ngSubmit)="saveReminder()">
+        <span class="reminder-prompt">Notify me</span>
+        <label class="reminder-input">
+          <input
+            type="number"
+            name="hours"
+            min="0"
+            max="720"
+            inputmode="numeric"
+            aria-label="Hours before the event"
+            [(ngModel)]="reminderHours" />
+          <span>hr</span>
+        </label>
+        <label class="reminder-input">
+          <input
+            type="number"
+            name="minutes"
+            min="0"
+            max="59"
+            inputmode="numeric"
+            aria-label="Minutes before the event"
+            [(ngModel)]="reminderMinutes" />
+          <span>min</span>
+        </label>
+        <span class="reminder-prompt">before</span>
+        <span class="reminder-buttons">
+          <button type="button" class="action-btn secondary" [disabled]="savingReminder" (click)="cancelReminderEdit()">Cancel</button>
+          <button type="submit" class="action-btn primary" [disabled]="savingReminder || !!reminderError">Save</button>
+        </span>
+        <span *ngIf="reminderError" class="reminder-error" role="alert">{{ reminderError }}</span>
+      </form>
+    </ng-template>
+  </div>
+</section>
+
+<app-content-likers-dialog
+  [open]="attendeesOpen"
+  [items]="attendees"
+  [loading]="attendeesLoading"
+  title="Attending"
+  [crewId]="scope === 'crew' ? (spaceId || null) : null"
+  [fleetId]="scope === 'fleet' ? (spaceId || null) : null"
+  [linkScope]="scope"
+  (close)="closeAttendees()">
+</app-content-likers-dialog>

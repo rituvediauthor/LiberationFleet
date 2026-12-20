@@ -37,6 +37,14 @@
         </span>
       </div>
 
+      <app-event-schedule-field
+        [(makeEvent)]="makeEvent"
+        [(startValue)]="eventStartValue"
+        [error]="eventError"
+        (makeEventChange)="updateCreateButton()"
+        (startValueChange)="updateCreateButton()">
+      </app-event-schedule-field>
+
       <app-proposal-attachment-picker
         *ngIf="canAttachFiles"
         [attachments]="attachments"

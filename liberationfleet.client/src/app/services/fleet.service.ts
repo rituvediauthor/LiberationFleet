@@ -401,7 +401,8 @@ export class FleetService {
       keyVersion: body.keyVersion ?? 1,
       isAdultContent: body.isAdultContent ?? false,
       mentionedUserIds: body.mentionedUserIds ?? [],
-      notificationPreview: body.notificationPreview ?? null
+      notificationPreview: body.notificationPreview ?? null,
+      eventStartsAt: body.eventStartsAt ?? null
     });
   }
 
@@ -410,7 +411,8 @@ export class FleetService {
       nonce: body.nonce,
       ciphertext: body.ciphertext,
       keyVersion: body.keyVersion ?? 1,
-      mentionedUserIds: body.mentionedUserIds ?? []
+      mentionedUserIds: body.mentionedUserIds ?? [],
+      eventStartsAt: body.eventStartsAt
     });
   }
 

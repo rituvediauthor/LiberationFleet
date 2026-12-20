@@ -33,6 +33,10 @@ export interface DiscussionListItem {
   likeCount?: number;
   likedByCurrentUser?: boolean;
   commentCount?: number;
+  /** UTC ISO start time when the post is an event. */
+  eventStartsAt?: string | null;
+  attendeeCount?: number;
+  isAttending?: boolean;
 }
 
 export interface DiscussionComment {
@@ -67,6 +71,7 @@ export interface DiscussionDetail extends DiscussionListItem {
   createdAt: Date;
   canEdit: boolean;
   canDelete: boolean;
+  myReminderMinutesBefore?: number | null;
   description?: string;
   attachments?: ProposalAttachment[];
   resolvedAttachments?: ResolvedAttachment[];

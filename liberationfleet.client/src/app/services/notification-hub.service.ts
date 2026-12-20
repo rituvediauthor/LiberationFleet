@@ -372,7 +372,9 @@ export class NotificationHubService implements OnDestroy {
       62: 'IntermediaryGift',
       63: 'FleetGiftReceivedByMe',
       64: 'FleetIntermediaryGift',
-      65: 'LibraryTaskCompletionSubmitted'
+      65: 'LibraryTaskCompletionSubmitted',
+      66: 'ForumEventReminder',
+      67: 'FleetForumEventReminder'
     };
     return map[value] ?? String(value);
   }

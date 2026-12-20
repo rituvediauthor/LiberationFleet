@@ -13,6 +13,12 @@ public class ForumPost
     public bool IsDeleted { get; set; }
     public bool IsAdultContent { get; set; }
 
+    /// <summary>
+    /// When set, the post is an event starting at this UTC time. Plaintext (unlike title/body)
+    /// so the server can order upcoming events and deliver reminders.
+    /// </summary>
+    public DateTime? EventStartsAt { get; set; }
+
     public Crew? Crew { get; set; }
     public Fleet? Fleet { get; set; }
     public User AuthorUser { get; set; } = null!;

@@ -1,0 +1,22 @@
+<div class="event-field">
+  <label class="event-toggle">
+    <input type="checkbox" [checked]="makeEvent" [disabled]="disabled" (change)="onToggle($event)" />
+    <span>Make Event</span>
+  </label>
+
+  <div *ngIf="makeEvent" class="event-start">
+    <label [for]="fieldId">Event date and time</label>
+    <input
+      [id]="fieldId"
+      class="form-input"
+      type="datetime-local"
+      [value]="startValue"
+      [min]="minValue"
+      [disabled]="disabled"
+      [attr.aria-invalid]="error ? true : null"
+      [attr.aria-describedby]="error ? fieldId + '-error' : null"
+      (input)="onStartInput($event)"
+      (change)="onStartInput($event)" />
+    <span *ngIf="error" [id]="fieldId + '-error'" class="event-error" role="alert">{{ error }}</span>
+  </div>
+</div>

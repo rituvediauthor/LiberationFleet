@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<IAccountRecoveryRepository, AccountRecoveryRepository>();
         services.AddScoped<IProposalRepository, ProposalRepository>();
         services.AddScoped<IForumRepository, ForumRepository>();
+        services.AddScoped<IForumEventRepository, ForumEventRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IRuleRepository, RuleRepository>();
         services.AddScoped<IFriendshipRepository, FriendshipRepository>();
@@ -96,6 +97,7 @@ public static class DependencyInjection
         services.AddHostedService<Background.MediaDeepFreezeHostedService>();
         services.AddHostedService<Background.GiftAutoVerifyHostedService>();
         services.AddHostedService<Background.ProposalTimerHostedService>();
+        services.AddHostedService<Background.ForumEventReminderHostedService>();
         services.AddSingleton<Data.DevEnvironmentResetService>();
         services.AddSingleton<ILiveKitTokenService, Infrastructure.LiveKit.LiveKitTokenService>();
         services.AddHttpClient();

@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+.event-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.event-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lf-color-text-body);
+  cursor: pointer;
+}
+
+.event-start {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 10px;
+  background: var(--lf-color-bg-surface);
+}
+
+.event-start label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lf-color-text-secondary);
+}
+
+.event-start input {
+  width: 100%;
+  max-width: 280px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: 8px;
+  background: var(--lf-color-bg-page);
+  color: var(--lf-color-text-body);
+  font: inherit;
+  color-scheme: light dark;
+}
+
+.event-start input:focus {
+  outline: 2px solid var(--lf-color-accent);
+  outline-offset: 1px;
+}
+
+.event-error {
+  font-size: 13px;
+  color: var(--lf-color-danger, #c0392b);
+}

@@ -19,6 +19,7 @@ using LiberationFleet.Server.Application.Features.Fleets.Commands.UpdateFleetFor
 using LiberationFleet.Server.Application.Features.Forums.Commands.ToggleForumCommentLike;
 using LiberationFleet.Server.Application.Features.Forums.Commands.ToggleForumPostLike;
 using LiberationFleet.Server.Application.Features.Forums.Contracts;
+using LiberationFleet.Server.Application.Features.Forums.Events;
 using LiberationFleet.Server.Application.Features.Notifications.Contracts;
 using LiberationFleet.Server.Application.Features.Forums.Queries.GetForumCommentLikers;
 using LiberationFleet.Server.Application.Features.Forums.Queries.GetForumPostLikers;
@@ -405,7 +406,8 @@ public class FleetsController : ControllerBase
             body.KeyVersion,
             body.IsAdultContent,
             body.MentionedUserIds,
-            body.NotificationPreview));
+            body.NotificationPreview,
+            body.EventStartsAt));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -417,7 +419,36 @@ public class FleetsController : ControllerBase
             body.Nonce,
             body.Ciphertext,
             body.KeyVersion,
-            body.MentionedUserIds));
+            body.MentionedUserIds,
+            body.EventStartsAt));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpGet("current/forums/events/upcoming")]
+    public async Task<IActionResult> GetUpcomingForumEvents()
+    {
+        var result = await _mediator.Send(new GetUpcomingForumEventsQuery(Fleet: true));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPut("current/forums/{id:int}/attending")]
+    public async Task<IActionResult> SetForumEventAttending(int id, [FromBody] ForumEventAttendanceRequest body)
+    {
+        var result = await _mediator.Send(new SetForumEventAttendanceCommand(id, body?.Attending ?? false));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpGet("current/forums/{id:int}/attendees")]
+    public async Task<IActionResult> GetForumEventAttendees(int id)
+    {
+        var result = await _mediator.Send(new GetForumEventAttendeesQuery(id));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPut("current/forums/{id:int}/reminder")]
+    public async Task<IActionResult> SetForumEventReminder(int id, [FromBody] ForumEventReminderRequest body)
+    {
+        var result = await _mediator.Send(new SetForumEventReminderCommand(id, body?.MinutesBefore));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

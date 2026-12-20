@@ -1,5 +1,6 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Forums;
 using LiberationFleet.Server.Application.Features.Forums.Contracts;
 using LiberationFleet.Server.Application.Features.Mentions;
 using LiberationFleet.Server.Domain.Entities;
@@ -13,12 +14,14 @@ public record UpdateFleetForumPostCommand(
     string Nonce,
     string Ciphertext,
     int KeyVersion,
-    IReadOnlyList<int> MentionedUserIds) : IRequest<ForumOperationResponse>;
+    IReadOnlyList<int> MentionedUserIds,
+    DateTime? EventStartsAt = null) : IRequest<ForumOperationResponse>;
 
 public class UpdateFleetForumPostCommandHandler(
     ICurrentUserService currentUser,
     IFleetRepository fleetRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     ContentMentionService contentMentionService,
     IUnitOfWork unitOfWork) : IRequestHandler<UpdateFleetForumPostCommand, ForumOperationResponse>
@@ -53,7 +56,15 @@ public class UpdateFleetForumPostCommandHandler(
             return new ForumOperationResponse { Success = false, Message = "You are not in this fleet." };
         }
 
-        post.LastActivityAt = DateTime.UtcNow;
+        var utcNow = DateTime.UtcNow;
+        var eventError = ForumEvents.ValidateStart(request.EventStartsAt, post.EventStartsAt, utcNow);
+        if (eventError is not null)
+        {
+            return new ForumOperationResponse { Success = false, Message = eventError };
+        }
+
+        post.LastActivityAt = utcNow;
+        await ForumEvents.ApplyScheduleAsync(forumEventRepository, post, request.EventStartsAt, utcNow, cancellationToken);
 
         await cryptoRepository.UpsertEnvelopeAsync(new EncryptedContentEnvelope
         {

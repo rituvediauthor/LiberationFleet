@@ -15,7 +15,8 @@ public record CreateForumPostCommand(
     int KeyVersion,
     bool IsAdultContent,
     IReadOnlyList<int> MentionedUserIds,
-    string? Preview = null) : IRequest<ForumOperationResponse>;
+    string? Preview = null,
+    DateTime? EventStartsAt = null) : IRequest<ForumOperationResponse>;
 
 public class CreateForumPostCommandHandler(
     ICurrentUserService currentUser,
@@ -45,13 +46,20 @@ public class CreateForumPostCommandHandler(
         }
 
         var utcNow = DateTime.UtcNow;
+        var eventError = ForumEvents.ValidateStart(request.EventStartsAt, null, utcNow);
+        if (eventError is not null)
+        {
+            return new ForumOperationResponse { Success = false, Message = eventError };
+        }
+
         var post = new ForumPost
         {
             CrewId = membership.CrewId,
             AuthorUserId = userId,
             CreatedAt = utcNow,
             LastActivityAt = utcNow,
-            IsAdultContent = request.IsAdultContent
+            IsAdultContent = request.IsAdultContent,
+            EventStartsAt = ForumEvents.AsUtc(request.EventStartsAt)
         };
 
         await forumRepository.AddPostAsync(post, cancellationToken);

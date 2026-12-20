@@ -16,6 +16,8 @@ import { LibraryImageCarouselComponent } from '../../../components/library-image
 import { AuthorIdentityComponent } from '../../../components/author-identity/author-identity.component';
 import { ForumEngagementBarComponent } from '../../../components/forum-engagement-bar/forum-engagement-bar.component';
 import { ContentLikersDialogComponent } from '../../../components/content-likers-dialog/content-likers-dialog.component';
+import { UpcomingEventsWidgetComponent } from '../../../components/upcoming-events-widget/upcoming-events-widget.component';
+import { formatEventStart } from '../../../utils/forum-event.util';
 import { CrewDiscussionService } from '../../../services/crew-discussion.service';
 import { ProposalCryptoService } from '../../../services/crypto/proposal-crypto.service';
 import { CrewService } from '../../../services/crew.service';
@@ -53,6 +55,7 @@ import { PullRefreshController } from '../../../utils/pull-refresh.controller';
     AuthorIdentityComponent,
     ForumEngagementBarComponent,
     ContentLikersDialogComponent,
+    UpcomingEventsWidgetComponent,
     MuteDurationDialogComponent,
     OutsideMenuCloseDirective
   ],
@@ -62,6 +65,7 @@ import { PullRefreshController } from '../../../utils/pull-refresh.controller';
 export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;
+  @ViewChild(UpcomingEventsWidgetComponent) eventsWidget?: UpcomingEventsWidgetComponent;
 
   config!: DiscussionConfig;
   items: DiscussionListItem[] = [];
@@ -324,6 +328,10 @@ export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy
     return this.adultContentService.shouldBlurThumbnail(item.isAdultContent);
   }
 
+  eventStartLabel(value: string | null | undefined): string {
+    return formatEventStart(value);
+  }
+
   openPost(item: DiscussionListItem) {
     const resourceKey = this.adultContentService.resourceKey('forum', item.id);
     if (this.adultContentService.needsAgeGate(item.isAdultContent, resourceKey)) {
@@ -520,6 +528,7 @@ export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy
     this.pendingRestoreScrollTop = null;
     clearForumListScrollState(this.scrollStateKey);
     this.loadPosts(true);
+    void this.eventsWidget?.reload();
   }
 
   private async finishRestoreIfNeeded() {

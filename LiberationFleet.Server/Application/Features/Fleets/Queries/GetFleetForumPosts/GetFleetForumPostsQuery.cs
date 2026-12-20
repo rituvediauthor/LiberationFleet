@@ -15,6 +15,7 @@ public class GetFleetForumPostsQueryHandler(
     IFleetRepository fleetRepository,
     IUserRepository userRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     IUserBlockRepository blockRepository) : IRequestHandler<GetFleetForumPostsQuery, ForumListResponse>
 {
@@ -80,6 +81,7 @@ public class GetFleetForumPostsQueryHandler(
                 likedPostIds.Contains(post.Id),
                 commentCount);
         }).ToList();
+        await ForumEvents.DecorateAsync(forumEventRepository, items, userId, cancellationToken);
 
         return new ForumListResponse
         {

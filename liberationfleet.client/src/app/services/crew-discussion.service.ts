@@ -74,7 +74,7 @@ export class CrewDiscussionService {
 
   createPost(
     config: DiscussionConfig,
-    payload: EncryptedContentSendPayload & { isAdultContent?: boolean }
+    payload: EncryptedContentSendPayload & { isAdultContent?: boolean; eventStartsAt?: string | null }
   ): Observable<DiscussionOperationResponse> {
     return this.http.post<DiscussionOperationResponse>(config.apiPath, {
       nonce: payload.nonce,
@@ -82,20 +82,23 @@ export class CrewDiscussionService {
       keyVersion: payload.keyVersion ?? 1,
       isAdultContent: payload.isAdultContent ?? false,
       mentionedUserIds: payload.mentionedUserIds ?? [],
-      notificationPreview: payload.notificationPreview ?? payload.description ?? null
+      notificationPreview: payload.notificationPreview ?? payload.description ?? null,
+      eventStartsAt: payload.eventStartsAt ?? null
     });
   }
 
+  /** `eventStartsAt` is required: null turns an event back into a regular post. */
   updatePost(
     config: DiscussionConfig,
     id: number,
-    payload: EncryptedContentSendPayload
+    payload: EncryptedContentSendPayload & { eventStartsAt: string | null }
   ): Observable<DiscussionOperationResponse> {
     return this.http.put<DiscussionOperationResponse>(`${config.apiPath}/${id}`, {
       nonce: payload.nonce,
       ciphertext: payload.ciphertext,
       keyVersion: payload.keyVersion ?? 1,
-      mentionedUserIds: payload.mentionedUserIds ?? []
+      mentionedUserIds: payload.mentionedUserIds ?? [],
+      eventStartsAt: payload.eventStartsAt
     });
   }
 

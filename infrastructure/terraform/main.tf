@@ -127,6 +127,7 @@ module "app_service" {
       "BackgroundJobs__ProposalTimer"                   = "OnActivity"
       "BackgroundJobs__GiftAutoVerify"                  = "OnActivity"
       "BackgroundJobs__MediaDeepFreeze"                 = "OnActivity"
+      "BackgroundJobs__EventReminders"                  = "OnActivity"
       "BackgroundJobs__ContentReportRetentionEnabled"   = "false"
       "BackgroundJobs__ActivityDebounceSeconds"         = "120"
     } : {}

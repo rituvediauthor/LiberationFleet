@@ -16,6 +16,7 @@ public class GetFleetForumPostDetailQueryHandler(
     IFleetRepository fleetRepository,
     IUserRepository userRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     IUserBlockRepository blockRepository) : IRequestHandler<GetFleetForumPostDetailQuery, ForumDetailResponse>
 {
@@ -99,18 +100,21 @@ public class GetFleetForumPostDetailQueryHandler(
                 likedByCurrentUser: likedCommentIds.Contains(comment.Id));
         }).ToList();
 
+        var detail = ForumMapper.MapDetail(
+            post,
+            postEnvelope,
+            commentDtos,
+            userId,
+            postLikeCount,
+            likedPostIds.Contains(post.Id),
+            visibleComments.Count);
+        await ForumEvents.DecorateDetailAsync(forumEventRepository, detail, userId, cancellationToken);
+
         return new ForumDetailResponse
         {
             Success = true,
             Message = "Post loaded.",
-            Post = ForumMapper.MapDetail(
-                post,
-                postEnvelope,
-                commentDtos,
-                userId,
-                postLikeCount,
-                likedPostIds.Contains(post.Id),
-                visibleComments.Count)
+            Post = detail
         };
     }
 }

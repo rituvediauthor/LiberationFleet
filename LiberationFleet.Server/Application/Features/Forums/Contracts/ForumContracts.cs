@@ -17,11 +17,15 @@ public class ForumListItemDto
     public int LikeCount { get; set; }
     public bool LikedByCurrentUser { get; set; }
     public int CommentCount { get; set; }
+    public DateTime? EventStartsAt { get; set; }
+    public int AttendeeCount { get; set; }
+    public bool IsAttending { get; set; }
 }
 
 public class ForumDetailDto : ForumListItemDto
 {
     public DateTime CreatedAt { get; set; }
+    public int? MyReminderMinutesBefore { get; set; }
     public bool CanEdit { get; set; }
     public bool CanDelete { get; set; }
     public IReadOnlyList<ForumCommentDto> Comments { get; set; } = Array.Empty<ForumCommentDto>();
@@ -76,6 +80,7 @@ public class CreateForumPostRequest
     public bool IsAdultContent { get; set; }
     public List<int> MentionedUserIds { get; set; } = [];
     public string? NotificationPreview { get; set; }
+    public DateTime? EventStartsAt { get; set; }
 }
 
 public class CreateFleetForumPostRequest
@@ -86,6 +91,7 @@ public class CreateFleetForumPostRequest
     public bool IsAdultContent { get; set; }
     public List<int> MentionedUserIds { get; set; } = [];
     public string? NotificationPreview { get; set; }
+    public DateTime? EventStartsAt { get; set; }
 }
 
 public class UpdateForumPostRequest
@@ -94,6 +100,9 @@ public class UpdateForumPostRequest
     public string Ciphertext { get; set; } = string.Empty;
     public int KeyVersion { get; set; } = 1;
     public List<int> MentionedUserIds { get; set; } = [];
+
+    /// <summary>Always sent by the editor: null turns the post back into a regular post.</summary>
+    public DateTime? EventStartsAt { get; set; }
 }
 
 public class UpdateFleetForumPostRequest
@@ -102,6 +111,35 @@ public class UpdateFleetForumPostRequest
     public string Ciphertext { get; set; } = string.Empty;
     public int KeyVersion { get; set; } = 1;
     public List<int> MentionedUserIds { get; set; } = [];
+
+    /// <summary>Always sent by the editor: null turns the post back into a regular post.</summary>
+    public DateTime? EventStartsAt { get; set; }
+}
+
+public class ForumEventAttendanceRequest
+{
+    public bool Attending { get; set; }
+}
+
+public class ForumEventAttendanceResponse
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public bool Attending { get; set; }
+    public int AttendeeCount { get; set; }
+}
+
+public class ForumEventReminderRequest
+{
+    /// <summary>Null clears the reminder.</summary>
+    public int? MinutesBefore { get; set; }
+}
+
+public class ForumEventReminderResponse
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public int? MinutesBefore { get; set; }
 }
 
 public class CreateForumCommentRequest

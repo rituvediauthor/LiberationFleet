@@ -11,6 +11,8 @@ public sealed class ActivityTriggeredBackgroundJobsMiddleware(RequestDelegate ne
         if (context.User.Identity?.IsAuthenticated == true)
         {
             var path = context.Request.Path;
+            jobs.NotifyEventReminderActivity();
+
             if (IsProposalRelated(path))
             {
                 jobs.NotifyProposalActivity();

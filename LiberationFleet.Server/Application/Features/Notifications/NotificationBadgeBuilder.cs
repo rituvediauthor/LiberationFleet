@@ -299,7 +299,9 @@ public static class NotificationBadgeBuilder
             or NotificationKind.ForumPostLiked
             or NotificationKind.ForumCommentLiked
             or NotificationKind.FleetForumPostLiked
-            or NotificationKind.FleetForumCommentLiked;
+            or NotificationKind.FleetForumCommentLiked
+            or NotificationKind.ForumEventReminder
+            or NotificationKind.FleetForumEventReminder;
 
     private static bool IsMentionKind(NotificationKind kind) =>
         kind is NotificationKind.Mention or NotificationKind.FleetMention;
@@ -413,11 +415,13 @@ public static class NotificationBadgeBuilder
             NotificationKind.NewChatMessage => "crewChats",
             NotificationKind.NewFleetChatMessage => "fleetChats",
             NotificationKind.NewForumPost or NotificationKind.NewForumComment or NotificationKind.NewReply
-                or NotificationKind.ForumPostLiked or NotificationKind.ForumCommentLiked => "crewForums",
+                or NotificationKind.ForumPostLiked or NotificationKind.ForumCommentLiked
+                or NotificationKind.ForumEventReminder => "crewForums",
             NotificationKind.Mention when IsForumPath(notification.ActionUrl) => "crewForums",
             NotificationKind.NewFleetForumPost or NotificationKind.NewFleetForumComment
                 or NotificationKind.NewFleetReply
-                or NotificationKind.FleetForumPostLiked or NotificationKind.FleetForumCommentLiked => "fleetForums",
+                or NotificationKind.FleetForumPostLiked or NotificationKind.FleetForumCommentLiked
+                or NotificationKind.FleetForumEventReminder => "fleetForums",
             NotificationKind.FleetMention when IsForumPath(notification.ActionUrl) => "fleetForums",
             NotificationKind.NewProposal or NotificationKind.ProposalRejected or NotificationKind.ProposalAccepted
                 or NotificationKind.NewProposalReply or NotificationKind.CrewJoinSwitchOffer => "crewProposals",

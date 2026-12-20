@@ -56,6 +56,9 @@ import { LocationHeaderComponent } from '../../../components/location-header/loc
 import { injectLocationHeaderInfo } from '../../../utils/inject-location-header';
 import { LocationHeaderInfo } from '../../../utils/location-header.util';
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
+import { EventScheduleFieldComponent } from '../../../components/event-schedule-field/event-schedule-field.component';
+import { ForumEventPanelComponent } from '../../../components/forum-event-panel/forum-event-panel.component';
+import { eventStartError, fromDateTimeLocalValue, toDateTimeLocalValue } from '../../../utils/forum-event.util';
 
 @Component({
   selector: 'app-discussion-detail',
@@ -79,7 +82,9 @@ import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-clos
     LocationHeaderComponent,
     NotificationTargetDirective,
     ComposerFooterPadDirective,
-    OutsideMenuCloseDirective
+    OutsideMenuCloseDirective,
+    EventScheduleFieldComponent,
+    ForumEventPanelComponent
   ],
   templateUrl: './discussion-detail.component.html',
   styleUrl: './discussion-detail.component.css'
@@ -122,6 +127,8 @@ export class DiscussionDetailComponent implements OnInit, OnDestroy {
   editMentionedUserIds: number[] = [];
   keptEditAttachments: ProposalAttachment[] = [];
   newEditAttachments: PendingAttachment[] = [];
+  editMakeEvent = false;
+  editEventStartValue = '';
   commentAttachments: PendingAttachment[] = [];
   keptCommentEditAttachments: ProposalAttachment[] = [];
   editingCommentId: number | null = null;
@@ -454,6 +461,8 @@ export class DiscussionDetailComponent implements OnInit, OnDestroy {
     this.editMentionedUserIds = [];
     this.keptEditAttachments = [...(this.post.attachments ?? [])];
     this.newEditAttachments = [];
+    this.editMakeEvent = !!this.post.eventStartsAt;
+    this.editEventStartValue = toDateTimeLocalValue(this.post.eventStartsAt);
   }
 
   cancelEdit() {
@@ -463,6 +472,12 @@ export class DiscussionDetailComponent implements OnInit, OnDestroy {
     this.editMentionedUserIds = [];
     this.keptEditAttachments = [];
     this.newEditAttachments = [];
+    this.editMakeEvent = false;
+    this.editEventStartValue = '';
+  }
+
+  get editEventError(): string | null {
+    return eventStartError(this.editMakeEvent, this.editEventStartValue, this.post?.eventStartsAt);
   }
 
   removeKeptAttachment(index: number) {
@@ -484,6 +499,12 @@ export class DiscussionDetailComponent implements OnInit, OnDestroy {
       this.toastService.error('Title and description are required');
       return;
     }
+    const eventError = this.editEventError;
+    if (eventError) {
+      this.toastService.error(eventError);
+      return;
+    }
+    const eventStartsAt = this.editMakeEvent ? fromDateTimeLocalValue(this.editEventStartValue) : null;
 
     this.savingEdit = true;
     try {
@@ -500,7 +521,8 @@ export class DiscussionDetailComponent implements OnInit, OnDestroy {
 
       this.discussionService.updatePost(this.config, this.post.id, {
         ...encrypted,
-        mentionedUserIds: this.editMentionedUserIds
+        mentionedUserIds: this.editMentionedUserIds,
+        eventStartsAt
       }).subscribe({
         next: result => {
           this.savingEdit = false;

@@ -1812,6 +1812,72 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                     b.ToTable("ForumComments");
                 });
 
+            modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumEventAttendee", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ForumPostId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ForumPostId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ForumEventAttendees");
+                });
+
+            modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumEventReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ForumPostId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinutesBefore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RemindAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RemindAt")
+                        .HasFilter("[SentAt] IS NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ForumPostId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ForumEventReminders");
+                });
+
             modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumLike", b =>
                 {
                     b.Property<int>("Id")
@@ -1881,6 +1947,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                     b.Property<int?>("CrewId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("EventStartsAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("FleetId")
                         .HasColumnType("int");
 
@@ -1904,6 +1973,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                     b.HasIndex("AuthorUserId");
 
                     b.HasIndex("CrewId");
+
+                    b.HasIndex("EventStartsAt")
+                        .HasFilter("[EventStartsAt] IS NOT NULL");
 
                     b.HasIndex("FleetId");
 
@@ -5478,6 +5550,44 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                     b.Navigation("ForumPost");
 
                     b.Navigation("ParentComment");
+                });
+
+            modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumEventAttendee", b =>
+                {
+                    b.HasOne("LiberationFleet.Server.Domain.Entities.ForumPost", "ForumPost")
+                        .WithMany()
+                        .HasForeignKey("ForumPostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LiberationFleet.Server.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ForumPost");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumEventReminder", b =>
+                {
+                    b.HasOne("LiberationFleet.Server.Domain.Entities.ForumPost", "ForumPost")
+                        .WithMany()
+                        .HasForeignKey("ForumPostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LiberationFleet.Server.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ForumPost");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ForumLike", b =>

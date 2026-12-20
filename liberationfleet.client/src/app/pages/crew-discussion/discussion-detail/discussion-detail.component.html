@@ -104,6 +104,12 @@
           </ul>
         </div>
 
+        <app-event-schedule-field
+          [(makeEvent)]="editMakeEvent"
+          [(startValue)]="editEventStartValue"
+          [error]="editEventError">
+        </app-event-schedule-field>
+
         <p class="section-label">Add attachments</p>
         <app-proposal-attachment-picker
           *ngIf="canAttachFiles"
@@ -129,6 +135,17 @@
       <div class="post-body" *ngIf="!editing">
         <p class="description"><app-mention-text [text]="p.description ?? ''" /></p>
       </div>
+
+      <app-forum-event-panel
+        *ngIf="!editing && p.eventStartsAt"
+        scope="crew"
+        [spaceId]="crewId"
+        [postId]="p.id"
+        [eventStartsAt]="p.eventStartsAt"
+        [attendeeCount]="p.attendeeCount ?? 0"
+        [isAttending]="!!p.isAttending"
+        [reminderMinutesBefore]="p.myReminderMinutesBefore ?? null">
+      </app-forum-event-panel>
 
       <app-forum-engagement-bar
         *ngIf="!editing"

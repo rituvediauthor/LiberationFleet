@@ -17,6 +17,12 @@ public sealed class BackgroundJobsOptions
     /// <summary>Polling (default) or OnActivity.</summary>
     public BackgroundJobRunMode MediaDeepFreeze { get; set; } = BackgroundJobRunMode.Polling;
 
+    /// <summary>
+    /// Polling (default) or OnActivity. OnActivity delivers reminders only while someone is
+    /// using the app, so they can arrive late on an idle deployment.
+    /// </summary>
+    public BackgroundJobRunMode EventReminders { get; set; } = BackgroundJobRunMode.Polling;
+
     /// <summary>When false, <see cref="ContentReportRetentionHostedService"/> does nothing.</summary>
     public bool ContentReportRetentionEnabled { get; set; } = true;
 

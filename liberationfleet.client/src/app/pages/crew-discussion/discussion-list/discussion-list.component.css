@@ -212,6 +212,16 @@
   color: var(--lf-color-text-primary);
 }
 
+.card-event {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lf-color-accent);
+}
+
 .card-slideshow {
   width: 100%;
   padding: 0 14px;

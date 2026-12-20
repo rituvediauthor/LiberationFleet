@@ -74,5 +74,9 @@ public enum NotificationKind
     /// <summary>Fleet gift recorded where the viewer is the intermediary.</summary>
     FleetIntermediaryGift = 64,
     /// <summary>Someone submitted a quest completion awaiting the creator's confirm/deny.</summary>
-    LibraryTaskCompletionSubmitted = 65
+    LibraryTaskCompletionSubmitted = 65,
+    /// <summary>A crew space event the viewer set a reminder for is coming up.</summary>
+    ForumEventReminder = 66,
+    /// <summary>A fleet space event the viewer set a reminder for is coming up.</summary>
+    FleetForumEventReminder = 67
 }

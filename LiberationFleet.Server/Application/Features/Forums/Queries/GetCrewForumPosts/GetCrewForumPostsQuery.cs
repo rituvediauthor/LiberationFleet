@@ -16,6 +16,7 @@ public class GetCrewForumPostsQueryHandler(
     ICrewMembershipRepository membershipRepository,
     IUserRepository userRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     IUserBlockRepository blockRepository,
     CrewAvatarVisibilityService crewAvatarVisibility) : IRequestHandler<GetCrewForumPostsQuery, ForumListResponse>
@@ -81,6 +82,7 @@ public class GetCrewForumPostsQueryHandler(
                 commentCount,
                 avatarAllowed);
         }).ToList();
+        await ForumEvents.DecorateAsync(forumEventRepository, items, userId, cancellationToken);
 
         return new ForumListResponse
         {

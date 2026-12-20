@@ -347,6 +347,8 @@ public class NotificationService(
         NotificationKind.ChatMessageLiked => "Message liked",
         NotificationKind.LibraryTaskScheduleChanged => "Quest schedule updated",
         NotificationKind.LibraryTaskCompletionSubmitted => "Quest completion submitted",
+        NotificationKind.ForumEventReminder => "Event reminder",
+        NotificationKind.FleetForumEventReminder => "Fleet event reminder",
         NotificationKind.CrewJoinSwitchOffer => "Crew switch offer",
         _ => kind.ToString()
         };
@@ -370,7 +372,8 @@ public class NotificationService(
             or NotificationKind.NewFleetProposalReply
             or NotificationKind.FleetMention
             or NotificationKind.FleetForumPostLiked
-            or NotificationKind.FleetForumCommentLiked => "Fleet",
+            or NotificationKind.FleetForumCommentLiked
+            or NotificationKind.FleetForumEventReminder => "Fleet",
         NotificationKind.FriendRequest
             or NotificationKind.FriendRequestAccepted
             or NotificationKind.NewDirectMessage => "Friends",

@@ -30,6 +30,17 @@ public sealed class ActivityTriggeredBackgroundJobs(
             await ProposalTimerSweep.RunAsync(sp, logger, ct));
     }
 
+    public void NotifyEventReminderActivity()
+    {
+        if (options.Value.EventReminders != BackgroundJobRunMode.OnActivity)
+        {
+            return;
+        }
+
+        TrySchedule("event-reminders", async (sp, ct) =>
+            await ForumEventReminderSweep.RunAsync(sp, logger, ct));
+    }
+
     public void NotifyGiftActivity()
     {
         if (options.Value.GiftAutoVerify != BackgroundJobRunMode.OnActivity)

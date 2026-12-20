@@ -130,6 +130,7 @@ export function resolveNotificationArea(item: NotificationItem): CrewNotificatio
     case 'NewForumComment':
     case 'ForumPostLiked':
     case 'ForumCommentLiked':
+    case 'ForumEventReminder':
     case 'NewReply':
       return 'crewForums';
     case 'Mention':
@@ -139,6 +140,7 @@ export function resolveNotificationArea(item: NotificationItem): CrewNotificatio
     case 'NewFleetReply':
     case 'FleetForumPostLiked':
     case 'FleetForumCommentLiked':
+    case 'FleetForumEventReminder':
       return 'fleetForums';
     case 'FleetMention':
       return isForumPath(path) ? 'fleetForums' : null;

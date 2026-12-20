@@ -100,6 +100,8 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
     public DbSet<ForumPost> ForumPosts => Set<ForumPost>();
     public DbSet<ForumComment> ForumComments => Set<ForumComment>();
     public DbSet<ForumLike> ForumLikes => Set<ForumLike>();
+    public DbSet<ForumEventAttendee> ForumEventAttendees => Set<ForumEventAttendee>();
+    public DbSet<ForumEventReminder> ForumEventReminders => Set<ForumEventReminder>();
     public DbSet<ChatRoom> ChatRooms => Set<ChatRoom>();
     public DbSet<ChatRoomMessage> ChatRoomMessages => Set<ChatRoomMessage>();
     public DbSet<ChatMessageLike> ChatMessageLikes => Set<ChatMessageLike>();
@@ -1186,6 +1188,8 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
             entity.ToTable(t => t.HasCheckConstraint(
                 "CK_ForumPosts_CrewOrFleet",
                 "[CrewId] IS NOT NULL OR [FleetId] IS NOT NULL"));
+            entity.HasIndex(e => e.EventStartsAt)
+                .HasFilter("[EventStartsAt] IS NOT NULL");
             entity.HasOne(e => e.Crew)
                 .WithMany()
                 .HasForeignKey(e => e.CrewId)
@@ -1249,6 +1253,35 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
                 .HasForeignKey(e => e.ForumCommentId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired(false);
+        });
+
+        modelBuilder.Entity<ForumEventAttendee>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.ForumPostId, e.UserId }).IsUnique();
+            entity.HasOne(e => e.ForumPost)
+                .WithMany()
+                .HasForeignKey(e => e.ForumPostId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ForumEventReminder>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.ForumPostId, e.UserId }).IsUnique();
+            entity.HasIndex(e => e.RemindAt).HasFilter("[SentAt] IS NULL");
+            entity.HasOne(e => e.ForumPost)
+                .WithMany()
+                .HasForeignKey(e => e.ForumPostId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ChatRoom>(entity =>

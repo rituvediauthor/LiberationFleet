@@ -16,6 +16,7 @@ public class GetForumPostDetailQueryHandler(
     ICrewMembershipRepository membershipRepository,
     IUserRepository userRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     IUserBlockRepository blockRepository,
     CrewAvatarVisibilityService crewAvatarVisibility) : IRequestHandler<GetForumPostDetailQuery, ForumDetailResponse>
@@ -96,19 +97,22 @@ public class GetForumPostDetailQueryHandler(
                 crewAvatarAllowedUserIds: avatarAllowed);
         }).ToList();
 
+        var detail = ForumMapper.MapDetail(
+            post,
+            postEnvelope,
+            commentDtos,
+            userId,
+            postLikeCount,
+            likedPostIds.Contains(post.Id),
+            visibleComments.Count,
+            avatarAllowed);
+        await ForumEvents.DecorateDetailAsync(forumEventRepository, detail, userId, cancellationToken);
+
         return new ForumDetailResponse
         {
             Success = true,
             Message = "Post loaded.",
-            Post = ForumMapper.MapDetail(
-                post,
-                postEnvelope,
-                commentDtos,
-                userId,
-                postLikeCount,
-                likedPostIds.Contains(post.Id),
-                visibleComments.Count,
-                avatarAllowed)
+            Post = detail
         };
     }
 }

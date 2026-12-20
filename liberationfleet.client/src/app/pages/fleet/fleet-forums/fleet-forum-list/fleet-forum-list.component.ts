@@ -16,6 +16,9 @@ import { LibraryImageCarouselComponent } from '../../../../components/library-im
 import { AuthorIdentityComponent } from '../../../../components/author-identity/author-identity.component';
 import { ForumEngagementBarComponent } from '../../../../components/forum-engagement-bar/forum-engagement-bar.component';
 import { ContentLikersDialogComponent } from '../../../../components/content-likers-dialog/content-likers-dialog.component';
+import { UpcomingEventsWidgetComponent } from '../../../../components/upcoming-events-widget/upcoming-events-widget.component';
+import { DiscussionListItem } from '../../../../models/crew-discussion.model';
+import { formatEventStart } from '../../../../utils/forum-event.util';
 import { FleetService } from '../../../../services/fleet.service';
 import { ProposalCryptoService } from '../../../../services/crypto/proposal-crypto.service';
 import { ToastService } from '../../../../components/toast/toast.component';
@@ -51,6 +54,7 @@ import { PullRefreshController } from '../../../../utils/pull-refresh.controller
     AuthorIdentityComponent,
     ForumEngagementBarComponent,
     ContentLikersDialogComponent,
+    UpcomingEventsWidgetComponent,
     MuteDurationDialogComponent,
     OutsideMenuCloseDirective
   ],
@@ -60,6 +64,7 @@ import { PullRefreshController } from '../../../../utils/pull-refresh.controller
 export class FleetForumListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;
+  @ViewChild(UpcomingEventsWidgetComponent) eventsWidget?: UpcomingEventsWidgetComponent;
 
   items: FleetForumListItem[] = [];
   loading = true;
@@ -324,6 +329,14 @@ export class FleetForumListComponent implements OnInit, AfterViewInit, OnDestroy
     return this.adultContentService.shouldBlurThumbnail(item.isAdultContent);
   }
 
+  eventStartLabel(value: string | null | undefined): string {
+    return formatEventStart(value);
+  }
+
+  openEvent(item: DiscussionListItem) {
+    this.openPost(item as unknown as FleetForumListItem);
+  }
+
   openPost(item: FleetForumListItem) {
     const resourceKey = this.adultContentService.resourceKey('forum', item.id);
     if (this.adultContentService.needsAgeGate(item.isAdultContent, resourceKey)) {
@@ -527,6 +540,7 @@ export class FleetForumListComponent implements OnInit, AfterViewInit, OnDestroy
     this.pendingRestoreScrollTop = null;
     clearForumListScrollState(this.scrollStateKey);
     this.loadPosts(true);
+    void this.eventsWidget?.reload();
   }
 
   private async finishRestoreIfNeeded() {

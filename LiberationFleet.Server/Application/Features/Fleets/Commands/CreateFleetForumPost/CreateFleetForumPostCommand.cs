@@ -1,5 +1,6 @@
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Forums;
 using LiberationFleet.Server.Application.Features.Forums.Contracts;
 using LiberationFleet.Server.Application.Features.Mentions;
 using LiberationFleet.Server.Application.Features.Notifications;
@@ -15,7 +16,8 @@ public record CreateFleetForumPostCommand(
     int KeyVersion,
     bool IsAdultContent,
     IReadOnlyList<int> MentionedUserIds,
-    string? Preview = null) : IRequest<ForumOperationResponse>;
+    string? Preview = null,
+    DateTime? EventStartsAt = null) : IRequest<ForumOperationResponse>;
 
 public class CreateFleetForumPostCommandHandler(
     ICurrentUserService currentUser,
@@ -57,13 +59,20 @@ public class CreateFleetForumPostCommandHandler(
         }
 
         var utcNow = DateTime.UtcNow;
+        var eventError = ForumEvents.ValidateStart(request.EventStartsAt, null, utcNow);
+        if (eventError is not null)
+        {
+            return new ForumOperationResponse { Success = false, Message = eventError };
+        }
+
         var post = new ForumPost
         {
             FleetId = fleet.Id,
             AuthorUserId = userId,
             CreatedAt = utcNow,
             LastActivityAt = utcNow,
-            IsAdultContent = request.IsAdultContent
+            IsAdultContent = request.IsAdultContent,
+            EventStartsAt = ForumEvents.AsUtc(request.EventStartsAt)
         };
 
         await forumRepository.AddPostAsync(post, cancellationToken);

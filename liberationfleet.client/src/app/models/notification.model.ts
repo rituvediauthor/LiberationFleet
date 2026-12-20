@@ -61,7 +61,9 @@ export type NotificationKind =
   | 'ChatMessageLiked'
   | 'LibraryTaskScheduleChanged'
   | 'LibraryTaskCompletionSubmitted'
-  | 'CrewJoinSwitchOffer';
+  | 'CrewJoinSwitchOffer'
+  | 'ForumEventReminder'
+  | 'FleetForumEventReminder';
 
 export type NotificationPreferenceCategory = 'Crew' | 'Fleet' | 'Friends';
 

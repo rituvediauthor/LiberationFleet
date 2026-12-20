@@ -32,7 +32,8 @@ public static class ForumMapper
             IsAdultContent = post.IsAdultContent,
             LikeCount = likeCount,
             LikedByCurrentUser = likedByCurrentUser,
-            CommentCount = commentCount
+            CommentCount = commentCount,
+            EventStartsAt = ForumEvents.AsUtc(post.EventStartsAt)
         };
 
     public static ForumDetailDto MapDetail(
@@ -65,6 +66,7 @@ public static class ForumMapper
             LikeCount = likeCount,
             LikedByCurrentUser = likedByCurrentUser,
             CommentCount = commentCount,
+            EventStartsAt = ForumEvents.AsUtc(post.EventStartsAt),
             Comments = comments
         };
 

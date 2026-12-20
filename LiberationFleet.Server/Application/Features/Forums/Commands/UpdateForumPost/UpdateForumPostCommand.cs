@@ -13,12 +13,14 @@ public record UpdateForumPostCommand(
     string Nonce,
     string Ciphertext,
     int KeyVersion,
-    IReadOnlyList<int> MentionedUserIds) : IRequest<ForumOperationResponse>;
+    IReadOnlyList<int> MentionedUserIds,
+    DateTime? EventStartsAt = null) : IRequest<ForumOperationResponse>;
 
 public class UpdateForumPostCommandHandler(
     ICurrentUserService currentUser,
     ICrewMembershipRepository membershipRepository,
     IForumRepository forumRepository,
+    IForumEventRepository forumEventRepository,
     ICryptoRepository cryptoRepository,
     ContentMentionService contentMentionService,
     IUnitOfWork unitOfWork) : IRequestHandler<UpdateForumPostCommand, ForumOperationResponse>
@@ -53,7 +55,15 @@ public class UpdateForumPostCommandHandler(
             return new ForumOperationResponse { Success = false, Message = "You are not in this crew." };
         }
 
-        post.LastActivityAt = DateTime.UtcNow;
+        var utcNow = DateTime.UtcNow;
+        var eventError = ForumEvents.ValidateStart(request.EventStartsAt, post.EventStartsAt, utcNow);
+        if (eventError is not null)
+        {
+            return new ForumOperationResponse { Success = false, Message = eventError };
+        }
+
+        post.LastActivityAt = utcNow;
+        await ForumEvents.ApplyScheduleAsync(forumEventRepository, post, request.EventStartsAt, utcNow, cancellationToken);
 
         await cryptoRepository.UpsertEnvelopeAsync(new EncryptedContentEnvelope
         {

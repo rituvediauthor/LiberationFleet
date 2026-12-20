@@ -20,11 +20,13 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { truncateNotificationPreview } from '../../../utils/notification-preview.util';
 import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment.util';
 import { ForumListPrefetchService } from '../../../services/forum-list-prefetch.service';
+import { EventScheduleFieldComponent } from '../../../components/event-schedule-field/event-schedule-field.component';
+import { eventStartError, fromDateTimeLocalValue } from '../../../utils/forum-event.util';
 
 @Component({
   selector: 'app-discussion-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent],
+  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent, EventScheduleFieldComponent],
   templateUrl: './discussion-create.component.html',
   styleUrl: './discussion-create.component.css'
 })
@@ -39,6 +41,8 @@ export class DiscussionCreateComponent implements OnInit {
   canAttachFiles = false;
   mentionedUserIds: number[] = [];
   authorDisplayName = '';
+  makeEvent = false;
+  eventStartValue = '';
   readonly titleMaxLength = TextFieldLimits.title;
   readonly descriptionMaxLength = TextFieldLimits.longBody;
 
@@ -84,6 +88,11 @@ export class DiscussionCreateComponent implements OnInit {
     this.form.valueChanges.subscribe(() => this.updateCreateButton());
   }
 
+  /** Only shown once a value is entered, so an empty picker doesn't start out red. */
+  get eventError(): string | null {
+    return this.eventStartValue ? eventStartError(this.makeEvent, this.eventStartValue) : null;
+  }
+
   isInvalid(controlName: string): boolean {
     return isControlInvalidForA11y(this.form?.get(controlName));
   }
@@ -100,6 +109,12 @@ export class DiscussionCreateComponent implements OnInit {
       this.toastService.error('Wait for attachments to finish processing, or cancel them.');
       return;
     }
+    const eventError = eventStartError(this.makeEvent, this.eventStartValue);
+    if (eventError) {
+      this.toastService.error(eventError);
+      return;
+    }
+    const eventStartsAt = this.makeEvent ? fromDateTimeLocalValue(this.eventStartValue) : null;
 
     this.isSubmitting = true;
     this.updateCreateButton();
@@ -118,7 +133,8 @@ export class DiscussionCreateComponent implements OnInit {
         ...encrypted,
         isAdultContent: !!isAdultContent,
         mentionedUserIds: this.mentionedUserIds,
-        notificationPreview: truncateNotificationPreview(description.trim())
+        notificationPreview: truncateNotificationPreview(description.trim()),
+        eventStartsAt
       }).subscribe({
         next: result => {
           if (result.success) {
@@ -144,11 +160,14 @@ export class DiscussionCreateComponent implements OnInit {
     });
   }
 
-  private updateCreateButton() {
+  updateCreateButton() {
     this.createButton = {
       label: 'Create',
       type: 'primary',
-      disabled: this.isSubmitting || this.form.invalid || !pendingAttachmentsAllowSubmit(this.attachments),
+      disabled: this.isSubmitting
+        || this.form.invalid
+        || !pendingAttachmentsAllowSubmit(this.attachments)
+        || !!eventStartError(this.makeEvent, this.eventStartValue),
       onClick: () => this.onSubmit()
     };
   }
