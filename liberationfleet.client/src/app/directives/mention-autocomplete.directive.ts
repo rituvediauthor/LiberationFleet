@@ -309,8 +309,8 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
       this.renderer.setStyle(this.backdrop, prop, styles[prop]);
     });
     if (isAppleTouchWebKit()) {
-      // iOS WebKit insets textarea text 3px per side beyond its CSS padding, so it
-      // wraps sooner than the backdrop and the caret lands on a different line.
+      // iOS WebKit insets textarea text 3px per side beyond its CSS padding; match it so
+      // mention tints sit under the right glyphs.
       const left = parseFloat(styles.paddingLeft) || 0;
       const right = parseFloat(styles.paddingRight) || 0;
       this.renderer.setStyle(this.backdrop, 'paddingLeft', `${left + IOS_TEXTAREA_INSET_PX}px`);

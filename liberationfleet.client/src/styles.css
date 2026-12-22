@@ -286,6 +286,11 @@ app-root {
   scrollbar-gutter: stable;
 }
 
+/*
+ * The textarea paints its own text so the caret always sits on the visible glyphs.
+ * The backdrop only paints mention tints underneath (its text is transparent), so any
+ * platform wrap/padding difference can shift a tint but never the caret.
+ */
 .mention-composer-backdrop {
   position: absolute;
   inset: 0;
@@ -295,25 +300,31 @@ app-root {
   white-space: pre-wrap;
   word-wrap: break-word;
   overflow-wrap: anywhere;
-  color: var(--lf-color-text-primary);
+  color: transparent;
   border: 1px solid transparent;
   background: transparent;
   box-sizing: border-box;
-  /* Keep metrics identical to the textarea (no bold / no scrollbar gutter mismatch). */
   scrollbar-gutter: stable;
 }
 
 textarea.mention-composer-input {
-  color: transparent;
+  color: var(--lf-color-text-primary);
   caret-color: var(--lf-color-text-primary);
   background: transparent;
 }
 
 .mention-highlight {
-  /* Color-only highlight — changing font-weight shifts glyph width and offsets the caret. */
   font-weight: inherit;
   font-style: inherit;
   color: var(--lf-color-accent);
+}
+
+/* Background-only tint: padding or weight changes would alter wrapping. */
+.mention-composer-backdrop .mention-highlight {
+  color: transparent;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lf-color-accent) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lf-color-accent) 22%, transparent);
 }
 
 .mention-text {
