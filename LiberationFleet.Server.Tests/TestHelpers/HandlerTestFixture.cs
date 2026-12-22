@@ -281,6 +281,11 @@ public static class HandlerTestFixture
         var mock = new Mock<IUnitOfWork>(MockBehavior.Strict);
         mock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
+        mock.Setup(u => u.ExecuteInTransactionAsync(
+                It.IsAny<Func<CancellationToken, Task<It.IsAnyType>>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(new InvocationFunc(invocation =>
+                ((Delegate)invocation.Arguments[0]).DynamicInvoke(invocation.Arguments[1])!));
         return mock;
     }
 

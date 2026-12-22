@@ -125,6 +125,7 @@ public class CrewCleanupRepository(ApplicationDbContext context) : ICrewCleanupR
             }
 
             await DeleteMatchingAsync(context.CrewPaymentPlatforms.Where(p => p.CrewId == crewId), cancellationToken);
+            await DeleteMatchingAsync(context.UserCrewContentTenures.Where(t => t.CrewId == crewId), cancellationToken);
             await DeleteMatchingAsync(context.Crews.Where(c => c.Id == crewId), cancellationToken);
         }
     }

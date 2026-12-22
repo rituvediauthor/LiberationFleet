@@ -92,6 +92,22 @@ describe('CreateCrewComponent', () => {
     }));
   });
 
+  it('should keep Create disabled for a local crew with no postal codes', () => {
+    component.form.setValue({
+      name: 'Local Crew',
+      maxSize: 6,
+      privacy: 'Public',
+      scope: 'Local',
+      countryCode: 'US',
+      allowedZipCodes: []
+    });
+
+    expect(component.form.invalid).toBeTrue();
+    expect(component.createButton.disabled).toBeTrue();
+    component.onSubmit();
+    expect(crewService.create).not.toHaveBeenCalled();
+  });
+
   it('should show error toast on failure response', () => {
     crewService.create.and.returnValue(of({ success: false, message: 'Already in a crew' }));
 

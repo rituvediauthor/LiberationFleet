@@ -78,6 +78,31 @@ public class EmptyCrewCleanupServiceTests
     }
 
     [Fact]
+    public async Task TryCleanupIfNoActiveMembers_DeletesCrewWithTrackedContentTenure()
+    {
+        var (context, user, crew) = await TestDbContextFactory.CreateWithCrewAsync();
+        context.UserCrewContentTenures.Add(new UserCrewContentTenure
+        {
+            UserId = user.Id,
+            CrewId = crew.Id,
+            AccruedTicks = TimeSpan.FromDays(3).Ticks
+        });
+        await context.SaveChangesAsync();
+
+        var membershipRepository = new CrewMembershipRepository(context);
+        var cleanupRepository = new CrewCleanupRepository(context);
+        var service = new EmptyCrewCleanupService(membershipRepository, cleanupRepository);
+
+        membershipRepository.Remove(context.CrewMemberships.Single());
+        await context.SaveChangesAsync();
+        await service.TryCleanupIfNoActiveMembersAsync(crew.Id);
+        await context.SaveChangesAsync();
+
+        Assert.False(await context.Crews.AnyAsync());
+        Assert.False(await context.UserCrewContentTenures.AnyAsync());
+    }
+
+    [Fact]
     public async Task TryCleanupIfNoActiveMembers_DoesNothingWhileActiveMembersRemain()
     {
         var (context, user, crew) = await TestDbContextFactory.CreateWithCrewAsync();

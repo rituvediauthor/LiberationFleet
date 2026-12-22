@@ -11,6 +11,7 @@
       placeholder="Postal code"
       [(ngModel)]="draft"
       (keydown)="onDraftKeydown($event)"
+      (blur)="onDraftBlur()"
       [attr.aria-invalid]="!!draftError || showError"
       [attr.aria-describedby]="draftError || showError ? 'zip-list-error' : null" />
     <button type="button" class="zip-add-btn lf-btn-secondary" (click)="addZip()">Add</button>

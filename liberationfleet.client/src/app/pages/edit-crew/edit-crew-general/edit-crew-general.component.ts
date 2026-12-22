@@ -20,6 +20,7 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { isControlInvalidForA11y } from '../../../utils/a11y-form.util';
 import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment.util';
 import { buildUpdateCrewRequest } from '../../../utils/update-crew-request.util';
+import { nonEmptyListValidator } from '../../../utils/list-validators.util';
 import { applyCrewSaveResult, saveCrewUpdate } from '../edit-crew-save.util';
 
 @Component({
@@ -278,7 +279,7 @@ export class EditCrewGeneralComponent implements OnInit {
     const zips = this.form.get('allowedZipCodes');
     if (this.isLocal) {
       country?.setValidators([Validators.required]);
-      zips?.setValidators([Validators.minLength(1)]);
+      zips?.setValidators([nonEmptyListValidator]);
     } else {
       country?.clearValidators();
       country?.setValue(null, { emitEvent: false });

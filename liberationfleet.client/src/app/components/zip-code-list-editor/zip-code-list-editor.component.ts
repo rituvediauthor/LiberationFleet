@@ -39,6 +39,14 @@ export class ZipCodeListEditorComponent {
     this.zipCodesChange.emit([...this.zipCodes, zip].sort());
   }
 
+  /** Users often type a code and move on without pressing Add; keep valid input instead of dropping it. */
+  onDraftBlur(): void {
+    const zip = normalizePostalCode(this.draft);
+    if (zip && !this.zipCodes.includes(zip)) {
+      this.addZip();
+    }
+  }
+
   removeZip(zip: string): void {
     this.zipCodesChange.emit(this.zipCodes.filter(z => z !== zip));
   }

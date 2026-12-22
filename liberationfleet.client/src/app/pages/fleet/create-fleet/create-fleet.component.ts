@@ -12,6 +12,7 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { FleetPrivacy, FleetScope } from '../../../models/fleet.model';
 import { isControlInvalidForA11y } from '../../../utils/a11y-form.util';
 import { TextFieldLimits } from '../../../utils/text-field-limits';
+import { nonEmptyListValidator } from '../../../utils/list-validators.util';
 import { CharCounterComponent } from '../../../components/char-counter/char-counter.component';
 
 @Component({
@@ -91,7 +92,7 @@ export class CreateFleetComponent {
 
     if (this.isLocal) {
       country?.setValidators([Validators.required]);
-      zips?.setValidators([Validators.minLength(1)]);
+      zips?.setValidators([nonEmptyListValidator]);
     } else {
       country?.clearValidators();
       country?.setValue(null, { emitEvent: false });

@@ -65,10 +65,21 @@ public class CreateCrewCommandHandler : IRequestHandler<CreateCrewCommand, CrewO
             return new CrewOperationResponse { Success = false, Message = "Unauthorized" };
         }
 
-        var existingMembership = await _membershipRepository.GetActiveMembershipAsync(userId.Value, cancellationToken);
+        // Leaving the old crew and creating the new one must commit together, or a failure strands the user crewless.
+        return await _unitOfWork.ExecuteInTransactionAsync(
+            ct => CreateAsync(request, userId.Value, ct),
+            cancellationToken);
+    }
+
+    private async Task<CrewOperationResponse> CreateAsync(
+        CreateCrewCommand request,
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        var existingMembership = await _membershipRepository.GetActiveMembershipAsync(userId, cancellationToken);
         if (existingMembership is not null)
         {
-            await LeaveCurrentCrewAsync(userId.Value, existingMembership, cancellationToken);
+            await LeaveCurrentCrewAsync(userId, existingMembership, cancellationToken);
         }
 
         var privacy = Enum.Parse<CrewPrivacy>(request.Privacy, ignoreCase: true);
@@ -76,7 +87,7 @@ public class CreateCrewCommandHandler : IRequestHandler<CreateCrewCommand, CrewO
 
         if (privacy == CrewPrivacy.FleetMembersOnly)
         {
-            var noCrewFleet = await _fleetRepository.GetFleetMembershipForUserAsync(userId.Value, cancellationToken);
+            var noCrewFleet = await _fleetRepository.GetFleetMembershipForUserAsync(userId, cancellationToken);
             if (noCrewFleet is null)
             {
                 return new CrewOperationResponse
@@ -95,7 +106,7 @@ public class CreateCrewCommandHandler : IRequestHandler<CreateCrewCommand, CrewO
             Scope = scope,
             CountryCode = scope == CrewScope.Local ? CountryCodes.Normalize(request.CountryCode) : null,
             JoinCode = await GenerateUniqueJoinCodeAsync(cancellationToken),
-            CreatedByUserId = userId.Value,
+            CreatedByUserId = userId,
             CreatedAt = DateTime.UtcNow,
             AllowSurvivalThresholds = true,
             SurvivalThresholdContributionPercent = 50,
@@ -115,16 +126,16 @@ public class CreateCrewCommandHandler : IRequestHandler<CreateCrewCommand, CrewO
 
         await _membershipRepository.AddAsync(new CrewMembership
         {
-            UserId = userId.Value,
+            UserId = userId,
             CrewId = crew.Id,
             IsBanned = false,
             IsOrganizer = true,
             JoinedAt = DateTime.UtcNow
         }, cancellationToken);
-        await _contentTenureService.OnJoinedCrewAsync(userId.Value, crew.Id, cancellationToken);
-        await _paymentPlatformPortability.RemountToCrewAsync(userId.Value, crew.Id, cancellationToken);
-        await _fleetMembershipService.AttachCreatedCrewToFleetIfNeededAsync(userId.Value, crew.Id, cancellationToken);
-        await _defaultOrgContentSeeder.SeedCrewDefaultsAsync(crew, userId.Value, cancellationToken);
+        await _contentTenureService.OnJoinedCrewAsync(userId, crew.Id, cancellationToken);
+        await _paymentPlatformPortability.RemountToCrewAsync(userId, crew.Id, cancellationToken);
+        await _fleetMembershipService.AttachCreatedCrewToFleetIfNeededAsync(userId, crew.Id, cancellationToken);
+        await _defaultOrgContentSeeder.SeedCrewDefaultsAsync(crew, userId, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new CrewOperationResponse
