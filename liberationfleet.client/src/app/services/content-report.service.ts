@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { BlockCacheInvalidationService } from './block-cache-invalidation.service';
 import {
   CreateContentReportRequest,
   CreateContentReportResponse,
@@ -12,6 +13,7 @@ import {
 })
 export class ContentReportService {
   private readonly apiUrl = '/api/reports';
+  private blockCaches = inject(BlockCacheInvalidationService);
 
   constructor(private http: HttpClient) {}
 
@@ -26,7 +28,13 @@ export class ContentReportService {
       reporterNote: request.reporterNote ?? null,
       evidencePlaintextJson: request.evidencePlaintextJson,
       alsoBlockAuthor: request.alsoBlockAuthor ?? false
-    });
+    }).pipe(
+      tap(response => {
+        if (response.authorBlocked) {
+          this.blockCaches.invalidate();
+        }
+      })
+    );
   }
 
   buildEvidenceJson(snapshot: ReportEvidenceSnapshot): string {

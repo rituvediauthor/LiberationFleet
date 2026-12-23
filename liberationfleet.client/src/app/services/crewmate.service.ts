@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
+import { BlockCacheInvalidationService } from './block-cache-invalidation.service';
 import {
   AddPlaceholderCrewmateRequest,
   AddPlaceholderCrewmateResponse,
@@ -23,6 +24,7 @@ import { GiftLogResponse } from '../models/gift.model';
 })
 export class CrewmateService {
   private readonly apiUrl = '/api/crewmates';
+  private blockCaches = inject(BlockCacheInvalidationService);
 
   constructor(private http: HttpClient) {}
 
@@ -77,17 +79,23 @@ export class CrewmateService {
 
   blockCrewmate(userId: number): Observable<CrewmateOperationResponse> {
     return this.http.post<CrewmateOperationResponse>(`${this.apiUrl}/${userId}/block`, {})
-      .pipe(map(response => this.mapOperation(response)));
+      .pipe(map(response => this.mapOperation(response)), tap(response => this.invalidateAfterBlockChange(response)));
   }
 
   unblockCrewmate(userId: number): Observable<CrewmateOperationResponse> {
     return this.http.delete<CrewmateOperationResponse>(`${this.apiUrl}/${userId}/block`)
-      .pipe(map(response => this.mapOperation(response)));
+      .pipe(map(response => this.mapOperation(response)), tap(response => this.invalidateAfterBlockChange(response)));
   }
 
   removeBlock(blockId: number): Observable<CrewmateOperationResponse> {
     return this.http.delete<CrewmateOperationResponse>(`${this.apiUrl}/blocks/${blockId}`)
-      .pipe(map(response => this.mapOperation(response)));
+      .pipe(map(response => this.mapOperation(response)), tap(response => this.invalidateAfterBlockChange(response)));
+  }
+
+  private invalidateAfterBlockChange(response: CrewmateOperationResponse): void {
+    if (response.success) {
+      this.blockCaches.invalidate();
+    }
   }
 
   kickCrewmate(userId: number, reason: string): Observable<CrewmateKickResponse> {
