@@ -1,4 +1,5 @@
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Notifications;
 using LiberationFleet.Server.Application.Features.Proposals;
 using LiberationFleet.Server.Application.Services;
 using LiberationFleet.Server.Domain.Entities;
@@ -12,6 +13,7 @@ public class FleetJoinRequestProposalService(
     ICrewRepository crewRepository,
     IChatRepository chatRepository,
     ContentTenureService contentTenureService,
+    NotificationService notificationService,
     IUnitOfWork unitOfWork)
 {
     public async Task CreateFromCrewApplyAsync(
@@ -60,6 +62,20 @@ public class FleetJoinRequestProposalService(
 
         // Applicant is outside the fleet — do not cast an author approve vote.
         // Fleet members must approve through normal voting / timer rules.
+
+        var fleetCrews = await fleetRepository.GetFleetCrewsAsync(fleetId, cancellationToken);
+        foreach (var fleetCrew in fleetCrews)
+        {
+            await notificationService.NotifyCrewAsync(
+                fleetCrew.CrewId,
+                NotificationKind.NewFleetProposal,
+                "Crew wants to join the fleet",
+                $"{crew.Name} requested to join {fleet.Name}. Vote to accept or reject.",
+                ProposalRouting.StatusListUrl(proposal),
+                relatedEntityId: proposal.Id,
+                excludeUserId: authorUserId,
+                cancellationToken: cancellationToken);
+        }
     }
 
     public async Task TryApplyApprovedProposalAsync(Proposal proposal, CancellationToken cancellationToken)

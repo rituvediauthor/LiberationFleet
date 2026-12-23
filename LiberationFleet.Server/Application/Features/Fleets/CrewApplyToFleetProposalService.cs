@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
+using LiberationFleet.Server.Application.Features.Notifications;
 using LiberationFleet.Server.Application.Features.Proposals;
 using LiberationFleet.Server.Application.Services;
 using LiberationFleet.Server.Domain.Entities;
@@ -29,6 +30,7 @@ public class CrewApplyToFleetProposalService(
     IGiftRepository giftRepository,
     FleetJoinRequestProposalService fleetJoinRequestProposalService,
     ContentTenureService contentTenureService,
+    NotificationService notificationService,
     IUnitOfWork unitOfWork)
 {
     public async Task<CrewApplyToFleetResult> CreateAsync(
@@ -160,6 +162,20 @@ public class CrewApplyToFleetProposalService(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Fleet invites notify the invited crew from InviteCrewToFleetCommand.
+        if (!initiatedByFleetInvite && proposal.Status == ProposalStatus.Pending)
+        {
+            await notificationService.NotifyCrewAsync(
+                applicantCrewId,
+                NotificationKind.NewProposal,
+                "New proposal",
+                $"A crewmate proposed applying to join fleet {fleet.Name}.",
+                ProposalRouting.StatusListUrl(proposal),
+                relatedEntityId: proposal.Id,
+                excludeUserId: authorUserId,
+                cancellationToken: cancellationToken);
+        }
 
         return CrewApplyToFleetResult.Succeeded(
             proposal.Id,
