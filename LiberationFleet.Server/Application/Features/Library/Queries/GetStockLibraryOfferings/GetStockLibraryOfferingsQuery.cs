@@ -22,7 +22,8 @@ public class GetStockLibraryOfferingsQueryHandler(
     ILibraryRepository libraryRepository,
     IViewerLocationAccessor viewerLocation,
     LibraryPriorityTierService priorityTierService,
-    IUserBlockRepository blockRepository) : IRequestHandler<GetStockLibraryOfferingsQuery, LibraryUnitListResponse>
+    IUserBlockRepository blockRepository,
+    IUserRepository userRepository) : IRequestHandler<GetStockLibraryOfferingsQuery, LibraryUnitListResponse>
 {
     public async Task<LibraryUnitListResponse> Handle(
         GetStockLibraryOfferingsQuery request,
@@ -50,6 +51,7 @@ public class GetStockLibraryOfferingsQueryHandler(
         var viewerZip = viewerLocation.ZipCode;
         var viewerUserId = currentUser.UserId.Value;
         var hiddenUserIds = await blockRepository.GetHiddenUserIdsForViewerAsync(viewerUserId, cancellationToken);
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(viewerUserId, cancellationToken);
         var tierByOfferingCrewId = new Dictionary<int, int>();
 
         var fetchLimit = Math.Clamp(request.Limit, 1, 100);
@@ -89,6 +91,7 @@ public class GetStockLibraryOfferingsQueryHandler(
                         viewerTier,
                         viewerCountry,
                         viewerZip,
+                        adultPreference,
                         unit.CurrentPossessorUserId,
                         membership.CrewId)
                     && (unit.Offering.QuantityNotApplicable

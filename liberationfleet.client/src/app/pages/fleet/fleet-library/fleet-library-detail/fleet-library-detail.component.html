@@ -1,9 +1,9 @@
-<app-page-layout [backButton]="backButton" [primaryButton]="primaryActionButton">
+<app-page-layout [backButton]="backButton" [primaryButton]="showAdultGate ? null : primaryActionButton">
   <div class="unit-detail-page">
     <p *ngIf="loading" class="state-text">Loading...</p>
     <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
 
-    <ng-container *ngIf="!loading && detail">
+    <ng-container *ngIf="!loading && detail && !showAdultGate">
       <div class="unit-detail-hero" *ngIf="carouselImages.length > 0">
         <app-library-image-carousel
           [images]="carouselImages"
@@ -14,7 +14,7 @@
       <div class="unit-detail-body">
         <header class="detail-header">
           <div class="detail-title-row">
-            <h1 class="detail-title">{{ detail.title }}</h1>
+            <h1 class="detail-title">{{ detail.title }}<span *ngIf="detail.isAdultContent" class="adult-badge">18+</span></h1>
             <app-library-favorite-button [unitId]="detail.unitId" placement="inline"></app-library-favorite-button>
           </div>
           <p class="detail-holder" *ngIf="detail.crewName">Crew: {{ detail.crewName }}</p>
@@ -57,3 +57,9 @@
     </ng-container>
   </div>
 </app-page-layout>
+
+<app-adult-content-gate
+  [visible]="showAdultGate"
+  (confirmed)="onAdultGateConfirmed()"
+  (declined)="onAdultGateDeclined()">
+</app-adult-content-gate>

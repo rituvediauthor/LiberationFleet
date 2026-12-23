@@ -74,6 +74,12 @@ public class RecordLibraryAcquisitionCommandHandler(
             return new LibraryCompleteRequestResponse { Success = false, Message = "Item not found." };
         }
 
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(userId, cancellationToken);
+        if (LibraryOfferingRules.IsHiddenAsAdult(unit.Offering, userId, unit.CurrentPossessorUserId, adultPreference))
+        {
+            return new LibraryCompleteRequestResponse { Success = false, Message = "Item not found." };
+        }
+
         var offering = unit.Offering;
         if (!LibraryOfferingRules.IsOnDemand(offering))
         {
@@ -99,6 +105,7 @@ public class RecordLibraryAcquisitionCommandHandler(
                 viewerTier,
                 viewerLocation.CountryCode,
                 viewerLocation.ZipCode,
+                adultPreference,
                 unit.CurrentPossessorUserId,
                 membership.CrewId))
         {

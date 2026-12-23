@@ -143,6 +143,7 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
   editingMessageId: number | null = null;
   openMessageMenuId: number | null = null;
   showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
   reportTarget: ChatMessage | null = null;
   showKickReasonDialog = false;
   pendingKickMessageId: number | null = null;
@@ -563,11 +564,16 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  openReportMessage(message: ChatMessage, event?: Event) {
+  openReportMessage(message: ChatMessage, event?: Event, mode: 'report' | 'block' = 'report') {
     event?.stopPropagation();
     this.openMessageMenuId = null;
+    this.reportMode = mode;
     this.reportTarget = message;
     this.showReportDialog = true;
+  }
+
+  canBlockMessageAuthor(message: ChatMessage): boolean {
+    return this.canReportMessage(message);
   }
 
   onReportDismissed() {
@@ -575,9 +581,20 @@ export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
     this.reportTarget = null;
   }
 
-  onReportSubmitted() {
+  onReportSubmitted(result: { blocked: boolean }) {
+    const target = this.reportTarget;
     this.showReportDialog = false;
     this.reportTarget = null;
+    if (!result.blocked || !target) {
+      return;
+    }
+    if (target.authorUserId) {
+      this.hiddenUserIds.add(target.authorUserId);
+      this.messages = this.messages.filter(m => m.authorUserId !== target.authorUserId);
+      return;
+    }
+    // Anonymous author: only the server knows which messages are theirs, so reload the filtered history.
+    this.loadLatestMessages(false);
   }
 
   get reportMediaIds(): string[] {

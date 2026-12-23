@@ -17,6 +17,8 @@
         [emergencyMemberCount]="fleet.emergencyMemberCount ?? fleet.memberCount ?? 0"
         [emergencyLevelSum]="fleet.emergencyLevelSum ?? 0"
         [showImageEdit]="true"
+        [entityId]="fleet.id"
+        [imageSetByUserId]="fleet.imageSetByUserId"
         (imageEdit)="goTo('general')">
       </app-entity-id-card>
 

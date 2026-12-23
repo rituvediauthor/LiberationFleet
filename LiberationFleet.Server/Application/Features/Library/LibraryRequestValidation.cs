@@ -146,6 +146,7 @@ internal static class LibraryRequestValidation
         bool hasOpenRequest,
         LibraryRequest? activeRequest,
         int viewerUserId,
+        AdultContentPreference viewerAdultPreference,
         int viewerTier = 1,
         string? viewerCountryCode = null,
         string? viewerZip = null,
@@ -179,6 +180,7 @@ internal static class LibraryRequestValidation
                 viewerTier,
                 viewerCountryCode,
                 viewerZip,
+                viewerAdultPreference,
                 unit.CurrentPossessorUserId,
                 viewerCrewId))
         {

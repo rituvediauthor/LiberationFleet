@@ -7,7 +7,8 @@ public enum ContentReportReason
     ThreatsOfViolence = 3,
     OtherIllegal = 4,
     Harassment = 5,
-    Spam = 6
+    Spam = 6,
+    Other = 7
 }
 
 public enum ContentReportTargetType
@@ -18,7 +19,10 @@ public enum ContentReportTargetType
     ProposalComment = 4,
     UserProfile = 5,
     DirectMessage = 6,
-    Proposal = 7
+    Proposal = 7,
+    CrewProfile = 8,
+    FleetProfile = 9,
+    GiftComment = 10
 }
 
 public enum ContentReportStatus

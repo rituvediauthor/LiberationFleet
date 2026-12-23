@@ -190,7 +190,8 @@ public class LibraryController(IMediator mediator) : ControllerBase
             body.StockTier6,
             body.MinimumViewerTier,
             body.AllowedZipCodes,
-            body.CountryCode));
+            body.CountryCode,
+            body.IsAdultContent));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -442,7 +443,8 @@ public class LibraryController(IMediator mediator) : ControllerBase
             visibility,
             body.Nonce,
             body.Ciphertext,
-            body.KeyVersion));
+            body.KeyVersion,
+            body.IsAdultContent));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

@@ -46,6 +46,7 @@ import {
   mergeCommentRepliesById
 } from '../../../utils/comment-replies.util';
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
+import { ReportContentDialogComponent } from '../../../components/report-content-dialog/report-content-dialog.component';
 
 @Component({
   selector: 'app-gift-log-detail',
@@ -66,7 +67,8 @@ import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-clos
     LocationHeaderComponent,
     NotificationTargetDirective,
     ComposerFooterPadDirective,
-    OutsideMenuCloseDirective
+    OutsideMenuCloseDirective,
+    ReportContentDialogComponent
   ],
   templateUrl: './gift-log-detail.component.html',
   styleUrl: './gift-log-detail.component.css'
@@ -99,6 +101,9 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
   editingCommentId: number | null = null;
   editingCommentParentId: number | null = null;
   openCommentMenuId: number | null = null;
+  showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
+  reportTarget: GiftComment | null = null;
   highlightId: number | null = null;
   notifyPrefix = '';
   likersDialogOpen = false;
@@ -292,6 +297,31 @@ export class GiftLogDetailComponent implements OnInit, OnDestroy {
   toggleCommentMenu(commentId: number, event: Event) {
     event.stopPropagation();
     this.openCommentMenuId = this.openCommentMenuId === commentId ? null : commentId;
+  }
+
+  openReportComment(comment: GiftComment, event?: Event, mode: 'report' | 'block' = 'report') {
+    event?.stopPropagation();
+    this.openCommentMenuId = null;
+    this.reportMode = mode;
+    this.reportTarget = comment;
+    this.showReportDialog = true;
+  }
+
+  get reportMediaIds(): string[] {
+    return (this.reportTarget?.resolvedAttachments ?? []).map(a => a.resourceId);
+  }
+
+  onReportDismissed() {
+    this.showReportDialog = false;
+    this.reportTarget = null;
+  }
+
+  onReportSubmitted(result: { blocked: boolean }) {
+    this.showReportDialog = false;
+    this.reportTarget = null;
+    if (result.blocked) {
+      this.loadGift({ silent: true });
+    }
   }
 
   startEditComment(comment: GiftComment, parentCommentId: number | null = null, event?: Event) {

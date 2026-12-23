@@ -135,6 +135,7 @@ export class LibraryRequestDetailComponent implements OnInit {
       thumbnailResourceId: this.detail.thumbnailResourceId,
       thumbnailUrl: this.detail.thumbnailUrl,
       hasEncryptedContent: this.detail.hasEncryptedContent,
+      isAdultContent: this.detail.isAdultContent,
       unitStatus: '',
       valuePerUnit: 0,
       unitLabel: null,

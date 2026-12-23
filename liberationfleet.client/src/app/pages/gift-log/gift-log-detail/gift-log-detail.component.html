@@ -124,7 +124,7 @@
                     (likeClick)="toggleCommentLike(comment)"
                     (viewLikesClick)="openCommentLikers(comment)">
                   </app-forum-comment-like>
-                  <div class="menu-wrap" *ngIf="isOwnComment(comment)">
+                  <div class="menu-wrap">
                     <button
                       type="button"
                       class="icon-btn"
@@ -140,8 +140,14 @@
                       *ngIf="openCommentMenuId === comment.id"
                       (click)="$event.stopPropagation()"
                       (keydown.escape)="closeMenus()">
-                      <button type="button" role="menuitem" (click)="startEditComment(comment, null, $event)">Edit</button>
-                      <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(comment, $event)">Delete</button>
+                      <ng-container *ngIf="isOwnComment(comment); else othersCommentMenu">
+                        <button type="button" role="menuitem" (click)="startEditComment(comment, null, $event)">Edit</button>
+                        <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(comment, $event)">Delete</button>
+                      </ng-container>
+                      <ng-template #othersCommentMenu>
+                        <button type="button" role="menuitem" (click)="openReportComment(comment, $event)">Report</button>
+                        <button type="button" role="menuitem" (click)="openReportComment(comment, $event, 'block')">Block user</button>
+                      </ng-template>
                     </div>
                   </div>
                 </div>
@@ -192,7 +198,7 @@
                         (likeClick)="toggleCommentLike(reply)"
                         (viewLikesClick)="openCommentLikers(reply)">
                       </app-forum-comment-like>
-                      <div class="menu-wrap" *ngIf="isOwnComment(reply)">
+                      <div class="menu-wrap">
                         <button
                           type="button"
                           class="icon-btn"
@@ -208,8 +214,14 @@
                           *ngIf="openCommentMenuId === reply.id"
                           (click)="$event.stopPropagation()"
                           (keydown.escape)="closeMenus()">
-                          <button type="button" role="menuitem" (click)="startEditComment(reply, comment.id, $event)">Edit</button>
-                          <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(reply, $event)">Delete</button>
+                          <ng-container *ngIf="isOwnComment(reply); else othersReplyMenu">
+                            <button type="button" role="menuitem" (click)="startEditComment(reply, comment.id, $event)">Edit</button>
+                            <button type="button" role="menuitem" class="danger-item" (click)="deleteComment(reply, $event)">Delete</button>
+                          </ng-container>
+                          <ng-template #othersReplyMenu>
+                            <button type="button" role="menuitem" (click)="openReportComment(reply, $event)">Report</button>
+                            <button type="button" role="menuitem" (click)="openReportComment(reply, $event, 'block')">Block user</button>
+                          </ng-template>
                         </div>
                       </div>
                     </div>
@@ -323,3 +335,18 @@
   linkScope="crew"
   (close)="closeLikersDialog()">
 </app-content-likers-dialog>
+
+<app-report-content-dialog
+  [visible]="showReportDialog"
+  [mode]="reportMode"
+  targetType="GiftComment"
+  [targetResourceId]="reportTarget?.id ?? null"
+  [targetParentId]="giftId || null"
+  [crewId]="crewId || null"
+  [fleetId]="null"
+  [evidenceText]="reportTarget?.body || ''"
+  [evidenceAuthorUsername]="reportTarget?.authorUsername || ''"
+  [evidenceMediaResourceIds]="reportMediaIds"
+  (dismissed)="onReportDismissed()"
+  (submitted)="onReportSubmitted($event)">
+</app-report-content-dialog>

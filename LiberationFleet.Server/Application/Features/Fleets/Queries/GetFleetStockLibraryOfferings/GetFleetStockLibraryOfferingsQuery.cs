@@ -20,7 +20,8 @@ public class GetFleetStockLibraryOfferingsQueryHandler(
     IFleetRepository fleetRepository,
     ILibraryRepository libraryRepository,
     IViewerLocationAccessor viewerLocation,
-    LibraryPriorityTierService priorityTierService) : IRequestHandler<GetFleetStockLibraryOfferingsQuery, LibraryUnitListResponse>
+    LibraryPriorityTierService priorityTierService,
+    IUserRepository userRepository) : IRequestHandler<GetFleetStockLibraryOfferingsQuery, LibraryUnitListResponse>
 {
     public async Task<LibraryUnitListResponse> Handle(
         GetFleetStockLibraryOfferingsQuery request,
@@ -66,6 +67,7 @@ public class GetFleetStockLibraryOfferingsQueryHandler(
         var viewerCountry = viewerLocation.CountryCode;
         var viewerZip = viewerLocation.ZipCode;
         var viewerUserId = currentUser.UserId.Value;
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(viewerUserId, cancellationToken);
         var tierByOfferingCrewId = new Dictionary<int, int>();
 
         var fetchLimit = Math.Clamp(request.Limit, 1, 100);
@@ -97,6 +99,7 @@ public class GetFleetStockLibraryOfferingsQueryHandler(
                         viewerTier,
                         viewerCountry,
                         viewerZip,
+                        adultPreference,
                         unit.CurrentPossessorUserId,
                         membership.CrewId)
                     && (unit.Offering.QuantityNotApplicable

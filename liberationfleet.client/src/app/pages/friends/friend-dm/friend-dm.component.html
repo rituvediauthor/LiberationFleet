@@ -46,6 +46,7 @@
               (keydown.escape)="closeMenus()">
               <button type="button" role="menuitem" *ngIf="isOwnMessage(message)" (click)="startEditMessage(message, $event)">Edit</button>
               <button type="button" role="menuitem" *ngIf="!isOwnMessage(message)" (click)="openReportMessage(message, $event)">Report</button>
+              <button type="button" role="menuitem" *ngIf="!isOwnMessage(message)" (click)="openReportMessage(message, $event, 'block')">Block user</button>
             </div>
           </div>
         </div>
@@ -138,15 +139,15 @@
 
 <app-report-content-dialog
   [visible]="showReportDialog"
+  [mode]="reportMode"
   targetType="DirectMessage"
   [targetResourceId]="reportTarget?.id ?? null"
   [targetParentId]="friendUserId"
-  [targetAuthorUserId]="reportTarget?.authorUserId ?? null"
   [crewId]="null"
   [fleetId]="null"
   [evidenceText]="reportTarget?.body || ''"
   [evidenceAuthorUsername]="reportTarget?.authorUsername || ''"
   [evidenceMediaResourceIds]="reportMediaIds"
   (dismissed)="onReportDismissed()"
-  (submitted)="onReportSubmitted()">
+  (submitted)="onReportSubmitted($event)">
 </app-report-content-dialog>

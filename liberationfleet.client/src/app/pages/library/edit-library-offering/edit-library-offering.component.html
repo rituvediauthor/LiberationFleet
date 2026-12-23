@@ -83,6 +83,20 @@
       </div>
 
       <div class="form-group">
+        <label class="radio-option">
+          <input
+            type="checkbox"
+            name="isAdultContent"
+            [(ngModel)]="isAdultContent"
+            (ngModelChange)="onAdultContentChange()" />
+          <span>18+ — contains adult, graphic, or mature themes</span>
+        </label>
+        <p class="toggle-note">
+          Hidden from members who haven't turned on adult content, and blurred for those who chose to be asked first.
+        </p>
+      </div>
+
+      <div class="form-group">
         <app-country-select
           [countryCode]="countryCode"
           (countryCodeChange)="onCountryCodeChange($event)"

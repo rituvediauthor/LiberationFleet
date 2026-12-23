@@ -72,6 +72,9 @@ public class Crew
     public bool AllowCrossCrewGiving { get; set; }
     public string? ImageResourceId { get; set; }
 
+    /// <summary>Who proposed (or directly set) the current image, so members can report/block them.</summary>
+    public int? ImageSetByUserId { get; set; }
+
     public User CreatedByUser { get; set; } = null!;
     public ICollection<CrewMembership> Memberships { get; set; } = new List<CrewMembership>();
     public ICollection<CrewAllowedZipCode> AllowedZipCodes { get; set; } = new List<CrewAllowedZipCode>();

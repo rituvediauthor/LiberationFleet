@@ -42,6 +42,7 @@ export interface Crew {
   minimumCrewmateTenureDaysForProposals?: number;
   minimumContributionForProposals?: number;
   imageResourceId?: string | null;
+  imageSetByUserId?: number | null;
   libraryPriorityAverage?: number;
   libraryPriorityTierCounts?: number[];
   homeCrewLibraryPriorityTierCounts?: number[];

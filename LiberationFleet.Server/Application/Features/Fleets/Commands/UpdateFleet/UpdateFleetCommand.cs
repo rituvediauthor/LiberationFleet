@@ -184,6 +184,10 @@ public class UpdateFleetCommandHandler(
         }
 
         FleetSettingsProposalService.ApplyDirectUpdate(fleet, request, privacy, scope);
+        if (changes.Any(c => c.Field == FleetSettingField.ImageResourceId))
+        {
+            fleet.ImageSetByUserId = fleet.ImageResourceId is null ? null : currentUser.UserId.Value;
+        }
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var preview = string.Join(

@@ -1,7 +1,10 @@
 using LiberationFleet.Server.Application.Features.Crews;
 using LiberationFleet.Server.Application.Features.Profile.Contracts;
+using LiberationFleet.Server.Domain.Enums;
 
 namespace LiberationFleet.Server.Application.Features.Crewmates.Contracts;
+
+public record BlockUserRequest(ContentReportReason? Reason, string? Note);
 
 public class CrewmateGiftStatsDto
 {

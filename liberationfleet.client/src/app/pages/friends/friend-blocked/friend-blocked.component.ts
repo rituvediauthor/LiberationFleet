@@ -42,7 +42,7 @@ export class FriendBlockedComponent implements OnInit {
     }
 
     this.actionLoading = true;
-    this.crewmateService.unblockCrewmate(user.userId).subscribe({
+    this.crewmateService.removeBlock(user.blockId).subscribe({
       next: response => {
         this.actionLoading = false;
         if (!response.success) {

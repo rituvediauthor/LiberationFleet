@@ -35,8 +35,11 @@ export interface FriendRequestListResponse {
 }
 
 export interface BlockedUserListItem {
+  blockId: number;
+  /** 0 when the block came from anonymous content; the server never reveals who it is. */
   userId: number;
   username: string;
+  isAnonymous: boolean;
   blockedAt: string;
 }
 

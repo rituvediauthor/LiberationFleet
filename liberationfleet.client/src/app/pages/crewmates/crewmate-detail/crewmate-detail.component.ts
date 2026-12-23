@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -7,8 +7,9 @@ import { CrewmateService } from '../../../services/crewmate.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { CrewmateIdCardComponent } from '../../../components/crewmate-id-card/crewmate-id-card.component';
 import { FleetService } from '../../../services/fleet.service';
-import { CrewmateProfile } from '../../../models/crewmate.model';
+import { CrewmateFriendshipState, CrewmateProfile } from '../../../models/crewmate.model';
 import { CrewService } from '../../../services/crew.service';
+import { ModerateCrewmateComponent } from '../moderate-crewmate/moderate-crewmate.component';
 
 @Component({
   selector: 'app-crewmate-detail',
@@ -16,12 +17,15 @@ import { CrewService } from '../../../services/crew.service';
   imports: [
     CommonModule,
     PageLayoutComponent,
-    CrewmateIdCardComponent
+    CrewmateIdCardComponent,
+    ModerateCrewmateComponent
   ],
   templateUrl: './crewmate-detail.component.html',
   styleUrl: './crewmate-detail.component.css'
 })
 export class CrewmateDetailComponent implements OnInit {
+  @ViewChild(ModerateCrewmateComponent) moderation?: ModerateCrewmateComponent;
+
   profile: CrewmateProfile | null = null;
   loading = true;
   errorMessage = '';
@@ -105,6 +109,18 @@ export class CrewmateDetailComponent implements OnInit {
 
   goTo(segment: string): void {
     void this.router.navigate(['/app/crew/crewmates', this.userId, segment]);
+  }
+
+  onFriendshipStateChange(state: CrewmateFriendshipState): void {
+    if (!this.profile) {
+      return;
+    }
+    this.profile = { ...this.profile, friendshipState: state };
+    this.updateActionButtons();
+  }
+
+  reloadProfile(): void {
+    this.loadProfile();
   }
 
   onHonoraryPromote(): void {

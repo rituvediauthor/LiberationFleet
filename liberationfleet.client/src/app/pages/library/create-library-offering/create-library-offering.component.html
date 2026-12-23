@@ -193,6 +193,14 @@
         <span>Quantity N/A (varies — whatever is available)</span>
       </label>
 
+      <label class="checkbox-option">
+        <input type="checkbox" formControlName="isAdultContent" />
+        <span>18+ — contains adult, graphic, or mature themes</span>
+      </label>
+      <p class="field-hint" *ngIf="form.get('isAdultContent')?.value">
+        Hidden from members who haven't turned on adult content, and blurred for those who chose to be asked first.
+      </p>
+
       <div class="form-group" *ngIf="showMinimumViewerTier">
         <label for="minimumViewerTier">Visible to Tier N or higher</label>
         <div class="tier-min-row">

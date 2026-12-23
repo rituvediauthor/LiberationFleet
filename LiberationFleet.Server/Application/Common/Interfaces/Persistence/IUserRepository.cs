@@ -1,4 +1,5 @@
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 
 namespace LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 
@@ -10,6 +11,8 @@ public interface IUserRepository
     /// <summary>Lightweight lookup without payment-platform includes (uses local tracker when possible).</summary>
     Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<User?> GetByIdWithProfileAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>Missing users resolve to <see cref="AdultContentPreference.Block"/>.</summary>
+    Task<AdultContentPreference> GetAdultContentPreferenceAsync(int userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<User>> GetByIdsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default);
     Task<IReadOnlyDictionary<int, string?>> GetAvatarResourceIdsAsync(
         IReadOnlyList<int> userIds,

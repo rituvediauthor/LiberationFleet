@@ -58,6 +58,7 @@ public static class CrewMapper
         AllowCrossCrewGiving = crew.AllowCrossCrewGiving,
         MonthlyGivingCapacity = monthlyGivingCapacity,
         ImageResourceId = crew.ImageResourceId,
+        ImageSetByUserId = crew.ImageSetByUserId,
         LibraryPriorityAverage = libraryPriorityAverage,
         LibraryPriorityTierCounts = libraryPriorityTierCounts ?? [0, 0, 0, 0, 0, 0],
         HomeCrewLibraryPriorityTierCounts = homeCrewLibraryPriorityTierCounts

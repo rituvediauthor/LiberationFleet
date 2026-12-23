@@ -69,7 +69,7 @@ Open testing and Production both require these. Internal testing is looser; if C
 **Suggested full description** (paste into Play Console; edit tone if you want):
 
 ```
-Liberation Fleet helps adults (18+) form mutual-aid crews of up to 50 people, bound by crew bylaws and rules that the crew sets together.
+Liberation Fleet helps neighbors, friends, and coworkers form mutual-aid crews of up to 50 people, bound by crew bylaws and rules that the crew sets together.
 
 Within a crew, members use end-to-end encrypted group chat and shared spaces to coordinate. Crews can also join a larger fleet—functioning together while each crew keeps its own culture and rules.
 
@@ -506,13 +506,13 @@ Open the **1.0** version under **iOS App** (not TestFlight).
 2. **Promotional Text** (170 characters, can change without a new review). Paste:
 
    ```
-   Adults form crews of up to 50, coordinate in encrypted chat, share a Library of Things, and take turns supporting each other. Donations fund the nonprofit platform.
+   Form mutual-aid crews of up to 50, coordinate in encrypted chat, share a Library of Things, and take turns supporting each other. Donations fund the nonprofit platform.
    ```
 
 3. **Description** (up to 4,000 characters). Paste the same text as Play, then edit tone if you want:
 
    ```
-   Liberation Fleet helps adults (18+) form mutual-aid crews of up to 50 people, bound by crew bylaws and rules that the crew sets together.
+   Liberation Fleet helps neighbors, friends, and coworkers form mutual-aid crews of up to 50 people, bound by crew bylaws and rules that the crew sets together.
 
    Within a crew, members use end-to-end encrypted group chat and shared spaces to coordinate. Crews can also join a larger fleet—functioning together while each crew keeps its own culture and rules.
 
@@ -561,7 +561,7 @@ There is no separate icon upload on this page. The store icon is the **1024×102
 2. **Name** and **Subtitle**. Subtitle (30 characters). Paste:
 
    ```
-   Mutual-aid crews for adults
+   Mutual-aid crews & giving
    ```
 
 3. **Category:**
@@ -683,7 +683,7 @@ If the next screen is **Sexuality or Nudity**, assume the adult-content preferen
 |-----|-------|-----|
 | **Mature or Suggestive Themes** | **Frequent** | The product is adults coordinating aid around emergencies, disability, identity, and money. That matches Apple’s “real-world issues / unsuitable for children” line even with 18+ posts blocked. Chat can also be suggestive |
 | **Sexual Content or Nudity** | **Infrequent** | Members can attach photos and mark rooms 18+. Default preference is **Block**, so this is not the regular feed. Non-explicit / partial nudity still allows an 18+ rating. Do not pick Frequent |
-| **Graphic Sexual Content and Nudity** | **None** | **Required.** Infrequent or Frequent here makes the calculator **Unrated** and Apple shows “this app can't be made available on the App Store.” That row means the *app contains pornography*. Reddit, Discord, and other UGC apps also mark **None**. 18+ rooms are hidden unless the user turns them on (Guideline 1.2). Do not pick Infrequent or Frequent |
+| **Graphic Sexual Content and Nudity** | **None** | **Required.** Infrequent or Frequent here makes the calculator **Unrated** and Apple shows “this app can't be made available on the App Store.” That row means the *app contains pornography*. Reddit, Discord, and other UGC apps also mark **None**. 18+ rooms are hidden unless the user turns them on, and the iOS app cannot turn them on; only the website can (Guidelines 1.1 / 1.2, same approach as Bluesky). Do not pick Infrequent or Frequent |
 
 If the next screen is **Violence**, first-party screens have no combat. Community Standards ban credible threats and content that facilitates violent crime. Unfiltered UGC can still mention real-world harm.
 
@@ -1300,8 +1300,15 @@ Phrase: alcohol alert alien all alley allow almost alone alpha already also alte
 (Optional second crew) avery.brooks@lf-review.test — River House captain
 Phrase: always amateur amazing among amount amused analyst anchor ancient anger angle angry
 
-ENCRYPTION / SAFETY
-Message, post, and most media bodies are end-to-end encrypted; operators cannot read those bodies. Reviewers use the in-app UI. Adults 18+. Members can report and block.
+ENCRYPTION / SAFETY (Guidelines 1.1 and 1.2)
+Message, post, and most media bodies are end-to-end encrypted; operators cannot read those bodies. Reviewers use the in-app UI.
+- Terms of Use: users must accept the Terms (zero tolerance for objectionable content or abusive users) before they can use the app.
+- Report: every post, comment, reply, chat message, direct message, proposal, gift-log comment, user profile, and crew/fleet profile has a ⋮ menu with "Report". Reports go to the Liberation Fleet moderation team.
+- Block user: the same ⋮ menus (and the ⋮ beside every user, crew, and fleet profile picture) have "Block user". Blocking asks for a reason, files a report with the moderation team, and immediately removes the blocked user's content from the blocker's feed.
+- Example: sign in as Maya → Cedar Circle → Chats → any message from another member → ⋮ → Block user.
+- Crewmate detail pages show the Safety section (Report user / Block user) directly under the profile.
+- Moderators act on reports within 24 hours by removing the content and ejecting the user who posted it.
+- Adult content is hidden by default. In the iOS app it can only be turned off, never on; enabling it is only possible on the website.
 Community Standards: https://liberationfleet.org/community-standards
 Privacy: https://liberationfleet.org/privacy
 

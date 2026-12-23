@@ -15,7 +15,8 @@ public class GetLibraryOfferingUnitsQueryHandler(
     ICrewMembershipRepository membershipRepository,
     IFleetRepository fleetRepository,
     ILibraryRepository libraryRepository,
-    IUserBlockRepository blockRepository) : IRequestHandler<GetLibraryOfferingUnitsQuery, LibraryUnitListResponse>
+    IUserBlockRepository blockRepository,
+    IUserRepository userRepository) : IRequestHandler<GetLibraryOfferingUnitsQuery, LibraryUnitListResponse>
 {
     public async Task<LibraryUnitListResponse> Handle(
         GetLibraryOfferingUnitsQuery request,
@@ -48,8 +49,11 @@ public class GetLibraryOfferingUnitsQueryHandler(
         var hiddenUserIds = await blockRepository.GetHiddenUserIdsForViewerAsync(
             currentUser.UserId.Value,
             cancellationToken);
+        var viewerUserId = currentUser.UserId.Value;
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(viewerUserId, cancellationToken);
         units = units
-            .Where(unit => !BlockVisibility.HidesAny(hiddenUserIds, unit.Offering.CreatorUserId, unit.CurrentPossessorUserId))
+            .Where(unit => !BlockVisibility.HidesAny(hiddenUserIds, unit.Offering.CreatorUserId, unit.CurrentPossessorUserId)
+                && !LibraryOfferingRules.IsHiddenAsAdult(unit.Offering, viewerUserId, unit.CurrentPossessorUserId, adultPreference))
             .ToList();
         if (units.Count == 0)
         {

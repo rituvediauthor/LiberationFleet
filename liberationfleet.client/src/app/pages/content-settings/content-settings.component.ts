@@ -11,6 +11,7 @@ import {
   ADULT_CONTENT_PREFERENCE_OPTIONS,
   AdultContentPreference
 } from '../../models/content-preference.model';
+import { isNativeIos } from '../../utils/app-platform.util';
 
 @Component({
   selector: 'app-content-settings',
@@ -22,6 +23,9 @@ import {
 export class ContentSettingsComponent implements OnInit {
   readonly options = ADULT_CONTENT_PREFERENCE_OPTIONS;
   selectedPreference: AdultContentPreference = 'Block';
+  /** Last saved value; the iOS lock keys off this, not the unsaved selection. */
+  savedPreference: AdultContentPreference = 'Block';
+  readonly isIosApp = isNativeIos();
   loading = true;
   saving = false;
   errorMessage = '';
@@ -46,7 +50,22 @@ export class ContentSettingsComponent implements OnInit {
     this.loadPreferences();
   }
 
+  /**
+   * App Store 1.1: like Bluesky, the iOS app can turn adult content off but not on;
+   * enabling it is only possible from the website.
+   */
+  get adultContentLockedOnIos(): boolean {
+    return this.isIosApp && this.savedPreference === 'Block';
+  }
+
+  isOptionDisabled(value: AdultContentPreference): boolean {
+    return this.adultContentLockedOnIos && value !== 'Block';
+  }
+
   onPreferenceChange(value: string) {
+    if (this.isOptionDisabled(value as AdultContentPreference)) {
+      return;
+    }
     this.selectedPreference = value as AdultContentPreference;
     this.updateSaveButton();
   }
@@ -92,6 +111,9 @@ export class ContentSettingsComponent implements OnInit {
   }
 
   private performSave(settingsPassword?: string) {
+    if (this.isOptionDisabled(this.selectedPreference)) {
+      return;
+    }
     this.saving = true;
     this.updateSaveButton();
     this.contentPreferenceService.updatePreferences({
@@ -101,6 +123,7 @@ export class ContentSettingsComponent implements OnInit {
       next: response => {
         this.saving = false;
         if (response.success) {
+          this.savedPreference = this.selectedPreference;
           this.toastService.success(response.message || 'Content preferences saved');
         } else {
           this.toastService.error(response.message || 'Failed to save preferences');
@@ -121,6 +144,7 @@ export class ContentSettingsComponent implements OnInit {
       next: response => {
         if (response.success && response.preferences) {
           this.selectedPreference = response.preferences.adultContentPreference;
+          this.savedPreference = this.selectedPreference;
         } else {
           this.errorMessage = response.message || 'Failed to load preferences';
         }

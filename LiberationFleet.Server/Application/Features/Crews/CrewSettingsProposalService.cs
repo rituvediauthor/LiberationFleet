@@ -108,6 +108,10 @@ public class CrewSettingsProposalService(
 
         await ApplyChangeAsync(crew, change, cancellationToken);
         change.IsApplied = true;
+        if (change.Field == CrewSettingField.ImageResourceId)
+        {
+            crew.ImageSetByUserId = crew.ImageResourceId is null ? null : proposal.AuthorUserId;
+        }
 
         if (change.Field == CrewSettingField.InNeedDefaultThreshold)
         {

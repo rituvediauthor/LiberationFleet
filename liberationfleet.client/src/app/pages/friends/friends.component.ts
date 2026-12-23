@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { NavLayoutComponent } from '../../components/nav-layout/nav-layout.component';
-import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
+import { ReportContentDialogComponent } from '../../components/report-content-dialog/report-content-dialog.component';
 import { ContentBadgeComponent } from '../../components/content-badge/content-badge.component';
 import { FriendService } from '../../services/friend.service';
 import { CrewmateService } from '../../services/crewmate.service';
@@ -22,7 +22,7 @@ import { OutsideMenuCloseDirective } from '../../directives/outside-menu-close.d
 @Component({
   selector: 'app-friends',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavLayoutComponent, ConfirmDialogComponent, UserAvatarComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective],
+  imports: [CommonModule, FormsModule, NavLayoutComponent, UserAvatarComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective, ReportContentDialogComponent],
   templateUrl: './friends.component.html',
   styleUrl: './friends.component.css'
 })
@@ -190,30 +190,10 @@ export class FriendsComponent implements OnInit, OnDestroy {
     this.showBlockDialog = true;
   }
 
-  onConfirmBlock() {
+  onBlockSubmitted() {
     this.showBlockDialog = false;
-    if (!this.blockTarget || this.actionLoading) {
-      return;
-    }
-
-    const target = this.blockTarget;
     this.blockTarget = null;
-    this.actionLoading = true;
-    this.crewmateService.blockCrewmate(target.userId).subscribe({
-      next: response => {
-        this.actionLoading = false;
-        if (!response.success) {
-          this.toastService.error(response.message || 'Failed to block');
-          return;
-        }
-        this.toastService.success(response.message || 'Friend blocked');
-        this.loadFriends(this.searchQuery);
-      },
-      error: () => {
-        this.actionLoading = false;
-        this.toastService.error('Failed to block');
-      }
-    });
+    this.loadFriends(this.searchQuery);
   }
 
   onCancelBlock() {

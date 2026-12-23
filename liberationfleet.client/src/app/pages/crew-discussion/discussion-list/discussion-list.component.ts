@@ -42,6 +42,9 @@ import { ContentLiker } from '../../../models/gift.model';
 import { truncateNotificationPreview } from '../../../utils/notification-preview.util';
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
 import { PullRefreshController } from '../../../utils/pull-refresh.controller';
+import { ReportContentDialogComponent } from '../../../components/report-content-dialog/report-content-dialog.component';
+import { AuthService } from '../../../services/auth.service';
+import { getUserIdFromToken } from '../../../utils/jwt.util';
 
 @Component({
   selector: 'app-discussion-list',
@@ -57,7 +60,8 @@ import { PullRefreshController } from '../../../utils/pull-refresh.controller';
     ContentLikersDialogComponent,
     UpcomingEventsWidgetComponent,
     MuteDurationDialogComponent,
-    OutsideMenuCloseDirective
+    OutsideMenuCloseDirective,
+    ReportContentDialogComponent
   ],
   templateUrl: './discussion-list.component.html',
   styleUrl: './discussion-list.component.css'
@@ -91,9 +95,13 @@ export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy
   likersDialogLoading = false;
   likersDialogItems: ContentLiker[] = [];
   likersDialogTitle = 'Liked by';
+  reportItem: DiscussionListItem | null = null;
+  reportMode: 'report' | 'block' = 'report';
+  currentUserId: number | null = null;
 
   private readonly pageSize = 20;
   private readonly scrollStateKey = 'crew';
+  private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private navigation = inject(NavigationService);
@@ -123,6 +131,8 @@ export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy
   ngOnInit() {
     const kind = this.route.snapshot.data['discussionKind'] as DiscussionKind;
     this.config = getDiscussionConfig(kind);
+    const token = this.authService.getToken();
+    this.currentUserId = token ? getUserIdFromToken(token) : null;
 
     const saved = readForumListScrollState(this.scrollStateKey);
     if (saved && saved.loadedCount > 0) {
@@ -284,6 +294,29 @@ export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy
       },
       error: () => this.toastService.error(`Failed to unhide ${this.config.label.toLowerCase()}`)
     });
+  }
+
+  isOwnItem(item: DiscussionListItem): boolean {
+    return this.currentUserId != null && item.authorUserId === this.currentUserId;
+  }
+
+  openReport(item: DiscussionListItem, event: Event, mode: 'report' | 'block' = 'report') {
+    event.stopPropagation();
+    this.openMenuItemId = null;
+    this.reportMode = mode;
+    this.reportItem = item;
+  }
+
+  onReportDismissed() {
+    this.reportItem = null;
+  }
+
+  onReportSubmitted(result: { blocked: boolean }) {
+    const authorUserId = this.reportItem?.authorUserId;
+    this.reportItem = null;
+    if (result.blocked && authorUserId) {
+      this.items = this.items.filter(item => item.authorUserId !== authorUserId);
+    }
   }
 
   editItem(item: DiscussionListItem, event: Event) {

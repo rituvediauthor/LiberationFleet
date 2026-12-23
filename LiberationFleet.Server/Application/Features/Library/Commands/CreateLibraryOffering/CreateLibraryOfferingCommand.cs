@@ -32,7 +32,8 @@ public record CreateLibraryOfferingCommand(
     LibraryOfferingVisibility Visibility,
     string Nonce,
     string Ciphertext,
-    int KeyVersion) : IRequest<LibraryOfferingOperationResponse>;
+    int KeyVersion,
+    bool IsAdultContent = false) : IRequest<LibraryOfferingOperationResponse>;
 
 public class CreateLibraryOfferingCommandHandler(
     ICurrentUserService currentUser,
@@ -184,6 +185,7 @@ public class CreateLibraryOfferingCommandHandler(
             Kind = request.Kind,
             FulfillmentMode = request.FulfillmentMode,
             Visibility = request.Visibility,
+            IsAdultContent = request.IsAdultContent,
             Title = title,
             TitleNormalized = title.ToLowerInvariant(),
             DescriptionPreview = descriptionPreview,

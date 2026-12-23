@@ -473,6 +473,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<int?>("ImageSetByUserId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("InNeedDefaultThreshold")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(18, 2)
@@ -1547,6 +1550,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<int?>("ImageSetByUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("JoinCode")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -2583,6 +2589,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("HasEncryptedContent")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsAdultContent")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
@@ -4555,6 +4564,9 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsAnonymousSource")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 

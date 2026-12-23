@@ -1,6 +1,7 @@
 using LiberationFleet.Server.Application.Common;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Domain.Entities;
+using LiberationFleet.Server.Domain.Enums;
 using LiberationFleet.Server.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,6 +44,16 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.Users.FindAsync([id], cancellationToken);
+    }
+
+    public async Task<AdultContentPreference> GetAdultContentPreferenceAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        var preference = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => (AdultContentPreference?)u.AdultContentPreference)
+            .FirstOrDefaultAsync(cancellationToken);
+        return preference ?? AdultContentPreference.Block;
     }
 
     public Task<User?> GetByIdWithProfileAsync(int id, CancellationToken cancellationToken = default)

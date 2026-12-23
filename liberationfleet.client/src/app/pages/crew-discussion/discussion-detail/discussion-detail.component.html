@@ -71,6 +71,7 @@
             (keydown.escape)="closeMenus()">
             <button type="button" role="menuitem" *ngIf="p.canEdit" (click)="startEdit()">Edit post</button>
             <button type="button" role="menuitem" *ngIf="!isOwnPost" (click)="openReportPost()">Report</button>
+            <button type="button" role="menuitem" *ngIf="!isOwnPost && p.authorUserId" (click)="openReportPost('block')">Block user</button>
             <button type="button" role="menuitem" class="danger-item" *ngIf="p.canDelete" (click)="deletePost()">Delete post</button>
           </div>
         </div>
@@ -213,6 +214,7 @@
                 (keydown.escape)="closeMenus()">
                 <button type="button" role="menuitem" *ngIf="isOwnComment(comment)" (click)="startEditComment(comment, null, $event)">Edit</button>
                 <button type="button" role="menuitem" *ngIf="!isOwnComment(comment)" (click)="openReportComment(comment, null, $event)">Report</button>
+                <button type="button" role="menuitem" *ngIf="!isOwnComment(comment) && comment.authorUserId" (click)="openReportComment(comment, null, $event, 'block')">Block user</button>
               </div>
               </div>
             </div>
@@ -281,6 +283,7 @@
                     (keydown.escape)="closeMenus()">
                     <button type="button" role="menuitem" *ngIf="isOwnComment(reply)" (click)="startEditComment(reply, comment.id, $event)">Edit</button>
                     <button type="button" role="menuitem" *ngIf="!isOwnComment(reply)" (click)="openReportComment(reply, comment.id, $event)">Report</button>
+                    <button type="button" role="menuitem" *ngIf="!isOwnComment(reply) && reply.authorUserId" (click)="openReportComment(reply, comment.id, $event, 'block')">Block user</button>
                   </div>
                   </div>
                 </div>
@@ -393,10 +396,10 @@
 
 <app-report-content-dialog
   [visible]="showReportDialog"
+  [mode]="reportMode"
   [targetType]="reportTargetType"
   [targetResourceId]="reportTargetResourceId"
   [targetParentId]="reportTargetParentId"
-  [targetAuthorUserId]="reportTargetAuthorUserId"
   [crewId]="crewId"
   [fleetId]="null"
   [evidenceTitle]="reportEvidenceTitle"
@@ -404,7 +407,7 @@
   [evidenceAuthorUsername]="reportEvidenceAuthorUsername"
   [evidenceMediaResourceIds]="reportMediaIds"
   (dismissed)="onReportDismissed()"
-  (submitted)="onReportSubmitted()">
+  (submitted)="onReportSubmitted($event)">
 </app-report-content-dialog>
 
 <app-content-likers-dialog

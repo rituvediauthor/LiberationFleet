@@ -63,6 +63,7 @@
                 Delete
               </button>
               <button type="button" role="menuitem" *ngIf="canReportMessage(message)" (click)="openReportMessage(message, $event)">Report</button>
+              <button type="button" role="menuitem" *ngIf="canBlockMessageAuthor(message)" (click)="openReportMessage(message, $event, 'block')">Block user</button>
               <button
                 type="button"
                 role="menuitem"
@@ -248,17 +249,17 @@
 
 <app-report-content-dialog
   [visible]="showReportDialog"
+  [mode]="reportMode"
   targetType="ChatMessage"
   [targetResourceId]="reportTarget?.id ?? null"
   [targetParentId]="roomId"
-  [targetAuthorUserId]="reportTarget?.isAnonymous ? null : (reportTarget?.authorUserId ?? null)"
   [crewId]="fleetId > 0 ? null : crewId"
   [fleetId]="fleetId > 0 ? fleetId : null"
   [evidenceText]="reportEvidenceText"
   [evidenceAuthorUsername]="reportTarget ? displayAuthor(reportTarget) : ''"
   [evidenceMediaResourceIds]="reportMediaIds"
   (dismissed)="onReportDismissed()"
-  (submitted)="onReportSubmitted()">
+  (submitted)="onReportSubmitted($event)">
 </app-report-content-dialog>
 
 <app-kick-reason-dialog

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../../components/page-layout/page-layout.component';
 import { LibraryImageCarouselComponent } from '../../../../components/library-image-carousel/library-image-carousel.component';
@@ -11,11 +12,15 @@ import { ToastService } from '../../../../components/toast/toast.component';
 import { LibraryUnitDetail } from '../../../../models/library.model';
 import { LibraryFavoriteButtonComponent } from '../../../../components/library-favorite-button/library-favorite-button.component';
 import { NavigationService } from '../../../../services/navigation.service';
+import { AdultContentGateComponent } from '../../../../components/adult-content-gate/adult-content-gate.component';
+import { AdultContentService } from '../../../../services/adult-content.service';
+import { AuthService } from '../../../../services/auth.service';
+import { getUserIdFromToken } from '../../../../utils/jwt.util';
 
 @Component({
   selector: 'app-fleet-library-detail',
   standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryImageCarouselComponent, LibraryFavoriteButtonComponent],
+  imports: [CommonModule, PageLayoutComponent, LibraryImageCarouselComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent],
   templateUrl: './fleet-library-detail.component.html',
   styleUrl: './fleet-library-detail.component.css'
 })
@@ -26,7 +31,10 @@ export class FleetLibraryDetailComponent implements OnInit {
   loading = true;
   errorMessage = '';
   unitId = 0;
+  showAdultGate = false;
   private crewId = 0;
+  private adultContentService = inject(AdultContentService);
+  private authService = inject(AuthService);
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -94,8 +102,26 @@ export class FleetLibraryDetailComponent implements OnInit {
     });
   }
 
+  onAdultGateConfirmed() {
+    this.adultContentService.grantConsent(this.adultContentService.resourceKey('library', this.unitId));
+    this.showAdultGate = false;
+  }
+
+  onAdultGateDeclined() {
+    this.showAdultGate = false;
+    this.backButton.onClick?.();
+  }
+
   private async applyDetail(item: LibraryUnitDetail) {
     this.detail = item;
+    const token = this.authService.getToken();
+    const isOwn = !!token && getUserIdFromToken(token) === item.holderUserId;
+    if (!isOwn && item.isAdultContent) {
+      this.showAdultGate = await firstValueFrom(this.adultContentService.checkAgeGate(
+        item.isAdultContent,
+        this.adultContentService.resourceKey('library', this.unitId)
+      ));
+    }
     this.loading = false;
     this.updatePrimaryActionButton();
 

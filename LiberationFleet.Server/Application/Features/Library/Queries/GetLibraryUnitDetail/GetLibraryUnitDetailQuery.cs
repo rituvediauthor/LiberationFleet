@@ -16,7 +16,8 @@ public class GetLibraryUnitDetailQueryHandler(
     ILibraryRepository libraryRepository,
     IViewerLocationAccessor viewerLocation,
     LibraryPriorityTierService priorityTierService,
-    IUserBlockRepository blockRepository) : IRequestHandler<GetLibraryUnitDetailQuery, LibraryUnitDetailResponse>
+    IUserBlockRepository blockRepository,
+    IUserRepository userRepository) : IRequestHandler<GetLibraryUnitDetailQuery, LibraryUnitDetailResponse>
 {
     public async Task<LibraryUnitDetailResponse> Handle(
         GetLibraryUnitDetailQuery request,
@@ -61,6 +62,7 @@ public class GetLibraryUnitDetailQueryHandler(
             cancellationToken);
         var viewerCountry = viewerLocation.CountryCode;
         var viewerZip = viewerLocation.ZipCode;
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(userId, cancellationToken);
 
         if (!LibraryOfferingRules.CanViewerAccessOffering(
                 unit.Offering,
@@ -68,6 +70,7 @@ public class GetLibraryUnitDetailQueryHandler(
                 viewerTier,
                 viewerCountry,
                 viewerZip,
+                adultPreference,
                 unit.CurrentPossessorUserId,
                 membership.CrewId))
         {
@@ -100,6 +103,7 @@ public class GetLibraryUnitDetailQueryHandler(
             hasOpenRequest,
             activeRequest,
             userId,
+            adultPreference,
             viewerTier,
             viewerCountry,
             viewerZip,

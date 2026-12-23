@@ -41,6 +41,15 @@
   cursor: pointer;
 }
 
+.preference-row.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ios-lock-note {
+  margin: 0 0 14px;
+}
+
 .preference-row input {
   margin-top: 3px;
   width: 18px;

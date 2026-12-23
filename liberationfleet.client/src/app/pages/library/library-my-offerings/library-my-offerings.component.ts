@@ -393,6 +393,7 @@ export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDes
       categories: offering.categories,
       thumbnailResourceId: offering.thumbnailResourceId,
       hasEncryptedContent: offering.hasEncryptedContent,
+      isAdultContent: offering.isAdultContent,
       remainingStock: offering.remainingStock,
       quantityNotApplicable: offering.quantityNotApplicable,
       isOutOfStock: offering.isOutOfStock,

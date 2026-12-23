@@ -261,9 +261,19 @@ public static class LibraryOfferingRules
             viewerCountryCode,
             viewerZip);
 
+    /// <summary>18+ offerings are hidden when the viewer's preference is Block; creators and holders always see theirs.</summary>
+    public static bool IsHiddenAsAdult(
+        LibraryOffering offering,
+        int viewerUserId,
+        int? currentPossessorUserId,
+        AdultContentPreference viewerAdultPreference) =>
+        offering.CreatorUserId != viewerUserId
+        && currentPossessorUserId != viewerUserId
+        && AdultContentAccess.IsBlocked(viewerAdultPreference, offering.IsAdultContent);
+
     /// <summary>
     /// Creators/holders always see their item. Same-crew viewers skip the postal
-    /// allowlist (that gate is for cross-crew / fleet discovery). Tier rules still apply.
+    /// allowlist (that gate is for cross-crew / fleet discovery). Tier and 18+ rules still apply.
     /// </summary>
     public static bool CanViewerAccessOffering(
         LibraryOffering offering,
@@ -271,6 +281,7 @@ public static class LibraryOfferingRules
         int viewerTier,
         string? viewerCountryCode,
         string? viewerZip,
+        AdultContentPreference viewerAdultPreference,
         int? currentPossessorUserId = null,
         int? viewerCrewId = null)
     {
@@ -278,6 +289,11 @@ public static class LibraryOfferingRules
             || (currentPossessorUserId.HasValue && currentPossessorUserId.Value == viewerUserId))
         {
             return true;
+        }
+
+        if (IsHiddenAsAdult(offering, viewerUserId, currentPossessorUserId, viewerAdultPreference))
+        {
+            return false;
         }
 
         if (!IsVisibleToViewerTier(offering, viewerTier))

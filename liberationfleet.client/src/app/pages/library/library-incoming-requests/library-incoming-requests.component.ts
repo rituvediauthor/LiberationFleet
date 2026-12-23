@@ -104,6 +104,7 @@ export class LibraryIncomingRequestsComponent implements OnInit {
       thumbnailResourceId: item.thumbnailResourceId,
       thumbnailUrl: item.thumbnailUrl,
       hasEncryptedContent: item.hasEncryptedContent,
+      isAdultContent: item.isAdultContent,
       unitStatus: '',
       valuePerUnit: 0,
       unitLabel: null,

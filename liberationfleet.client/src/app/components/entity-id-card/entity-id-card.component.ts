@@ -1,6 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
+import { IdCardMenuComponent } from '../id-card-menu/id-card-menu.component';
+import { ReportContentDialogComponent } from '../report-content-dialog/report-content-dialog.component';
+import { AuthService } from '../../services/auth.service';
+import { getUserIdFromToken } from '../../utils/jwt.util';
 import {
   formatEntityEmergencyLevel,
   formatMoneyStat
@@ -11,7 +15,7 @@ export type EntityIdCardKind = 'crew' | 'fleet';
 @Component({
   selector: 'app-entity-id-card',
   standalone: true,
-  imports: [CommonModule, UserAvatarComponent],
+  imports: [CommonModule, UserAvatarComponent, IdCardMenuComponent, ReportContentDialogComponent],
   templateUrl: './entity-id-card.component.html',
   styleUrl: './entity-id-card.component.css'
 })
@@ -39,8 +43,32 @@ export class EntityIdCardComponent {
   @Input() liberatedWealth: number | null = null;
   /** When true, show an edit control overlapping the entity image. */
   @Input() showImageEdit = false;
+  /** Crew or fleet id; enables the Report / Block user kebab beside the image. */
+  @Input() entityId: number | null = null;
+  /** Who proposed (or set) the current image. Null means Report only. */
+  @Input() imageSetByUserId: number | null | undefined;
 
   @Output() imageEdit = new EventEmitter<void>();
+
+  showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
+  private readonly currentUserId: number | null;
+
+  constructor() {
+    const token = inject(AuthService).getToken();
+    this.currentUserId = token ? getUserIdFromToken(token) : null;
+  }
+
+  get canBlockImageSetter(): boolean {
+    return !!this.imageResourceId
+      && this.imageSetByUserId != null
+      && this.imageSetByUserId !== this.currentUserId;
+  }
+
+  openReport(mode: 'report' | 'block'): void {
+    this.reportMode = mode;
+    this.showReportDialog = true;
+  }
 
   get bannerLabel(): string {
     return this.kind === 'fleet' ? 'Fleet ID' : 'Crew ID';

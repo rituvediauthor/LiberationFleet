@@ -126,10 +126,10 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
   openProposalAuthorMenu = false;
   countdownTick = 0;
   showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
   reportTargetType: ContentReportTargetType = 'Proposal';
   reportTargetResourceId: number | null = null;
   reportTargetParentId: number | null = null;
-  reportTargetAuthorUserId: number | null = null;
   reportEvidenceTitle = '';
   reportEvidenceText = '';
   reportEvidenceAuthorUsername = '';
@@ -244,15 +244,15 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
       && this.proposal.authorUserId === this.currentUserId;
   }
 
-  openReportProposal() {
+  openReportProposal(mode: 'report' | 'block' = 'report') {
     if (!this.proposal) {
       return;
     }
     this.openProposalAuthorMenu = false;
+    this.reportMode = mode;
     this.reportTargetType = 'Proposal';
     this.reportTargetResourceId = this.proposal.id;
     this.reportTargetParentId = null;
-    this.reportTargetAuthorUserId = this.proposal.authorUserId;
     this.reportEvidenceTitle = this.proposal.title ?? '';
     this.reportEvidenceText = this.proposal.description ?? '';
     this.reportEvidenceAuthorUsername = this.proposal.authorUsername ?? '';
@@ -260,13 +260,13 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
     this.showReportDialog = true;
   }
 
-  openReportComment(comment: ProposalComment, event?: Event) {
+  openReportComment(comment: ProposalComment, event?: Event, mode: 'report' | 'block' = 'report') {
     event?.stopPropagation();
     this.openCommentMenuId = null;
+    this.reportMode = mode;
     this.reportTargetType = 'ProposalComment';
     this.reportTargetResourceId = comment.id;
     this.reportTargetParentId = this.proposal?.id ?? null;
-    this.reportTargetAuthorUserId = comment.authorUserId;
     this.reportEvidenceTitle = '';
     this.reportEvidenceText = comment.body ?? '';
     this.reportEvidenceAuthorUsername = comment.authorUsername ?? '';
@@ -278,8 +278,17 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
     this.showReportDialog = false;
   }
 
-  onReportSubmitted() {
+  onReportSubmitted(result: { blocked: boolean }) {
     this.showReportDialog = false;
+    if (!result.blocked) {
+      return;
+    }
+    // Custom proposals from blocked users are hidden; system proposals (settings, membership) stay votable.
+    if (this.reportTargetType === 'Proposal' && this.proposal?.kind === 'General') {
+      this.goBack();
+    } else {
+      this.loadProposal();
+    }
   }
 
   rerollNickname(event: Event) {

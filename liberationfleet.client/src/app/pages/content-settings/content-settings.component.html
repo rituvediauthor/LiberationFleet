@@ -4,17 +4,21 @@
 
     <p *ngIf="loading" class="state-text">Loading preferences...</p>
     <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    <p *ngIf="!loading && adultContentLockedOnIos" class="state-text ios-lock-note">
+      Adult content can only be enabled on the web at liberationfleet.org.
+    </p>
 
     <div
       class="preference-list"
       role="radiogroup"
       aria-labelledby="content-settings-heading"
       *ngIf="!loading">
-      <label class="preference-row" *ngFor="let option of options">
+      <label class="preference-row" *ngFor="let option of options" [class.disabled]="isOptionDisabled(option.value)">
         <input
           type="radio"
           name="adultContentPreference"
           [value]="option.value"
+          [disabled]="isOptionDisabled(option.value)"
           [checked]="selectedPreference === option.value"
           (change)="onPreferenceChange(option.value)">
         <span class="preference-copy">

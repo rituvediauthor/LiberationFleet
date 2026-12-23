@@ -180,6 +180,10 @@ public class UpdateCrewCommandHandler(
         }
 
         CrewSettingsProposalService.ApplyDirectUpdate(crew, request, privacy, scope);
+        if (changes.Any(c => c.Field == CrewSettingField.ImageResourceId))
+        {
+            crew.ImageSetByUserId = crew.ImageResourceId is null ? null : currentUser.UserId.Value;
+        }
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (changes.Any(c => c.Field == CrewSettingField.InNeedDefaultThreshold))

@@ -914,9 +914,7 @@ export const routes: Routes = [
   },
   {
     path: 'app/crew/crewmates/:id/moderate',
-    loadComponent: () => import('./pages/crewmates/moderate-crewmate/moderate-crewmate.component').then(m => m.ModerateCrewmateComponent),
-    canActivate: [authGuard],
-    data: { parentTab: 'crew', locationHeader: 'Moderation' }
+    redirectTo: 'app/crew/crewmates/:id'
   },
   {
     path: 'app/crew/crewmates/:id/manage-mutual-aid',

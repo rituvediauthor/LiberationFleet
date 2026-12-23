@@ -22,6 +22,8 @@
         [vanquishedMonsterCount]="crew.vanquishedMonsterCount ?? 0"
         [liberatedWealth]="crew.liberatedWealth ?? 0"
         [showImageEdit]="true"
+        [entityId]="crew.id"
+        [imageSetByUserId]="crew.imageSetByUserId"
         (imageEdit)="goTo('general')">
       </app-entity-id-card>
 

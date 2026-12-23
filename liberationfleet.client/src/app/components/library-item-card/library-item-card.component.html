@@ -5,7 +5,7 @@
     placement="overlay">
   </app-library-favorite-button>
   <div class="card-thumb" *ngIf="item.thumbnailUrl; else placeholderThumb">
-    <img [src]="item.thumbnailUrl" [alt]="item.title" />
+    <img [src]="item.thumbnailUrl" [alt]="item.title" [class.adult-thumb-blur]="blurThumbnail" />
   </div>
   <ng-template #placeholderThumb>
     <div class="card-thumb placeholder" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
       Next available {{ item.nextAvailableDate | date:'mediumDate' }}
     </p>
     <p class="card-stock units-link" *ngIf="showUnitCount">{{ item.offeringUnitCount }} unit{{ item.offeringUnitCount === 1 ? '' : 's' }}</p>
-    <h2 class="card-title">{{ item.title }}</h2>
+    <h2 class="card-title">{{ item.title }}<span *ngIf="item.isAdultContent" class="adult-badge">18+</span></h2>
     <p class="card-preview">{{ item.descriptionPreview }}</p>
     <ng-content></ng-content>
   </div>

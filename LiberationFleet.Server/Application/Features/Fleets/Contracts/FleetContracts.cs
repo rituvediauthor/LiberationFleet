@@ -25,6 +25,7 @@ public class FleetDto
     public int MinimumCrewmateTenureDaysForProposals { get; set; }
     public decimal MinimumContributionForProposals { get; set; }
     public string? ImageResourceId { get; set; }
+    public int? ImageSetByUserId { get; set; }
     public decimal LibraryPriorityAverage { get; set; }
     public int[] LibraryPriorityTierCounts { get; set; } = [0, 0, 0, 0, 0, 0];
     /// <summary>Active crewmate count across the fleet (crew members + no-crew), including placeholders.</summary>

@@ -30,6 +30,74 @@ public class ContentReportRepository(ApplicationDbContext context) : IContentRep
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<ReportTargetAuthor?> GetTargetAuthorAsync(
+        ContentReportTargetType targetType,
+        int resourceId,
+        CancellationToken cancellationToken = default)
+    {
+        switch (targetType)
+        {
+            case ContentReportTargetType.ChatMessage:
+                return await context.ChatRoomMessages.AsNoTracking()
+                    .Where(m => m.Id == resourceId)
+                    .Select(m => new ReportTargetAuthor(m.AuthorUserId, m.IsAnonymous))
+                    .FirstOrDefaultAsync(cancellationToken);
+            case ContentReportTargetType.ForumPost:
+                return await NamedAuthorAsync(
+                    context.ForumPosts.Where(p => p.Id == resourceId).Select(p => p.AuthorUserId),
+                    cancellationToken);
+            case ContentReportTargetType.ForumComment:
+                return await NamedAuthorAsync(
+                    context.ForumComments.Where(c => c.Id == resourceId).Select(c => c.AuthorUserId),
+                    cancellationToken);
+            case ContentReportTargetType.DirectMessage:
+                return await NamedAuthorAsync(
+                    context.DirectMessages.Where(m => m.Id == resourceId).Select(m => m.AuthorUserId),
+                    cancellationToken);
+            case ContentReportTargetType.GiftComment:
+                return await NamedAuthorAsync(
+                    context.GiftComments.Where(c => c.Id == resourceId).Select(c => c.AuthorUserId),
+                    cancellationToken);
+            // Proposals and proposal comments are always shown without the author's identity.
+            case ContentReportTargetType.Proposal:
+                return await AnonymousAuthorAsync(
+                    context.Proposals.Where(p => p.Id == resourceId).Select(p => p.AuthorUserId),
+                    cancellationToken);
+            case ContentReportTargetType.ProposalComment:
+                return await AnonymousAuthorAsync(
+                    context.ProposalComments.Where(c => c.Id == resourceId).Select(c => c.AuthorUserId),
+                    cancellationToken);
+            case ContentReportTargetType.UserProfile:
+                return await NamedAuthorAsync(
+                    context.Users.Where(u => u.Id == resourceId).Select(u => u.Id),
+                    cancellationToken);
+            case ContentReportTargetType.CrewProfile:
+                return await NamedAuthorAsync(
+                    context.Crews.Where(c => c.Id == resourceId && c.ImageSetByUserId != null)
+                        .Select(c => c.ImageSetByUserId!.Value),
+                    cancellationToken);
+            case ContentReportTargetType.FleetProfile:
+                return await NamedAuthorAsync(
+                    context.Fleets.Where(f => f.Id == resourceId && f.ImageSetByUserId != null)
+                        .Select(f => f.ImageSetByUserId!.Value),
+                    cancellationToken);
+            default:
+                return null;
+        }
+    }
+
+    private static async Task<ReportTargetAuthor?> NamedAuthorAsync(IQueryable<int> authorIds, CancellationToken cancellationToken)
+    {
+        var ids = await authorIds.Take(1).ToListAsync(cancellationToken);
+        return ids.Count == 0 ? null : new ReportTargetAuthor(ids[0], IsAnonymous: false);
+    }
+
+    private static async Task<ReportTargetAuthor?> AnonymousAuthorAsync(IQueryable<int> authorIds, CancellationToken cancellationToken)
+    {
+        var ids = await authorIds.Take(1).ToListAsync(cancellationToken);
+        return ids.Count == 0 ? null : new ReportTargetAuthor(ids[0], IsAnonymous: true);
+    }
+
     public async Task SoftDeleteTargetAsync(
         ContentReportTargetType targetType,
         int resourceId,
@@ -95,6 +163,16 @@ public class ContentReportRepository(ApplicationDbContext context) : IContentRep
                 if (dm is not null)
                 {
                     dm.IsDeleted = true;
+                }
+
+                break;
+            }
+            case ContentReportTargetType.GiftComment:
+            {
+                var comment = await context.GiftComments.FirstOrDefaultAsync(c => c.Id == resourceId, cancellationToken);
+                if (comment is not null)
+                {
+                    comment.IsDeleted = true;
                 }
 
                 break;

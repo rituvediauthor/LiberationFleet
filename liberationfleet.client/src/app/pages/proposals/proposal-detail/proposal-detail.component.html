@@ -1,4 +1,4 @@
-<ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
+﻿<ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
 <div class="proposal-detail-page" *ngIf="!loading && proposal as p">
   <app-location-header *ngIf="locationHeaderView" [info]="locationHeaderView"></app-location-header>
 
@@ -57,6 +57,9 @@
             (keydown.escape)="closeMenus()">
             <button type="button" role="menuitem" *ngIf="!isOwnProposal" (click)="openReportProposal()">
               Report
+            </button>
+            <button type="button" role="menuitem" *ngIf="!isOwnProposal" (click)="openReportProposal('block')">
+              Block user
             </button>
             <button type="button" role="menuitem" *ngIf="p.canKickAuthor" (click)="kickFromProposalAuthor($event)">
               Kick from crew
@@ -187,6 +190,9 @@
                 <button type="button" role="menuitem" *ngIf="!comment.isOwnComment" (click)="openReportComment(comment, $event)">
                   Report
                 </button>
+                <button type="button" role="menuitem" *ngIf="!comment.isOwnComment" (click)="openReportComment(comment, $event, 'block')">
+                  Block user
+                </button>
                 <button type="button" role="menuitem" *ngIf="comment.canKick" (click)="kickFromComment(comment, $event)">
                   Kick from crew
                 </button>
@@ -255,6 +261,9 @@
                     </button>
                     <button type="button" role="menuitem" *ngIf="!reply.isOwnComment" (click)="openReportComment(reply, $event)">
                       Report
+                    </button>
+                    <button type="button" role="menuitem" *ngIf="!reply.isOwnComment" (click)="openReportComment(reply, $event, 'block')">
+                      Block user
                     </button>
                     <button type="button" role="menuitem" *ngIf="reply.canKick" (click)="kickFromComment(reply, $event)">
                       Kick from crew
@@ -425,10 +434,10 @@
 
 <app-report-content-dialog
   [visible]="showReportDialog"
+  [mode]="reportMode"
   [targetType]="reportTargetType"
   [targetResourceId]="reportTargetResourceId"
   [targetParentId]="reportTargetParentId"
-  [targetAuthorUserId]="reportTargetAuthorUserId"
   [crewId]="fleetId > 0 ? null : crewId"
   [fleetId]="fleetId > 0 ? fleetId : null"
   [evidenceTitle]="reportEvidenceTitle"
@@ -436,6 +445,6 @@
   [evidenceAuthorUsername]="reportEvidenceAuthorUsername"
   [evidenceMediaResourceIds]="reportMediaIds"
   (dismissed)="onReportDismissed()"
-  (submitted)="onReportSubmitted()">
+  (submitted)="onReportSubmitted($event)">
 </app-report-content-dialog>
 

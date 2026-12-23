@@ -110,6 +110,10 @@ public class FleetSettingsProposalService(
 
         ApplyChange(fleet, change);
         change.IsApplied = true;
+        if (change.Field == FleetSettingField.ImageResourceId)
+        {
+            fleet.ImageSetByUserId = fleet.ImageResourceId is null ? null : proposal.AuthorUserId;
+        }
 
         await NotifyFleetSettingChangedAsync(fleet.Id, proposal.AuthorUserId, cancellationToken, change.Description);
     }

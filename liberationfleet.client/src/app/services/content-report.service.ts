@@ -21,7 +21,6 @@ export class ContentReportService {
       targetType: request.targetType,
       targetResourceId: request.targetResourceId ?? null,
       targetParentId: request.targetParentId ?? null,
-      targetAuthorUserId: request.targetAuthorUserId ?? null,
       crewId: request.crewId ?? null,
       fleetId: request.fleetId ?? null,
       reporterNote: request.reporterNote ?? null,

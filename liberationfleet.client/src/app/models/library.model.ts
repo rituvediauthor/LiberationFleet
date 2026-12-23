@@ -18,6 +18,7 @@ export interface LibraryUnitListItem {
   thumbnailResourceId?: string | null;
   thumbnailUrl?: string | null;
   hasEncryptedContent?: boolean;
+  isAdultContent?: boolean;
   remainingStock?: number | null;
   quantityNotApplicable?: boolean;
   isOutOfStock?: boolean;
@@ -70,6 +71,7 @@ export interface CreateLibraryOfferingRequest {
   visibility?: string;
   countryCode?: string | null;
   allowedZipCodes?: string[];
+  isAdultContent?: boolean;
   nonce: string;
   ciphertext: string;
   keyVersion?: number;
@@ -112,6 +114,7 @@ export interface LibraryUnitDetail {
   thumbnailResourceId?: string | null;
   thumbnailUrl?: string | null;
   hasEncryptedContent?: boolean;
+  isAdultContent?: boolean;
   unitStatus: string;
   valuePerUnit: number;
   unitLabel?: string | null;
@@ -173,6 +176,7 @@ export interface LibraryRequestListItem {
   thumbnailResourceId?: string | null;
   thumbnailUrl?: string | null;
   hasEncryptedContent?: boolean;
+  isAdultContent?: boolean;
   hasEncryptedPurpose?: boolean;
   status: string;
   offeringKind?: string;
@@ -282,6 +286,7 @@ export interface LibraryOfferingListItem {
   thumbnailResourceId?: string | null;
   thumbnailUrl?: string | null;
   hasEncryptedContent?: boolean;
+  isAdultContent?: boolean;
   offeringKind: string;
   fulfillmentMode: string;
   visibility?: string;
@@ -336,6 +341,7 @@ export interface UpdateLibraryOfferingRequest {
   minimumViewerTier?: number | null;
   countryCode?: string | null;
   allowedZipCodes?: string[] | null;
+  isAdultContent?: boolean | null;
 }
 
 export type LibraryOfferingKind = 'Durable' | 'Consumable' | 'Service' | 'Digital';

@@ -24,7 +24,7 @@ public class GetHiddenUserIdsQueryHandler(
             return new HiddenUserIdsResponse { Success = false, Message = "Unauthorized." };
         }
 
-        var hidden = await blockRepository.GetHiddenUserIdsForViewerAsync(
+        var hidden = await blockRepository.GetClientVisibleHiddenUserIdsAsync(
             currentUser.UserId.Value,
             cancellationToken);
 

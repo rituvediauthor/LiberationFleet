@@ -74,6 +74,10 @@
                 Mute
               </button>
               <button type="button" role="menuitem" (click)="hideItem(item, $event)">Hide</button>
+              <ng-container *ngIf="!isOwnItem(item)">
+                <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
+                <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
+              </ng-container>
             </div>
           </div>
         </div>
@@ -186,6 +190,10 @@
               (keydown.escape)="closeMenus()">
               <button type="button" role="menuitem" (click)="editItem(item, $event)">Edit</button>
               <button type="button" role="menuitem" (click)="unhideItem(item, $event)">Unhide</button>
+              <ng-container *ngIf="!isOwnItem(item)">
+                <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
+                <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
+              </ng-container>
             </div>
           </div>
         </div>
@@ -254,6 +262,19 @@
   linkScope="fleet"
   (close)="closeLikersDialog()">
 </app-content-likers-dialog>
+
+<app-report-content-dialog
+  [visible]="reportItem !== null"
+  [mode]="reportMode"
+  targetType="ForumPost"
+  [targetResourceId]="reportItem?.id ?? null"
+  [fleetId]="fleetId || null"
+  [evidenceTitle]="reportItem?.title ?? ''"
+  [evidenceText]="reportItem?.descriptionPreview ?? reportItem?.body ?? ''"
+  [evidenceAuthorUsername]="reportItem?.authorUsername ?? ''"
+  (dismissed)="onReportDismissed()"
+  (submitted)="onReportSubmitted($event)">
+</app-report-content-dialog>
 
 <app-mute-duration-dialog
   [visible]="muteTarget !== null"

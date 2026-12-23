@@ -14,7 +14,6 @@ public record CreateContentReportCommand(
     ContentReportTargetType TargetType,
     int? TargetResourceId,
     int? TargetParentId,
-    int? TargetAuthorUserId,
     int? CrewId,
     int? FleetId,
     string? ReporterNote,
@@ -27,6 +26,8 @@ public class CreateContentReportResponse
     public string Message { get; set; } = string.Empty;
     public int? ReportId { get; set; }
     public ContentReportStatus? Status { get; set; }
+    /// <summary>True when this report blocked the author (works for anonymous authors without revealing them).</summary>
+    public bool AuthorBlocked { get; set; }
 }
 
 public class CreateContentReportCommandHandler(
@@ -77,6 +78,10 @@ public class CreateContentReportCommandHandler(
         }
 
         var reporterId = currentUser.UserId.Value;
+        var targetAuthor = request.TargetResourceId.HasValue
+            ? await reportRepository.GetTargetAuthorAsync(request.TargetType, request.TargetResourceId.Value, cancellationToken)
+            : null;
+        var authorId = targetAuthor?.UserId;
         var (nonce, ciphertext) = evidenceProtector.Seal(request.EvidencePlaintextJson);
 
         var isCsam = request.Reason == ContentReportReason.ChildSexualExploitation;
@@ -96,7 +101,7 @@ public class CreateContentReportCommandHandler(
             TargetType = request.TargetType,
             TargetResourceId = request.TargetResourceId,
             TargetParentId = request.TargetParentId,
-            TargetAuthorUserId = request.TargetAuthorUserId,
+            TargetAuthorUserId = authorId,
             CrewId = request.CrewId,
             FleetId = request.FleetId,
             ReporterNote = Truncate(request.ReporterNote, MaxNoteChars),
@@ -110,7 +115,9 @@ public class CreateContentReportCommandHandler(
 
         var shouldQuarantine = (isCsam || isNcii)
             && request.TargetResourceId.HasValue
-            && request.TargetType != ContentReportTargetType.UserProfile;
+            && request.TargetType is not (ContentReportTargetType.UserProfile
+                or ContentReportTargetType.CrewProfile
+                or ContentReportTargetType.FleetProfile);
 
         if (shouldQuarantine)
         {
@@ -122,9 +129,9 @@ public class CreateContentReportCommandHandler(
             report.TargetQuarantined = true;
         }
 
-        if (isCsam && request.TargetAuthorUserId.HasValue && request.TargetAuthorUserId.Value != reporterId)
+        if (isCsam && authorId.HasValue && authorId.Value != reporterId)
         {
-            var author = await userRepository.GetByIdWithProfileAsync(request.TargetAuthorUserId.Value, cancellationToken);
+            var author = await userRepository.GetByIdWithProfileAsync(authorId.Value, cancellationToken);
             if (author is not null && author.IsActive)
             {
                 author.IsActive = false;
@@ -133,11 +140,12 @@ public class CreateContentReportCommandHandler(
             }
         }
 
+        var authorBlocked = false;
         if (request.AlsoBlockAuthor
-            && request.TargetAuthorUserId.HasValue
-            && request.TargetAuthorUserId.Value != reporterId)
+            && authorId.HasValue
+            && authorId.Value != reporterId)
         {
-            var blockedId = request.TargetAuthorUserId.Value;
+            var blockedId = authorId.Value;
             var existing = await blockRepository.GetBlockAsync(reporterId, blockedId, cancellationToken);
             if (existing is null)
             {
@@ -151,9 +159,12 @@ public class CreateContentReportCommandHandler(
                 {
                     BlockerUserId = reporterId,
                     BlockedUserId = blockedId,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsAnonymousSource = targetAuthor!.IsAnonymous
                 }, cancellationToken);
             }
+
+            authorBlocked = true;
         }
 
         await reportRepository.AddAsync(report, cancellationToken);
@@ -187,7 +198,8 @@ public class CreateContentReportCommandHandler(
             Success = true,
             Message = message,
             ReportId = report.Id,
-            Status = report.Status
+            Status = report.Status,
+            AuthorBlocked = authorBlocked
         };
     }
 

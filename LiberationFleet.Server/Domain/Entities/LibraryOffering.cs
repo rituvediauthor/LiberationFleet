@@ -30,6 +30,8 @@ public class LibraryOffering
     public bool IsOutOfStock { get; set; }
     public string? ThumbnailResourceId { get; set; }
     public bool HasEncryptedContent { get; set; }
+    /// <summary>Creator-marked 18+ (mature art, games, services). Hidden from viewers whose preference is Block.</summary>
+    public bool IsAdultContent { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

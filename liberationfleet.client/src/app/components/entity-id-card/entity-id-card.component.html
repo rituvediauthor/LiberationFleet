@@ -32,6 +32,14 @@
       <div class="id-card-name-block">
         <h2 class="id-card-username">{{ name }}</h2>
       </div>
+
+      <app-id-card-menu
+        *ngIf="entityId"
+        [label]="'Options for ' + name"
+        [showBlock]="canBlockImageSetter"
+        (report)="openReport('report')"
+        (block)="openReport('block')">
+      </app-id-card-menu>
     </div>
 
     <dl class="id-card-fields">
@@ -80,3 +88,19 @@
     </dl>
   </div>
 </article>
+
+<app-report-content-dialog
+  *ngIf="entityId"
+  [visible]="showReportDialog"
+  [mode]="reportMode"
+  [targetType]="kind === 'fleet' ? 'FleetProfile' : 'CrewProfile'"
+  [targetResourceId]="entityId"
+  [allowBlock]="canBlockImageSetter"
+  [crewId]="kind === 'crew' ? entityId : null"
+  [fleetId]="kind === 'fleet' ? entityId : null"
+  [evidenceTitle]="name"
+  [evidenceText]="(kind === 'fleet' ? 'Fleet' : 'Crew') + ' profile report for ' + name"
+  [evidenceMediaResourceIds]="imageResourceId ? [imageResourceId] : []"
+  (dismissed)="showReportDialog = false"
+  (submitted)="showReportDialog = false">
+</app-report-content-dialog>

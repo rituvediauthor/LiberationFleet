@@ -18,7 +18,6 @@ public class ReportsController(IMediator mediator) : ControllerBase
         public string TargetType { get; set; } = string.Empty;
         public int? TargetResourceId { get; set; }
         public int? TargetParentId { get; set; }
-        public int? TargetAuthorUserId { get; set; }
         public int? CrewId { get; set; }
         public int? FleetId { get; set; }
         public string? ReporterNote { get; set; }
@@ -52,7 +51,6 @@ public class ReportsController(IMediator mediator) : ControllerBase
             targetType,
             body.TargetResourceId,
             body.TargetParentId,
-            body.TargetAuthorUserId,
             body.CrewId,
             body.FleetId,
             body.ReporterNote,

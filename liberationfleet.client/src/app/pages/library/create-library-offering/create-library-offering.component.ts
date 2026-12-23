@@ -131,7 +131,8 @@ export class CreateLibraryOfferingComponent implements OnInit, OnDestroy {
       stockTier4: [0, [Validators.min(0), Validators.max(100)]],
       stockTier5: [0, [Validators.min(0), Validators.max(100)]],
       stockTier6: [0, [Validators.min(0), Validators.max(100)]],
-      minimumViewerTier: [1, [Validators.required, Validators.min(1), Validators.max(6)]]
+      minimumViewerTier: [1, [Validators.required, Validators.min(1), Validators.max(6)]],
+      isAdultContent: [false]
     });
 
     this.applyKindRules(initialKind);
@@ -512,6 +513,7 @@ export class CreateLibraryOfferingComponent implements OnInit, OnDestroy {
           visibility: raw.visibility as LibraryOfferingVisibility,
           countryCode: (raw.allowedZipCodes?.length ?? 0) > 0 ? (raw.countryCode as string) : null,
           allowedZipCodes: [...(raw.allowedZipCodes ?? [])],
+          isAdultContent: !!raw.isAdultContent,
           nonce: encrypted.nonce,
           ciphertext: encrypted.ciphertext
         }).subscribe({

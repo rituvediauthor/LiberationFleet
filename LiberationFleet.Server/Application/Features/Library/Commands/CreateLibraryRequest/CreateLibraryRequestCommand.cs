@@ -32,6 +32,7 @@ public class CreateLibraryRequestCommandHandler(
     NotificationService notificationService,
     LibraryPriorityTierService priorityTierService,
     IUserBlockRepository blockRepository,
+    IUserRepository userRepository,
     IUnitOfWork unitOfWork) : IRequestHandler<CreateLibraryRequestCommand, LibraryRequestOperationResponse>
 {
     public async Task<LibraryRequestOperationResponse> Handle(
@@ -76,6 +77,12 @@ public class CreateLibraryRequestCommandHandler(
             return new LibraryRequestOperationResponse { Success = false, Message = "Item not found." };
         }
 
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(userId, cancellationToken);
+        if (LibraryOfferingRules.IsHiddenAsAdult(unit.Offering, userId, unit.CurrentPossessorUserId, adultPreference))
+        {
+            return new LibraryRequestOperationResponse { Success = false, Message = "Item not found." };
+        }
+
         if (unit.Status == LibraryUnitStatus.Broken)
         {
             return new LibraryRequestOperationResponse { Success = false, Message = "This item is broken and cannot be requested." };
@@ -113,6 +120,7 @@ public class CreateLibraryRequestCommandHandler(
                 viewerTier,
                 viewerLocation.CountryCode,
                 viewerLocation.ZipCode,
+                adultPreference,
                 unit.CurrentPossessorUserId,
                 membership.CrewId))
         {

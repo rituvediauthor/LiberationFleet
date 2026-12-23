@@ -144,9 +144,12 @@ public class CrewmatesController : ControllerBase
     }
 
     [HttpPost("{userId:int}/block")]
-    public async Task<IActionResult> Block(int userId)
+    public async Task<IActionResult> Block(int userId, [FromBody] BlockUserRequest? request)
     {
-        var result = await _mediator.Send(new BlockCrewmateCommand(userId));
+        var result = await _mediator.Send(new BlockCrewmateCommand(
+            userId,
+            request?.Reason ?? ContentReportReason.Other,
+            request?.Note));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -154,6 +157,13 @@ public class CrewmatesController : ControllerBase
     public async Task<IActionResult> Unblock(int userId)
     {
         var result = await _mediator.Send(new UnblockCrewmateCommand(userId));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpDelete("blocks/{blockId:int}")]
+    public async Task<IActionResult> RemoveBlock(int blockId)
+    {
+        var result = await _mediator.Send(new RemoveBlockByIdCommand(blockId));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

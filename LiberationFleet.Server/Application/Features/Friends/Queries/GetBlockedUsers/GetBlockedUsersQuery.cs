@@ -25,11 +25,14 @@ public class GetBlockedUsersQueryHandler(
             .Where(b => b.Blocked is not null)
             .Select(b => new BlockedUserListItemDto
             {
-                UserId = b.BlockedUserId,
-                Username = UserDisplay.Name(b.Blocked),
+                BlockId = b.Id,
+                UserId = b.IsAnonymousSource ? 0 : b.BlockedUserId,
+                Username = b.IsAnonymousSource ? "Anonymous author" : UserDisplay.Name(b.Blocked),
+                IsAnonymous = b.IsAnonymousSource,
                 BlockedAt = b.CreatedAt
             })
-            .OrderBy(i => i.Username, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(i => i.IsAnonymous)
+            .ThenBy(i => i.Username, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         return new BlockedUserListResponse

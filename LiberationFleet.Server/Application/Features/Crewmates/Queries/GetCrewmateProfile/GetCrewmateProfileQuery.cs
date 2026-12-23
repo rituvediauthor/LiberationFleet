@@ -88,7 +88,9 @@ public class GetCrewmateProfileQueryHandler(
             && unsatisfiedThresholds.Any(t => t.UserId == request.UserId);
 
         var friendship = await friendshipRepository.GetBetweenUsersAsync(viewerId, request.UserId, cancellationToken);
-        var viewerBlockedTarget = await blockRepository.IsBlockedAsync(viewerId, request.UserId, cancellationToken);
+        // Blocks made from anonymous content stay invisible here so the profile doesn't reveal who wrote it.
+        var viewerBlock = await blockRepository.GetBlockAsync(viewerId, request.UserId, cancellationToken);
+        var viewerBlockedTarget = viewerBlock is { IsAnonymousSource: false };
         var targetBlockedViewer = await blockRepository.IsBlockedAsync(request.UserId, viewerId, cancellationToken);
 
         var canClaimIdentity = false;

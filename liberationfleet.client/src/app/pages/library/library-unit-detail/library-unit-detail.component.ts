@@ -21,13 +21,16 @@ import { getUserIdFromToken } from '../../../utils/jwt.util';
 import { NavigationService } from '../../../services/navigation.service';
 import { NotificationContentService } from '../../../services/notification-content.service';
 import { extractHttpErrorMessage } from '../../../utils/http-error.util';
+import { firstValueFrom } from 'rxjs';
+import { AdultContentGateComponent } from '../../../components/adult-content-gate/adult-content-gate.component';
+import { AdultContentService } from '../../../services/adult-content.service';
 
 type ConfirmAction = 'confirmBroken' | 'reportFixed' | 'reportLost' | null;
 
 @Component({
   selector: 'app-library-unit-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, LibraryImageCarouselComponent, ConfirmDialogComponent, CharCounterComponent, LibraryFavoriteButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, LibraryImageCarouselComponent, ConfirmDialogComponent, CharCounterComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent],
   templateUrl: './library-unit-detail.component.html',
   styleUrl: './library-unit-detail.component.css'
 })
@@ -55,6 +58,7 @@ export class LibraryUnitDetailComponent implements OnInit {
   confirmMessage = '';
   digitalRiskVisible = false;
   digitalRiskAccepted = false;
+  showAdultGate = false;
   readonly digitalRiskMessage =
     'Only acquire files from trusted sources. Liberation Fleet cannot be held liable for any harm that may come from downloading software this way. By accepting, you acknowledge this risk.';
 
@@ -71,6 +75,7 @@ export class LibraryUnitDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
   private encryptionContent = inject(EncryptionContentService);
+  private adultContentService = inject(AdultContentService);
 
   ngOnInit() {
     const token = this.authService.getToken();
@@ -541,7 +546,24 @@ export class LibraryUnitDetailComponent implements OnInit {
     endControl?.updateValueAndValidity({ emitEvent: false });
 
     this.updateActionButtons();
+    const isOwn = this.currentUserId != null && this.detail.holderUserId === this.currentUserId;
+    if (!isOwn && this.detail.isAdultContent) {
+      this.showAdultGate = await firstValueFrom(this.adultContentService.checkAgeGate(
+        this.detail.isAdultContent,
+        this.adultContentService.resourceKey('library', this.unitId)
+      ));
+    }
     this.loading = false;
+  }
+
+  onAdultGateConfirmed() {
+    this.adultContentService.grantConsent(this.adultContentService.resourceKey('library', this.unitId));
+    this.showAdultGate = false;
+  }
+
+  onAdultGateDeclined() {
+    this.showAdultGate = false;
+    this.backButton.onClick?.();
   }
 
   private updateActionButtons() {

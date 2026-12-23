@@ -79,6 +79,23 @@ public class UserBlockRepository : IUserBlockRepository
         return hidden;
     }
 
+    public async Task<IReadOnlySet<int>> GetClientVisibleHiddenUserIdsAsync(int viewerUserId, CancellationToken cancellationToken = default)
+    {
+        var blockedByViewer = await _context.UserBlocks
+            .Where(b => b.BlockerUserId == viewerUserId && !b.IsAnonymousSource)
+            .Select(b => b.BlockedUserId)
+            .ToListAsync(cancellationToken);
+
+        var blockersOfViewer = await _context.UserBlocks
+            .Where(b => b.BlockedUserId == viewerUserId)
+            .Select(b => b.BlockerUserId)
+            .ToListAsync(cancellationToken);
+
+        var hidden = blockedByViewer.ToHashSet();
+        hidden.UnionWith(blockersOfViewer);
+        return hidden;
+    }
+
     public async Task AddAsync(UserBlock block, CancellationToken cancellationToken = default) =>
         await _context.UserBlocks.AddAsync(block, cancellationToken);
 
@@ -94,7 +111,21 @@ public class UserBlockRepository : IUserBlockRepository
     public async Task<bool> RemoveAsync(int blockerUserId, int blockedUserId, CancellationToken cancellationToken = default)
     {
         var existing = await _context.UserBlocks.FirstOrDefaultAsync(
-            b => b.BlockerUserId == blockerUserId && b.BlockedUserId == blockedUserId,
+            b => b.BlockerUserId == blockerUserId && b.BlockedUserId == blockedUserId && !b.IsAnonymousSource,
+            cancellationToken);
+        if (existing is null)
+        {
+            return false;
+        }
+
+        _context.UserBlocks.Remove(existing);
+        return true;
+    }
+
+    public async Task<bool> RemoveByIdAsync(int blockerUserId, int blockId, CancellationToken cancellationToken = default)
+    {
+        var existing = await _context.UserBlocks.FirstOrDefaultAsync(
+            b => b.Id == blockId && b.BlockerUserId == blockerUserId,
             cancellationToken);
         if (existing is null)
         {

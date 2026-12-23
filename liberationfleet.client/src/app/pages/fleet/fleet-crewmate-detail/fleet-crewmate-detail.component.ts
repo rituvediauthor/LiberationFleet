@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
-import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
+import { ReportContentDialogComponent } from '../../../components/report-content-dialog/report-content-dialog.component';
 import { CrewmateIdCardComponent } from '../../../components/crewmate-id-card/crewmate-id-card.component';
 import { CollapsibleSectionComponent } from '../../../components/collapsible-section/collapsible-section.component';
 import { FleetService } from '../../../services/fleet.service';
@@ -19,7 +19,7 @@ import { CopyTextButtonComponent } from '../../../components/copy-text-button/co
   imports: [
     CommonModule,
     PageLayoutComponent,
-    ConfirmDialogComponent,
+    ReportContentDialogComponent,
     CrewmateIdCardComponent,
     CollapsibleSectionComponent,
     CopyTextButtonComponent
@@ -32,7 +32,8 @@ export class FleetCrewmateDetailComponent implements OnInit {
   loading = true;
   errorMessage = '';
   actionLoading = false;
-  showBlockDialog = false;
+  showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
   fleetId = 0;
   fleetName: string | null = null;
   backButton!: ActionBarButton;
@@ -45,7 +46,7 @@ export class FleetCrewmateDetailComponent implements OnInit {
   private fleetService = inject(FleetService);
   private crewmateService = inject(CrewmateService);
   private toastService = inject(ToastService);
-  private userId = 0;
+  userId = 0;
   private backCrewId: number | null = null;
 
   ngOnInit() {
@@ -78,20 +79,24 @@ export class FleetCrewmateDetailComponent implements OnInit {
     return this.profile?.friendshipState === 'blocked';
   }
 
-  onBlockCrewmate() {
-    if (this.isBlocked || !this.profile?.canSocialInteract) {
+  openReport(mode: 'report' | 'block') {
+    if (mode === 'block' && (this.isBlocked || !this.profile?.canSocialInteract)) {
       return;
     }
-    this.showBlockDialog = true;
+    this.reportMode = mode;
+    this.showReportDialog = true;
   }
 
-  onConfirmBlock() {
-    this.showBlockDialog = false;
-    this.runAction(() => this.crewmateService.blockCrewmate(this.userId), { leaveOnSuccess: true });
-  }
-
-  onCancelBlock() {
-    this.showBlockDialog = false;
+  onReportSubmitted(result: { blocked: boolean }) {
+    this.showReportDialog = false;
+    if (!result.blocked) {
+      return;
+    }
+    if (this.backCrewId != null) {
+      void this.router.navigate(['/app/fleet/crews', this.backCrewId]);
+    } else {
+      void this.router.navigate(['/app/fleet/crews']);
+    }
   }
 
   private loadProfile() {

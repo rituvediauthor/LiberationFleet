@@ -33,6 +33,14 @@
         <h2 class="id-card-username">{{ username }}</h2>
         <p class="id-card-roles">{{ roleDisplay }}</p>
       </div>
+
+      <app-id-card-menu
+        *ngIf="showModerationMenu"
+        [label]="'Options for ' + username"
+        [showBlock]="!isBlocked"
+        (report)="reportUser.emit()"
+        (block)="blockUser.emit()">
+      </app-id-card-menu>
     </div>
 
     <dl class="id-card-fields">

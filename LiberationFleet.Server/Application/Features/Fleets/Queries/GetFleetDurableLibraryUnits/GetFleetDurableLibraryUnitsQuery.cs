@@ -20,7 +20,8 @@ public class GetFleetDurableLibraryUnitsQueryHandler(
     IFleetRepository fleetRepository,
     ILibraryRepository libraryRepository,
     IViewerLocationAccessor viewerLocation,
-    IUserBlockRepository blockRepository) : IRequestHandler<GetFleetDurableLibraryUnitsQuery, LibraryUnitListResponse>
+    IUserBlockRepository blockRepository,
+    IUserRepository userRepository) : IRequestHandler<GetFleetDurableLibraryUnitsQuery, LibraryUnitListResponse>
 {
     public async Task<LibraryUnitListResponse> Handle(
         GetFleetDurableLibraryUnitsQuery request,
@@ -58,6 +59,7 @@ public class GetFleetDurableLibraryUnitsQueryHandler(
         var viewerCountry = viewerLocation.CountryCode;
         var viewerZip = viewerLocation.ZipCode;
         var hiddenUserIds = await blockRepository.GetHiddenUserIdsForViewerAsync(viewerUserId, cancellationToken);
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(viewerUserId, cancellationToken);
         var fetchLimit = Math.Clamp(request.Limit, 1, 100);
         var fetchOffset = Math.Max(request.Offset, 0);
 
@@ -76,6 +78,7 @@ public class GetFleetDurableLibraryUnitsQueryHandler(
                     viewerTier: 1,
                     viewerCountry,
                     viewerZip,
+                    adultPreference,
                     unit.CurrentPossessorUserId,
                     membership.CrewId)
                 && !BlockVisibility.HidesAny(hiddenUserIds, unit.Offering.CreatorUserId, unit.CurrentPossessorUserId),

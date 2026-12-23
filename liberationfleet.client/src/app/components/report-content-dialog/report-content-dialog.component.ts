@@ -25,14 +25,16 @@ export class ReportContentDialogComponent {
   @Input() targetType: ContentReportTargetType = 'ChatMessage';
   @Input() targetResourceId: number | null = null;
   @Input() targetParentId: number | null = null;
-  @Input() targetAuthorUserId: number | null = null;
   @Input() crewId: number | null = null;
   @Input() fleetId: number | null = null;
   @Input() evidenceTitle = '';
   @Input() evidenceText = '';
   @Input() evidenceAuthorUsername = '';
   @Input() evidenceMediaResourceIds: string[] = [];
+  /** The server resolves the author (including anonymous authors), so blocking never needs their id here. */
   @Input() allowBlock = true;
+  /** `block` always blocks the author and still files the report with the platform. */
+  @Input() mode: 'report' | 'block' = 'report';
 
   @Output() dismissed = new EventEmitter<void>();
   @Output() submitted = new EventEmitter<{ reason: ContentReportReason; blocked: boolean }>();
@@ -51,6 +53,14 @@ export class ReportContentDialogComponent {
     private reportService: ContentReportService,
     private toastService: ToastService
   ) {}
+
+  get isBlockMode(): boolean {
+    return this.mode === 'block';
+  }
+
+  private get blocksAuthor(): boolean {
+    return this.isBlockMode || (this.allowBlock && this.alsoBlockAuthor);
+  }
 
   get isCsam(): boolean {
     return this.reason === 'ChildSexualExploitation';
@@ -100,12 +110,11 @@ export class ReportContentDialogComponent {
       targetType: this.targetType,
       targetResourceId: this.targetResourceId,
       targetParentId: this.targetParentId,
-      targetAuthorUserId: this.targetAuthorUserId,
       crewId: this.crewId,
       fleetId: this.fleetId,
       reporterNote: this.note.trim() || null,
       evidencePlaintextJson: this.reportService.buildEvidenceJson(snapshot),
-      alsoBlockAuthor: this.allowBlock && this.alsoBlockAuthor
+      alsoBlockAuthor: this.blocksAuthor
     }).subscribe({
       next: result => {
         this.submitting = false;
@@ -113,10 +122,13 @@ export class ReportContentDialogComponent {
           this.toastService.error(result.message || 'Failed to submit report');
           return;
         }
-        this.toastService.success(result.message || 'Report received');
+        const blocked = !!result.authorBlocked;
+        this.toastService.success(
+          this.isBlockMode && blocked ? 'User blocked and reported to moderators' : result.message || 'Report received'
+        );
         this.submitted.emit({
           reason: this.reason as ContentReportReason,
-          blocked: this.allowBlock && this.alsoBlockAuthor
+          blocked
         });
         this.resetForm();
       },

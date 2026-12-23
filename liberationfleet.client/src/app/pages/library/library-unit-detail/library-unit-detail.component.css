@@ -292,3 +292,13 @@ label {
     padding: 16px 14px;
   }
 }
+
+.adult-badge {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lf-color-danger-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}

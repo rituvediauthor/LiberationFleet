@@ -51,6 +51,7 @@ export interface Fleet {
   minimumCrewmateTenureDaysForProposals?: number;
   minimumContributionForProposals?: number;
   imageResourceId?: string | null;
+  imageSetByUserId?: number | null;
   libraryPriorityAverage?: number;
   libraryPriorityTierCounts?: number[];
   memberCount?: number;

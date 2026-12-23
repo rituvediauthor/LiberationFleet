@@ -29,6 +29,10 @@
         [honoraryActionDisabled]="honoraryActionDisabled"
         [libraryOfThingsPriority]="profile.libraryOfThingsPriority"
         [givingSeasonPriority]="profile.givingSeasonPriority"
+        [showModerationMenu]="!profile.isSelf && !profile.isPlaceholderMember"
+        [isBlocked]="profile.friendshipState === 'blocked'"
+        (reportUser)="moderation?.openReport()"
+        (blockUser)="moderation?.openBlock()"
         (honoraryPromote)="onHonoraryPromote()"
         (honoraryRevert)="onHonoraryRevert()">
       </app-crewmate-id-card>
@@ -73,17 +77,15 @@
           <span class="menu-label">Recovery</span>
           <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
         </button>
-
-        <button
-          *ngIf="!profile.isSelf"
-          type="button"
-          class="menu-link"
-          (click)="goTo('moderate')">
-          <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Moderation</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
       </nav>
+
+      <app-moderate-crewmate
+        *ngIf="!profile.isSelf"
+        [profile]="profile"
+        [userId]="userId"
+        (friendshipStateChange)="onFriendshipStateChange($event)"
+        (profileReload)="reloadProfile()">
+      </app-moderate-crewmate>
     </div>
   </div>
 </app-page-layout>

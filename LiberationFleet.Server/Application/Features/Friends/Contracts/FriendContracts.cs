@@ -45,8 +45,11 @@ public class FriendRequestListResponse
 
 public class BlockedUserListItemDto
 {
+    public int BlockId { get; set; }
+    /// <summary>0 for blocks made from anonymous content.</summary>
     public int UserId { get; set; }
     public string Username { get; set; } = string.Empty;
+    public bool IsAnonymous { get; set; }
     public DateTime BlockedAt { get; set; }
 }
 

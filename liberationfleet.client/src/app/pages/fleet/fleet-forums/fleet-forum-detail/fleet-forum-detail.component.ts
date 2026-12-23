@@ -135,10 +135,10 @@ export class FleetForumDetailComponent implements OnInit, OnDestroy {
   showAdultGate = false;
   contentRevealed = true;
   showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
   reportTargetType: ContentReportTargetType = 'ForumPost';
   reportTargetResourceId: number | null = null;
   reportTargetParentId: number | null = null;
-  reportTargetAuthorUserId: number | null = null;
   reportEvidenceTitle = '';
   reportEvidenceText = '';
   reportEvidenceAuthorUsername = '';
@@ -343,14 +343,15 @@ export class FleetForumDetailComponent implements OnInit, OnDestroy {
     return this.post != null && this.currentUserId != null && this.post.authorUserId === this.currentUserId;
   }
 
-  openReportPost() {
+  openReportPost(mode: 'report' | 'block' = 'report') {
     if (!this.post) {
       return;
     }
+    this.openPostMenu = false;
+    this.reportMode = mode;
     this.reportTargetType = 'ForumPost';
     this.reportTargetResourceId = this.post.id;
     this.reportTargetParentId = null;
-    this.reportTargetAuthorUserId = this.post.authorUserId;
     this.reportEvidenceTitle = this.post.title ?? '';
     this.reportEvidenceText = this.post.description ?? this.post.body ?? '';
     this.reportEvidenceAuthorUsername = this.post.authorUsername ?? '';
@@ -358,13 +359,18 @@ export class FleetForumDetailComponent implements OnInit, OnDestroy {
     this.showReportDialog = true;
   }
 
-  openReportComment(comment: FleetForumComment, _parentCommentId: number | null = null, event?: Event) {
+  openReportComment(
+    comment: FleetForumComment,
+    _parentCommentId: number | null = null,
+    event?: Event,
+    mode: 'report' | 'block' = 'report'
+  ) {
     event?.stopPropagation();
     this.openCommentMenuId = null;
+    this.reportMode = mode;
     this.reportTargetType = 'ForumComment';
     this.reportTargetResourceId = comment.id;
     this.reportTargetParentId = this.post?.id ?? null;
-    this.reportTargetAuthorUserId = comment.authorUserId;
     this.reportEvidenceTitle = '';
     this.reportEvidenceText = comment.body ?? '';
     this.reportEvidenceAuthorUsername = comment.authorUsername ?? '';
@@ -376,8 +382,16 @@ export class FleetForumDetailComponent implements OnInit, OnDestroy {
     this.showReportDialog = false;
   }
 
-  onReportSubmitted() {
+  onReportSubmitted(result: { blocked: boolean }) {
     this.showReportDialog = false;
+    if (!result.blocked) {
+      return;
+    }
+    if (this.reportTargetType === 'ForumPost') {
+      this.goBack();
+    } else {
+      this.loadPost({ silent: true });
+    }
   }
 
   toggleCommentMenu(commentId: number, event: Event) {

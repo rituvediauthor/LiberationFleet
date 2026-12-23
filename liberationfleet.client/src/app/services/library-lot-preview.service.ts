@@ -224,6 +224,7 @@ export class LibraryLotPreviewService {
       thumbnailResourceId: offering.thumbnailResourceId,
       thumbnailUrl: offering.thumbnailUrl,
       hasEncryptedContent: offering.hasEncryptedContent,
+      isAdultContent: offering.isAdultContent,
       remainingStock: offering.remainingStock,
       quantityNotApplicable: offering.quantityNotApplicable,
       isOutOfStock: offering.isOutOfStock,

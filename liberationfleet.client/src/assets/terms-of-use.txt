@@ -1,6 +1,6 @@
 LIBERATION FLEET TERMS OF USE
 
-Last updated: October 16, 2026
+Last updated: December 22, 2026
 
 These Terms of Use ("Terms") are a binding agreement between you and Liberation Fleet Co. ("we," "us," or "our") governing your access to and use of the Liberation Fleet application and related services (the "Service").
 
@@ -46,18 +46,18 @@ By creating an account, checking acceptance boxes at registration, or using the 
 
 4. ACCEPTABLE USE
 
-You must comply with our Community Standards and all applicable laws. Without limiting those standards, you may not:
+There is no tolerance for objectionable content or abusive users. You must comply with our Community Standards and all applicable laws. Without limiting those standards, you may not:
 - Use the Service if you are under 18
 - Upload, share, request, or store child sexual abuse material (CSAM), child sexual exploitation, grooming, or trafficking content
 - Share non-consensual intimate imagery, credible threats, or other illegal content
-- Harass, stalk, dox, defraud, phish, or spam others
+- Harass, stalk, dox, threaten, defraud, phish, or spam others, or post hateful, sexually exploitative, or otherwise objectionable content
 - Attempt to bypass encryption, access controls, attachment filters, adult-content gates, rate limits, or report systems
 - Probe, scan, or attack the Service, or reverse engineer it except where mandatory law allows or where the information is already available in a public repository
 - Use the Service to operate an unauthorized money-transmission, gambling, or other regulated business without required licenses
 - Misrepresent donations, gifts, emergency needs, Library of Things item condition, identity, or affiliation in a way that deceives others
 - Abuse Library of Things ranking, requests, quests, or maintenance/broken reporting to harass members or fabricate contribution credit
 
-We may investigate violations, remove or quarantine content identifiers, freeze accounts, preserve evidence, and report apparent child sexual exploitation to the National Center for Missing & Exploited Children (NCMEC) CyberTipline when we have actual knowledge (including through operator review of queued report evidence), as described in the Privacy Policy and Community Standards.
+You can report any user-generated content and block any user from within the app; blocking also notifies us. We review reports of objectionable content within 24 hours and act on them by removing the content and ejecting the user who provided it. We may also investigate violations, remove or quarantine content identifiers, freeze accounts, preserve evidence, and report apparent child sexual exploitation to the National Center for Missing & Exploited Children (NCMEC) CyberTipline when we have actual knowledge (including through operator review of queued report evidence), as described in the Privacy Policy and Community Standards.
 
 
 5. ENCRYPTION, MONITORING, AND REPORTS

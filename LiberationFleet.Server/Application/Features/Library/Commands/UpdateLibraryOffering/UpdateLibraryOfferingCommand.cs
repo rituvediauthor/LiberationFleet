@@ -25,7 +25,8 @@ public record UpdateLibraryOfferingCommand(
     int? StockTier6 = null,
     int? MinimumViewerTier = null,
     IReadOnlyList<string>? AllowedZipCodes = null,
-    string? CountryCode = null)
+    string? CountryCode = null,
+    bool? IsAdultContent = null)
     : IRequest<LibraryOfferingOperationResponse>;
 
 public class UpdateLibraryOfferingCommandHandler(
@@ -82,6 +83,12 @@ public class UpdateLibraryOfferingCommandHandler(
         if (request.Visibility.HasValue)
         {
             offering.Visibility = request.Visibility.Value;
+            changed = true;
+        }
+
+        if (request.IsAdultContent.HasValue && request.IsAdultContent.Value != offering.IsAdultContent)
+        {
+            offering.IsAdultContent = request.IsAdultContent.Value;
             changed = true;
         }
 

@@ -1,7 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LibraryUnitListItem } from '../../models/library.model';
 import { LibraryFavoriteButtonComponent } from '../library-favorite-button/library-favorite-button.component';
+import { AdultContentService } from '../../services/adult-content.service';
 
 @Component({
   selector: 'app-library-item-card',
@@ -16,6 +17,12 @@ export class LibraryItemCardComponent {
   @Input() showFavorite = false;
   /** Dashboard / LoT carousel: strip list-card border, bevel, and surface fill. */
   @Input() variant: 'list' | 'preview' = 'list';
+
+  private adultContentService = inject(AdultContentService);
+
+  get blurThumbnail(): boolean {
+    return this.adultContentService.shouldBlurThumbnail(this.item.isAdultContent);
+  }
 
   get showAvailableNow(): boolean {
     return this.item.offeringKind === 'Durable'

@@ -97,6 +97,7 @@ export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
   loadError = '';
   typingLabel = '';
   showReportDialog = false;
+  reportMode: 'report' | 'block' = 'report';
   reportTarget: DirectMessage | null = null;
   readonly canAttachFiles = true;
 
@@ -294,9 +295,10 @@ export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
     this.composerFocused = true;
   }
 
-  openReportMessage(message: DirectMessage, event?: Event) {
+  openReportMessage(message: DirectMessage, event?: Event, mode: 'report' | 'block' = 'report') {
     event?.stopPropagation();
     this.openMessageMenuId = null;
+    this.reportMode = mode;
     this.reportTarget = message;
     this.showReportDialog = true;
   }
@@ -306,10 +308,12 @@ export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
     this.reportTarget = null;
   }
 
-  onReportSubmitted() {
+  onReportSubmitted(result: { blocked: boolean }) {
     this.showReportDialog = false;
     this.reportTarget = null;
-    void this.router.navigate(['/app/friends']);
+    if (result.blocked) {
+      void this.router.navigate(['/app/friends']);
+    }
   }
 
   get reportMediaIds(): string[] {

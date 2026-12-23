@@ -4,7 +4,8 @@ export type ContentReportReason =
   | 'ThreatsOfViolence'
   | 'OtherIllegal'
   | 'Harassment'
-  | 'Spam';
+  | 'Spam'
+  | 'Other';
 
 export type ContentReportTargetType =
   | 'ChatMessage'
@@ -13,14 +14,16 @@ export type ContentReportTargetType =
   | 'ProposalComment'
   | 'UserProfile'
   | 'DirectMessage'
-  | 'Proposal';
+  | 'Proposal'
+  | 'CrewProfile'
+  | 'FleetProfile'
+  | 'GiftComment';
 
 export interface CreateContentReportRequest {
   reason: ContentReportReason;
   targetType: ContentReportTargetType;
   targetResourceId?: number | null;
   targetParentId?: number | null;
-  targetAuthorUserId?: number | null;
   crewId?: number | null;
   fleetId?: number | null;
   reporterNote?: string | null;
@@ -33,6 +36,7 @@ export interface CreateContentReportResponse {
   message: string;
   reportId?: number;
   status?: string;
+  authorBlocked?: boolean;
 }
 
 export interface ReportEvidenceSnapshot {
@@ -54,5 +58,6 @@ export const CONTENT_REPORT_REASONS: { value: ContentReportReason; label: string
   { value: 'ThreatsOfViolence', label: 'Threats of violence / imminent harm' },
   { value: 'OtherIllegal', label: 'Other illegal content' },
   { value: 'Harassment', label: 'Harassment / abuse' },
-  { value: 'Spam', label: 'Spam / scam' }
+  { value: 'Spam', label: 'Spam / scam' },
+  { value: 'Other', label: 'Something else' }
 ];

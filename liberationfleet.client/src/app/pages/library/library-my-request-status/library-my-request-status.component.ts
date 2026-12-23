@@ -104,6 +104,7 @@ export class LibraryMyRequestStatusComponent implements OnInit {
       thumbnailResourceId: item.thumbnailResourceId,
       thumbnailUrl: item.thumbnailUrl,
       hasEncryptedContent: item.hasEncryptedContent,
+      isAdultContent: item.isAdultContent,
       offeringKind: item.offeringKind,
       unitStatus: '',
       valuePerUnit: 0,

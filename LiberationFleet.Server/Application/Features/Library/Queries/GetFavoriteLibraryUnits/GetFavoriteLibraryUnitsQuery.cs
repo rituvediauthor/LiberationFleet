@@ -18,7 +18,8 @@ public class GetFavoriteLibraryUnitsQueryHandler(
     ICrewMembershipRepository membershipRepository,
     IFleetRepository fleetRepository,
     ILibraryRepository libraryRepository,
-    IUserBlockRepository blockRepository) : IRequestHandler<GetFavoriteLibraryUnitsQuery, LibraryUnitListResponse>
+    IUserBlockRepository blockRepository,
+    IUserRepository userRepository) : IRequestHandler<GetFavoriteLibraryUnitsQuery, LibraryUnitListResponse>
 {
     public async Task<LibraryUnitListResponse> Handle(
         GetFavoriteLibraryUnitsQuery request,
@@ -42,6 +43,7 @@ public class GetFavoriteLibraryUnitsQueryHandler(
             cancellationToken);
 
         var hiddenUserIds = await blockRepository.GetHiddenUserIdsForViewerAsync(userId, cancellationToken);
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(userId, cancellationToken);
         var page = await libraryRepository.GetFavoriteUnitsAsync(
             userId,
             crewIds,
@@ -57,7 +59,8 @@ public class GetFavoriteLibraryUnitsQueryHandler(
             Success = true,
             Message = "Favorites loaded.",
             Items = page.Items
-                .Where(unit => !BlockVisibility.HidesAny(hiddenUserIds, unit.Offering.CreatorUserId, unit.CurrentPossessorUserId))
+                .Where(unit => !BlockVisibility.HidesAny(hiddenUserIds, unit.Offering.CreatorUserId, unit.CurrentPossessorUserId)
+                    && !LibraryOfferingRules.IsHiddenAsAdult(unit.Offering, userId, unit.CurrentPossessorUserId, adultPreference))
                 .Select(unit => LibraryMapper.MapUnitListItem(unit))
                 .ToList(),
             HasMore = page.HasMore

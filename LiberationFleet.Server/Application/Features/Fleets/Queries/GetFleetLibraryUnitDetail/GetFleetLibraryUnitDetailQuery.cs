@@ -14,7 +14,8 @@ public class GetFleetLibraryUnitDetailQueryHandler(
     IFleetRepository fleetRepository,
     ILibraryRepository libraryRepository,
     IViewerLocationAccessor viewerLocation,
-    LibraryPriorityTierService priorityTierService) : IRequestHandler<GetFleetLibraryUnitDetailQuery, LibraryUnitDetailResponse>
+    LibraryPriorityTierService priorityTierService,
+    IUserRepository userRepository) : IRequestHandler<GetFleetLibraryUnitDetailQuery, LibraryUnitDetailResponse>
 {
     public async Task<LibraryUnitDetailResponse> Handle(
         GetFleetLibraryUnitDetailQuery request,
@@ -63,6 +64,7 @@ public class GetFleetLibraryUnitDetailQueryHandler(
             cancellationToken);
         var viewerCountry = viewerLocation.CountryCode;
         var viewerZip = viewerLocation.ZipCode;
+        var adultPreference = await userRepository.GetAdultContentPreferenceAsync(userId, cancellationToken);
 
         if (!LibraryOfferingRules.CanViewerAccessOffering(
                 unit.Offering,
@@ -70,6 +72,7 @@ public class GetFleetLibraryUnitDetailQueryHandler(
                 viewerTier,
                 viewerCountry,
                 viewerZip,
+                adultPreference,
                 unit.CurrentPossessorUserId,
                 membership.CrewId))
         {
@@ -102,6 +105,7 @@ public class GetFleetLibraryUnitDetailQueryHandler(
             hasOpenRequest,
             activeRequest,
             userId,
+            adultPreference,
             viewerTier,
             viewerCountry,
             viewerZip,

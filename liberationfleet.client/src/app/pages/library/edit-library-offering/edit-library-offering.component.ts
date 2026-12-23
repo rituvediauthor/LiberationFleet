@@ -51,6 +51,8 @@ export class EditLibraryOfferingComponent implements OnInit {
   minimumViewerTier = 1;
   initialMinimumViewerTier = 1;
   initialIsOutOfStock = false;
+  isAdultContent = false;
+  initialIsAdultContent = false;
   initialVisibility: LibraryOfferingVisibility = 'CrewOnly';
   initialCountryCode: string | null = null;
   initialAllowedZipCodes: string[] = [];
@@ -143,7 +145,9 @@ export class EditLibraryOfferingComponent implements OnInit {
       && this.stockTierNumbers.some(tier => (this.stockTiers[tier] || 0) !== (this.initialStockTiers[tier] || 0));
     const minTierChanged = this.isService && this.minimumViewerTier !== this.initialMinimumViewerTier;
     const filesChanged = this.isDigital && this.downloadAttachments.length > 0;
+    const adultChanged = this.isAdultContent !== this.initialIsAdultContent;
     return visibilityChanged
+      || adultChanged
       || countryChanged
       || zipChanged
       || stockChanged
@@ -207,6 +211,10 @@ export class EditLibraryOfferingComponent implements OnInit {
     this.updateActionButtons();
   }
 
+  onAdultContentChange() {
+    this.updateActionButtons();
+  }
+
   onDownloadsChange() {
     this.updateActionButtons();
   }
@@ -240,6 +248,8 @@ export class EditLibraryOfferingComponent implements OnInit {
         this.offering = offering;
         this.isOutOfStock = !!offering.isOutOfStock;
         this.initialIsOutOfStock = this.isOutOfStock;
+        this.isAdultContent = !!offering.isAdultContent;
+        this.initialIsAdultContent = this.isAdultContent;
         this.visibility = offering.visibility === 'FleetWide' ? 'FleetWide' : 'CrewOnly';
         this.initialVisibility = this.visibility;
         this.countryCode = offering.countryCode ?? null;
@@ -320,7 +330,8 @@ export class EditLibraryOfferingComponent implements OnInit {
     const payload: UpdateLibraryOfferingRequest = {
       visibility: this.visibility,
       countryCode: this.allowedZipCodes.length > 0 ? this.countryCode : null,
-      allowedZipCodes: [...this.allowedZipCodes]
+      allowedZipCodes: [...this.allowedZipCodes],
+      isAdultContent: this.isAdultContent
     };
     if (this.canToggleOutOfStock) {
       payload.isOutOfStock = this.isOutOfStock;

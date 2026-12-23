@@ -46,6 +46,7 @@ public class CrewDto
     public bool AllowCrossCrewGiving { get; set; }
     public decimal MonthlyGivingCapacity { get; set; }
     public string? ImageResourceId { get; set; }
+    public int? ImageSetByUserId { get; set; }
     public decimal LibraryPriorityAverage { get; set; }
     public int[] LibraryPriorityTierCounts { get; set; } = [0, 0, 0, 0, 0, 0];
     /// <summary>

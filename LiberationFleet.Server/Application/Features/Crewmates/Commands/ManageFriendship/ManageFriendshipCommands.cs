@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LiberationFleet.Server.Application.Common;
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
@@ -6,6 +7,7 @@ using LiberationFleet.Server.Application.Features.Crewmates.Contracts;
 using LiberationFleet.Server.Application.Features.Friends;
 using LiberationFleet.Server.Application.Features.Notifications;
 using LiberationFleet.Server.Application.Features.Notifications.Contracts;
+using LiberationFleet.Server.Application.Features.Reports.Commands.CreateContentReport;
 using LiberationFleet.Server.Domain.Entities;
 using LiberationFleet.Server.Domain.Enums;
 using MediatR;
@@ -20,8 +22,12 @@ public record CancelFriendshipRequestCommand(int TargetUserId) : IRequest<Crewma
 public record AcceptFriendshipCommand(int TargetUserId) : IRequest<CrewmateOperationResponse>;
 public record RejectFriendshipCommand(int TargetUserId) : IRequest<CrewmateOperationResponse>;
 public record UnfriendCommand(int TargetUserId) : IRequest<CrewmateOperationResponse>;
-public record BlockCrewmateCommand(int TargetUserId) : IRequest<CrewmateOperationResponse>;
+public record BlockCrewmateCommand(
+    int TargetUserId,
+    ContentReportReason Reason = ContentReportReason.Other,
+    string? Note = null) : IRequest<CrewmateOperationResponse>;
 public record UnblockCrewmateCommand(int TargetUserId) : IRequest<CrewmateOperationResponse>;
+public record RemoveBlockByIdCommand(int BlockId) : IRequest<CrewmateOperationResponse>;
 
 public class RequestFriendshipCommandHandler(
     ICurrentUserService currentUser,
@@ -304,12 +310,14 @@ public class UnfriendCommandHandler(
     }
 }
 
+/// <summary>
+/// Every block also files a platform report (App Store 1.2: blocking must notify the developer).
+/// </summary>
 public class BlockCrewmateCommandHandler(
     ICurrentUserService currentUser,
     IUserRepository userRepository,
-    IFriendshipRepository friendshipRepository,
     IUserBlockRepository blockRepository,
-    IUnitOfWork unitOfWork) : IRequestHandler<BlockCrewmateCommand, CrewmateOperationResponse>
+    ISender sender) : IRequestHandler<BlockCrewmateCommand, CrewmateOperationResponse>
 {
     public async Task<CrewmateOperationResponse> Handle(BlockCrewmateCommand request, CancellationToken cancellationToken)
     {
@@ -325,7 +333,8 @@ public class BlockCrewmateCommandHandler(
             return ManageFriendshipAccessMapping.Fail(access);
         }
 
-        if (await blockRepository.IsBlockedAsync(access.ViewerId, request.TargetUserId, cancellationToken))
+        var existingBlock = await blockRepository.GetBlockAsync(access.ViewerId, request.TargetUserId, cancellationToken);
+        if (existingBlock is { IsAnonymousSource: false })
         {
             return new CrewmateOperationResponse
             {
@@ -335,20 +344,33 @@ public class BlockCrewmateCommandHandler(
             };
         }
 
-        var friendship = await friendshipRepository.GetBetweenUsersAsync(access.ViewerId, request.TargetUserId, cancellationToken);
-        if (friendship is not null)
+        // Saying "already blocked" here would reveal who wrote the anonymous content; upgrade it to a named block instead.
+        if (existingBlock is not null)
         {
-            friendshipRepository.Remove(friendship);
+            existingBlock.IsAnonymousSource = false;
         }
 
-        await blockRepository.AddAsync(new UserBlock
+        var reason = Enum.IsDefined(request.Reason) ? request.Reason : ContentReportReason.Other;
+        var evidence = JsonSerializer.Serialize(new
         {
-            BlockerUserId = access.ViewerId,
-            BlockedUserId = request.TargetUserId,
-            CreatedAt = DateTime.UtcNow
-        }, cancellationToken);
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+            source = "block",
+            blockedUserId = request.TargetUserId,
+            reportedAtClient = DateTime.UtcNow.ToString("O")
+        });
+        var report = await sender.Send(new CreateContentReportCommand(
+            reason,
+            ContentReportTargetType.UserProfile,
+            TargetResourceId: request.TargetUserId,
+            TargetParentId: null,
+            CrewId: null,
+            FleetId: null,
+            ReporterNote: request.Note,
+            EvidencePlaintextJson: evidence,
+            AlsoBlockAuthor: true), cancellationToken);
+        if (!report.Success)
+        {
+            return new CrewmateOperationResponse { Success = false, Message = report.Message };
+        }
 
         return new CrewmateOperationResponse
         {
@@ -390,6 +412,33 @@ public class UnblockCrewmateCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
+        return new CrewmateOperationResponse
+        {
+            Success = true,
+            Message = "User unblocked.",
+            FriendshipState = CrewmateFriendshipStateDto.None
+        };
+    }
+}
+
+public class RemoveBlockByIdCommandHandler(
+    ICurrentUserService currentUser,
+    IUserBlockRepository blockRepository,
+    IUnitOfWork unitOfWork) : IRequestHandler<RemoveBlockByIdCommand, CrewmateOperationResponse>
+{
+    public async Task<CrewmateOperationResponse> Handle(RemoveBlockByIdCommand request, CancellationToken cancellationToken)
+    {
+        if (!currentUser.UserId.HasValue)
+        {
+            return new CrewmateOperationResponse { Success = false, Message = "Unauthorized." };
+        }
+
+        if (!await blockRepository.RemoveByIdAsync(currentUser.UserId.Value, request.BlockId, cancellationToken))
+        {
+            return new CrewmateOperationResponse { Success = false, Message = "Block not found." };
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new CrewmateOperationResponse
         {
             Success = true,

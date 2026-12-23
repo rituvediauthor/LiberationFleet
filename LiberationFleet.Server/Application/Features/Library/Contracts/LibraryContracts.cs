@@ -21,6 +21,7 @@ public class LibraryUnitListItemDto
     public IReadOnlyList<string> Categories { get; set; } = Array.Empty<string>();
     public string? ThumbnailResourceId { get; set; }
     public bool HasEncryptedContent { get; set; }
+    public bool IsAdultContent { get; set; }
     public int? RemainingStock { get; set; }
     public bool QuantityNotApplicable { get; set; }
     public bool IsOutOfStock { get; set; }
@@ -83,6 +84,7 @@ public class CreateLibraryOfferingRequest
     public string Kind { get; set; } = "Durable";
     public string FulfillmentMode { get; set; } = "OnRequest";
     public string Visibility { get; set; } = "CrewOnly";
+    public bool IsAdultContent { get; set; }
     public string Nonce { get; set; } = string.Empty;
     public string Ciphertext { get; set; } = string.Empty;
     public int KeyVersion { get; set; } = 1;
@@ -127,6 +129,7 @@ public class LibraryUnitDetailDto
     public IReadOnlyList<string> Categories { get; set; } = Array.Empty<string>();
     public string? ThumbnailResourceId { get; set; }
     public bool HasEncryptedContent { get; set; }
+    public bool IsAdultContent { get; set; }
     public string UnitStatus { get; set; } = string.Empty;
     public decimal ValuePerUnit { get; set; }
     public string? UnitLabel { get; set; }
@@ -147,6 +150,7 @@ public class UpdateLibraryOfferingRequest
 {
     public bool? IsOutOfStock { get; set; }
     public string? Visibility { get; set; }
+    public bool? IsAdultContent { get; set; }
     public string? ThumbnailResourceId { get; set; }
     public string? Nonce { get; set; }
     public string? Ciphertext { get; set; }
@@ -216,6 +220,7 @@ public class LibraryRequestListItemDto
     public IReadOnlyList<string> Categories { get; set; } = Array.Empty<string>();
     public string? ThumbnailResourceId { get; set; }
     public bool HasEncryptedContent { get; set; }
+    public bool IsAdultContent { get; set; }
     public bool HasEncryptedPurpose { get; set; }
     public string Status { get; set; } = string.Empty;
     public string OfferingKind { get; set; } = string.Empty;
@@ -321,6 +326,7 @@ public class LibraryOfferingListItemDto
     public IReadOnlyList<string> Categories { get; set; } = Array.Empty<string>();
     public string? ThumbnailResourceId { get; set; }
     public bool HasEncryptedContent { get; set; }
+    public bool IsAdultContent { get; set; }
     public string OfferingKind { get; set; } = string.Empty;
     public string FulfillmentMode { get; set; } = string.Empty;
     public string Visibility { get; set; } = string.Empty;

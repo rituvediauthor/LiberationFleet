@@ -32,6 +32,9 @@ public class Fleet
     public decimal MinimumContributionForProposals { get; set; }
     public string? ImageResourceId { get; set; }
 
+    /// <summary>Who proposed (or directly set) the current image, so members can report/block them.</summary>
+    public int? ImageSetByUserId { get; set; }
+
     public User CreatedByUser { get; set; } = null!;
     public ICollection<FleetCrew> Crews { get; set; } = new List<FleetCrew>();
     public ICollection<FleetAllowedZipCode> AllowedZipCodes { get; set; } = new List<FleetAllowedZipCode>();

@@ -38,6 +38,7 @@ public static class FleetMapper
         MinimumCrewmateTenureDaysForProposals = fleet.MinimumCrewmateTenureDaysForProposals,
         MinimumContributionForProposals = fleet.MinimumContributionForProposals,
         ImageResourceId = fleet.ImageResourceId,
+        ImageSetByUserId = fleet.ImageSetByUserId,
         LibraryPriorityAverage = libraryPriorityAverage,
         LibraryPriorityTierCounts = libraryPriorityTierCounts ?? [0, 0, 0, 0, 0, 0],
         MemberCount = memberCount,

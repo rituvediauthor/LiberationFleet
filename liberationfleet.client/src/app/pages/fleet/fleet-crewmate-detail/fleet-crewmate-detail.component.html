@@ -21,7 +21,11 @@
         [fleetName]="fleetName"
         [monsterCount]="profile.monsterCount ?? 0"
         [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
-        [captiveWealth]="profile.captiveWealth ?? 0">
+        [captiveWealth]="profile.captiveWealth ?? 0"
+        [showModerationMenu]="!profile.isSelf"
+        [isBlocked]="isBlocked || !profile.canSocialInteract"
+        (reportUser)="openReport('report')"
+        (blockUser)="openReport('block')">
       </app-crewmate-id-card>
 
       <app-collapsible-section title="Crewmate stats" [expanded]="true">
@@ -56,17 +60,25 @@
         </ul>
       </app-collapsible-section>
 
-      <div class="moderation-actions" *ngIf="!profile.isSelf && profile.canSocialInteract">
+      <div class="moderation-actions" *ngIf="!profile.isSelf">
         <div class="block-section">
           <button
             type="button"
             class="block-btn"
+            [disabled]="actionLoading"
+            (click)="openReport('report')">
+            Report user
+          </button>
+          <button
+            *ngIf="profile.canSocialInteract"
+            type="button"
+            class="block-btn"
             [disabled]="actionLoading || isBlocked"
-            (click)="onBlockCrewmate()">
-            {{ isBlocked ? 'Blocked' : 'Block' }}
+            (click)="openReport('block')">
+            {{ isBlocked ? 'Blocked' : 'Block user' }}
           </button>
           <p class="hint-text">
-            Blocking hides comments and messages between you. Neither of you will see the other's content.
+            Blocking hides posts, comments, messages, and custom proposals between you, and sends your reason to the Liberation Fleet moderation team.
           </p>
         </div>
       </div>
@@ -74,13 +86,17 @@
   </div>
 </app-page-layout>
 
-<app-confirm-dialog
-  [visible]="showBlockDialog"
-  title="Block this person?"
-  message="Are you sure you want to block this person? Comments, messages, and other content will be hidden from each of you."
-  confirmLabel="Block"
-  cancelLabel="Cancel"
-  (confirmed)="onConfirmBlock()"
-  (cancelled)="onCancelBlock()"
-  (dismissed)="onCancelBlock()">
-</app-confirm-dialog>
+<app-report-content-dialog
+  *ngIf="profile"
+  [visible]="showReportDialog"
+  [mode]="reportMode"
+  targetType="UserProfile"
+  [targetResourceId]="userId"
+  [allowBlock]="!isBlocked && profile.canSocialInteract"
+  [fleetId]="fleetId || null"
+  [evidenceTitle]="profile.username"
+  [evidenceText]="'Profile report for ' + profile.username"
+  [evidenceAuthorUsername]="profile.username"
+  (dismissed)="showReportDialog = false"
+  (submitted)="onReportSubmitted($event)">
+</app-report-content-dialog>

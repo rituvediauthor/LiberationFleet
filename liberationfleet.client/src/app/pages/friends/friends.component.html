@@ -78,7 +78,7 @@
               Mute
             </button>
             <button type="button" role="menuitem" (click)="unfriend(friend, $event)">Unfriend</button>
-            <button type="button" role="menuitem" (click)="blockFriend(friend, $event)">Block</button>
+            <button type="button" role="menuitem" (click)="blockFriend(friend, $event)">Block user</button>
           </div>
         </div>
       </div>
@@ -86,16 +86,15 @@
   </div>
 </app-nav-layout>
 
-<app-confirm-dialog
+<app-report-content-dialog
   [visible]="showBlockDialog"
-  title="Block friend"
-  message="Are you sure you want to block this friend? Comments, messages, and other content will be hidden from each of you."
-  confirmLabel="Block"
-  cancelLabel="Cancel"
-  (confirmed)="onConfirmBlock()"
-  (cancelled)="onCancelBlock()"
-  (dismissed)="onCancelBlock()">
-</app-confirm-dialog>
+  mode="block"
+  targetType="UserProfile"
+  [targetResourceId]="blockTarget?.userId ?? null"
+  [evidenceAuthorUsername]="blockTarget?.username || ''"
+  (dismissed)="onCancelBlock()"
+  (submitted)="onBlockSubmitted()">
+</app-report-content-dialog>
 
 <app-mute-duration-dialog
   [visible]="muteTarget !== null"

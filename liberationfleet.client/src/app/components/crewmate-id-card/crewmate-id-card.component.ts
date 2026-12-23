@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { PriorityScoreAlgorithmsComponent } from '../priority-score-algorithms/priority-score-algorithms.component';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
+import { IdCardMenuComponent } from '../id-card-menu/id-card-menu.component';
 import { PriorityScoreBreakdown } from '../../models/profile.model';
 
 @Component({
@@ -14,7 +15,8 @@ import { PriorityScoreBreakdown } from '../../models/profile.model';
     FormsModule,
     UserAvatarComponent,
     PriorityScoreAlgorithmsComponent,
-    AccessibleDialogDirective
+    AccessibleDialogDirective,
+    IdCardMenuComponent
   ],
   templateUrl: './crewmate-id-card.component.html',
   styleUrl: './crewmate-id-card.component.css'
@@ -48,7 +50,12 @@ export class CrewmateIdCardComponent {
   /** When true, Votes in crew proposals is an editable checkbox (profile hub). */
   @Input() votesEditable = false;
   @Input() votesToggleDisabled = false;
+  /** Shows a Report / Block user kebab beside the picture (other users only). */
+  @Input() showModerationMenu = false;
+  @Input() isBlocked = false;
 
+  @Output() reportUser = new EventEmitter<void>();
+  @Output() blockUser = new EventEmitter<void>();
   @Output() honoraryPromote = new EventEmitter<void>();
   @Output() honoraryRevert = new EventEmitter<void>();
   @Output() avatarEdit = new EventEmitter<void>();

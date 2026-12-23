@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, of } from 'rxjs';
 import { AdultContentPreference } from '../models/content-preference.model';
 import { ContentPreferenceService } from './content-preference.service';
 
-export type AdultContentResourceType = 'chat' | 'forum';
+export type AdultContentResourceType = 'chat' | 'forum' | 'library';
 
 @Injectable({
   providedIn: 'root'
@@ -36,6 +37,16 @@ export class AdultContentService {
     preference = this.preference
   ): boolean {
     return !!isAdultContent && preference === 'Ask' && !this.sessionConsents.has(resourceKey);
+  }
+
+  checkAgeGate(isAdultContent: boolean | undefined, resourceKey: string): Observable<boolean> {
+    if (!isAdultContent) {
+      return of(false);
+    }
+    return this.contentPreferences.ensureLoaded().pipe(
+      map(() => this.needsAgeGate(true, resourceKey)),
+      catchError(() => of(!this.sessionConsents.has(resourceKey)))
+    );
   }
 
   grantConsent(resourceKey: string): void {
