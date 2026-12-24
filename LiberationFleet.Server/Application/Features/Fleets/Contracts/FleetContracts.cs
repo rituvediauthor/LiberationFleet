@@ -223,9 +223,15 @@ public class FleetCrewmateProfileDto
     public bool CanSocialInteract { get; set; } = true;
     public bool IsSelf { get; set; }
     public int? HomeCrewId { get; set; }
+    public string? HomeCrewName { get; set; }
     public int MonsterCount { get; set; }
     public int VanquishedMonsterCount { get; set; }
     public decimal CaptiveWealth { get; set; }
+    /// <summary>True when the member is in the fleet without a crew (No-Crew).</summary>
+    public bool IsNoCrewMember { get; set; }
+    /// <summary>True when the viewer may propose removing this No-Crew member from the fleet.</summary>
+    public bool CanProposeFleetKick { get; set; }
+    public int? PendingFleetKickProposalId { get; set; }
 }
 
 public class FleetCrewmateProfileResponse

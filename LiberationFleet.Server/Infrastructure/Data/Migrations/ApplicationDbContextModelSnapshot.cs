@@ -17,7 +17,7 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -3973,7 +3973,10 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int>("TargetCrewId")
+                    b.Property<int?>("TargetCrewId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TargetUserId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
@@ -3987,6 +3990,8 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("TargetCrewId");
+
+                    b.HasIndex("TargetUserId");
 
                     b.ToTable("ProposalFleetKickCrews");
                 });
@@ -6287,12 +6292,18 @@ namespace LiberationFleet.Server.Infrastructure.Data.Migrations
                     b.HasOne("LiberationFleet.Server.Domain.Entities.Crew", "TargetCrew")
                         .WithMany()
                         .HasForeignKey("TargetCrewId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("LiberationFleet.Server.Domain.Entities.User", "TargetUser")
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Proposal");
 
                     b.Navigation("TargetCrew");
+
+                    b.Navigation("TargetUser");
                 });
 
             modelBuilder.Entity("LiberationFleet.Server.Domain.Entities.ProposalFleetNotice", b =>

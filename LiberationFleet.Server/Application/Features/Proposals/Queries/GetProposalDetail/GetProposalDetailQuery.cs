@@ -172,7 +172,7 @@ public class GetProposalDetailQueryHandler(
             ? await proposalRepository.GetFleetJoinRequestByProposalIdAsync(proposal.Id, cancellationToken)
             : null;
 
-        var fleetKickCrew = proposal.Kind == ProposalKind.FleetKickCrew
+        var fleetKickCrew = proposal.Kind is ProposalKind.FleetKickCrew or ProposalKind.FleetKickMember
             ? await proposalRepository.GetFleetKickCrewByProposalIdAsync(proposal.Id, cancellationToken)
             : null;
 

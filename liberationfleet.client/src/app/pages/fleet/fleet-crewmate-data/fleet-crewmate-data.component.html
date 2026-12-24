@@ -1,0 +1,73 @@
+<app-page-layout [backButton]="backButton">
+  @if (loading) {
+    <p class="state-text">Loading crewmate data...</p>
+  }
+  @if (!loading && errorMessage) {
+    <p class="state-text error">{{ errorMessage }}</p>
+  }
+  @if (!loading && profile) {
+    <div class="crewmate-data-page">
+      <section class="panel">
+        <h2 class="panel-title">Profile</h2>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-label">Username</span>
+            <span class="stat-value">{{ profile.username || '—' }}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Crew</span>
+            <span class="stat-value">
+              {{ profile.isNoCrewMember ? 'No crew (fleet member)' : (profile.homeCrewName || '—') }}
+            </span>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">Library of Things</h2>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-label">Priority score</span>
+            <span class="stat-value">{{ profile.priorityScore }}</span>
+          </div>
+          @if (profile.libraryPriorityTier) {
+            <div class="stat-row">
+              <span class="stat-label">Priority tier</span>
+              <span class="stat-value">{{ profile.libraryPriorityTier }}</span>
+            </div>
+          }
+        </div>
+        <p class="panel-hint">
+          Used to rank Library of Things requests in their crew. Profile tier is the crewmate band (4–6). Tier 6 is the highest score band.
+        </p>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">Payment platforms</h2>
+        @if (profile.paymentPlatforms.length === 0) {
+          <p class="empty-state">No payment platforms on file.</p>
+        } @else {
+          <div class="platform-list">
+            @for (platform of profile.paymentPlatforms; track platform.platformId) {
+              <div class="platform-row">
+                <div class="platform-main">
+                  <span class="platform-name">{{ platform.platformName || 'Platform' }}</span>
+                  <span class="platform-handle">{{ platform.handle || '—' }}</span>
+                </div>
+                <div class="platform-actions">
+                  @if (platform.isPreferred) {
+                    <span class="preferred-badge">Preferred</span>
+                  }
+                  @if (platform.handle) {
+                    <app-copy-text-button
+                      [value]="platform.handle"
+                      label="payment handle">
+                    </app-copy-text-button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</app-page-layout>

@@ -22,7 +22,7 @@
           [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
           [inNeedOfAid]="null"
           [isSurvivalThresholdRecipient]="null"
-          [crewName]="null"
+          [crewName]="profile.homeCrewName ?? null"
           [fleetName]="fleetName"
           [monsterCount]="profile.monsterCount ?? 0"
           [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
@@ -32,70 +32,60 @@
           (reportUser)="openReport('report')"
           (blockUser)="openReport('block')">
         </app-crewmate-id-card>
-        <app-collapsible-section title="Crewmate stats" [expanded]="true">
-          <div class="readonly-grid">
-            <div class="readonly-item">
-              <span class="readonly-label">Library of Things priority</span>
-              <span class="readonly-value">{{ profile.priorityScore }}</span>
-            </div>
-            @if (profile.libraryPriorityTier) {
-              <div class="readonly-item">
-                <span class="readonly-label">Priority tier</span>
-                <span class="readonly-value">{{ profile.libraryPriorityTier }}</span>
-              </div>
-            }
-            <p class="hint-text priority-hint">
-              Used to rank Library of Things requests in their crew. Profile tier is the crewmate band (4–6). Tier 6 is the highest score band.
-            </p>
-          </div>
-        </app-collapsible-section>
-        <app-collapsible-section title="Payment platforms">
-          @if (profile.paymentPlatforms.length === 0) {
-            <p class="empty-text">No payment platforms listed.</p>
-          }
-          @if (profile.paymentPlatforms.length > 0) {
-            <ul class="platform-list">
-              @for (platform of profile.paymentPlatforms; track platform) {
-                <li>
-                  <span class="platform-name">{{ platform.platformName }}</span>
-                  <span class="platform-handle">{{ platform.handle }}</span>
-                  @if (platform.handle) {
-                    <app-copy-text-button
-                      [value]="platform.handle"
-                      label="payment handle">
-                    </app-copy-text-button>
-                  }
-                  @if (platform.isPreferred) {
-                    <span class="preferred-badge">Preferred</span>
-                  }
-                </li>
-              }
-            </ul>
-          }
-        </app-collapsible-section>
+        <nav class="settings-menu" aria-label="Crewmate details">
+          <button type="button" class="menu-link" (click)="goTo('crewmate-data')">
+            <i class="fa-solid fa-id-card menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Crewmate Data</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="openHomeCrew()">
+            <i class="fa-solid fa-people-group menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">
+              {{ profile.isNoCrewMember ? 'Members without a crew' : (profile.homeCrewName || 'Home Crew') }}
+            </span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        </nav>
         @if (!profile.isSelf) {
-          <div class="moderation-actions">
-            <div class="block-section">
-              <button
-                type="button"
-                class="block-btn"
-                [disabled]="actionLoading"
-                (click)="openReport('report')">
-                Report user
-              </button>
-              @if (profile.canSocialInteract) {
-                <button
-                  type="button"
-                  class="block-btn"
-                  [disabled]="actionLoading || isBlocked"
-                  (click)="openReport('block')">
-                  {{ isBlocked ? 'Blocked' : 'Block user' }}
-                </button>
-              }
+          <div class="moderation-panel">
+            <section class="section">
+              <h2>Safety</h2>
               <p class="hint-text">
-                Blocking hides posts, comments, messages, and custom proposals between you, and sends your reason to the Liberation Fleet moderation team.
+                Blocking hides all posts, comments, messages, and custom proposals between you and this user, and sends your reason to the Liberation Fleet moderation team.
+                Use Report for illegal or abusive content — a snapshot may be retained for safety review.
               </p>
-            </div>
+              <div class="section-actions">
+                <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="openReport('report')">
+                  Report user
+                </button>
+                @if (profile.canSocialInteract) {
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    [disabled]="actionLoading || isBlocked"
+                    (click)="openReport('block')">
+                    {{ isBlocked ? 'Blocked' : 'Block user' }}
+                  </button>
+                }
+              </div>
+            </section>
+            @if (showRemoval) {
+              <section class="section">
+                <h2>Removal</h2>
+                <p class="hint-text">
+                  {{ profile.username }} is in the fleet without a crew. Kicking creates a proposal for the fleet to vote on.
+                </p>
+                <div class="section-actions">
+                  <button
+                    type="button"
+                    class="danger-btn"
+                    [disabled]="actionLoading"
+                    (click)="onKickFromFleet()">
+                    {{ profile.pendingFleetKickProposalId ? 'View kick proposal' : 'Kick from Fleet' }}
+                  </button>
+                </div>
+              </section>
+            }
           </div>
         }
       </div>
@@ -104,6 +94,16 @@
 </app-page-layout>
 
 @if (profile) {
+  <app-kick-reason-dialog
+    [visible]="showKickDialog"
+    title="Kick from fleet?"
+    [message]="'Submit a proposal to remove ' + profile.username + ' from the fleet. The fleet will vote on whether to remove them.'"
+    confirmLabel="Submit kick proposal"
+    (confirmed)="onConfirmKick($event)"
+    (cancelled)="showKickDialog = false"
+    (dismissed)="showKickDialog = false">
+  </app-kick-reason-dialog>
+
   <app-report-content-dialog
     [visible]="showReportDialog"
     [mode]="reportMode"

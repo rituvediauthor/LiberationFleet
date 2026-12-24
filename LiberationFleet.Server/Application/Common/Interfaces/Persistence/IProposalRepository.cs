@@ -203,6 +203,10 @@ public interface IProposalRepository
         int fleetId,
         int targetCrewId,
         CancellationToken cancellationToken = default);
+    Task<ProposalFleetKickCrew?> GetPendingFleetKickMemberAsync(
+        int fleetId,
+        int targetUserId,
+        CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Proposal>> GetByFleetAndStatusAsync(
         int fleetId,
         ProposalStatus status,

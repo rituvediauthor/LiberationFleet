@@ -43,7 +43,8 @@ const FLEET_KIND_OPTIONS: { value: string; label: string }[] = [
   { value: 'FleetRuleChange', label: 'Fleet rule' },
   { value: 'FleetChatChange', label: 'Chat change' },
   { value: 'FleetJoinRequest', label: 'Join request' },
-  { value: 'FleetKickCrew', label: 'Kick crew' }
+  { value: 'FleetKickCrew', label: 'Kick crew' },
+  { value: 'FleetKickMember', label: 'Kick member' }
 ];
 
 @Component({

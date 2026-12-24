@@ -4,23 +4,21 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ReportContentDialogComponent } from '../../../components/report-content-dialog/report-content-dialog.component';
+import { KickReasonDialogComponent } from '../../../components/kick-reason-dialog/kick-reason-dialog.component';
 import { CrewmateIdCardComponent } from '../../../components/crewmate-id-card/crewmate-id-card.component';
-import { CollapsibleSectionComponent } from '../../../components/collapsible-section/collapsible-section.component';
 import { FleetService } from '../../../services/fleet.service';
 import { CrewmateService } from '../../../services/crewmate.service';
 import { ToastService } from '../../../components/toast/toast.component';
 import { FleetCrewmateProfile } from '../../../models/fleet.model';
 import { mapFriendshipState } from '../../../models/crewmate.model';
-import { CopyTextButtonComponent } from '../../../components/copy-text-button/copy-text-button.component';
 
 @Component({
     selector: 'app-fleet-crewmate-detail',
     imports: [
     PageLayoutComponent,
     ReportContentDialogComponent,
-    CrewmateIdCardComponent,
-    CollapsibleSectionComponent,
-    CopyTextButtonComponent
+    KickReasonDialogComponent,
+    CrewmateIdCardComponent
 ],
     templateUrl: './fleet-crewmate-detail.component.html',
     styleUrl: './fleet-crewmate-detail.component.css'
@@ -31,6 +29,7 @@ export class FleetCrewmateDetailComponent implements OnInit {
   errorMessage = '';
   actionLoading = false;
   showReportDialog = false;
+  showKickDialog = false;
   reportMode: 'report' | 'block' = 'report';
   fleetId = 0;
   fleetName: string | null = null;
@@ -77,6 +76,21 @@ export class FleetCrewmateDetailComponent implements OnInit {
     return this.profile?.friendshipState === 'blocked';
   }
 
+  get showRemoval(): boolean {
+    return !!this.profile?.isNoCrewMember
+      && (!!this.profile.canProposeFleetKick || !!this.profile.pendingFleetKickProposalId);
+  }
+
+  goTo(segment: string): void {
+    void this.router.navigate(['/app/fleet/crewmates', this.userId, segment], {
+      queryParams: this.backCrewId != null ? { crewId: this.backCrewId } : undefined
+    });
+  }
+
+  openHomeCrew(): void {
+    void this.router.navigate(['/app/fleet/crews', this.profile?.homeCrewId ?? 0]);
+  }
+
   openReport(mode: 'report' | 'block') {
     if (mode === 'block' && (this.isBlocked || !this.profile?.canSocialInteract)) {
       return;
@@ -90,11 +104,56 @@ export class FleetCrewmateDetailComponent implements OnInit {
     if (!result.blocked) {
       return;
     }
-    if (this.backCrewId != null) {
-      void this.router.navigate(['/app/fleet/crews', this.backCrewId]);
-    } else {
-      void this.router.navigate(['/app/fleet/crews']);
+    this.leavePage();
+  }
+
+  onKickFromFleet(): void {
+    const pendingId = this.profile?.pendingFleetKickProposalId;
+    if (pendingId) {
+      void this.router.navigate(['/app/fleet/proposals', pendingId]);
+      return;
     }
+    this.showKickDialog = true;
+  }
+
+  onConfirmKick(reason: string): void {
+    this.showKickDialog = false;
+    if (this.actionLoading) {
+      return;
+    }
+
+    this.actionLoading = true;
+    this.updateActionButtons();
+    this.fleetService.kickMember(this.userId, reason).subscribe({
+      next: response => {
+        this.actionLoading = false;
+        this.updateActionButtons();
+        if (!response.success) {
+          this.toastService.error(response.message || 'Failed to submit kick proposal');
+          if (response.proposalId) {
+            void this.router.navigate(['/app/fleet/proposals', response.proposalId]);
+          }
+          return;
+        }
+        this.toastService.success(response.message || 'Kick proposal submitted');
+        if (response.proposalId) {
+          void this.router.navigate(['/app/fleet/proposals', response.proposalId]);
+        } else {
+          this.loadProfile();
+        }
+      },
+      error: () => {
+        this.actionLoading = false;
+        this.updateActionButtons();
+        this.toastService.error('Failed to submit kick proposal');
+      }
+    });
+  }
+
+  private leavePage(): void {
+    void this.router.navigate(
+      this.backCrewId != null ? ['/app/fleet/crews', this.backCrewId] : ['/app/fleet/crews']
+    );
   }
 
   private loadProfile() {
@@ -121,13 +180,7 @@ export class FleetCrewmateDetailComponent implements OnInit {
   }
 
   private updateActionButtons() {
-    if (!this.profile || this.profile.isSelf) {
-      this.primaryButton = null;
-      this.secondaryButton = null;
-      return;
-    }
-
-    if (!this.profile.canSocialInteract) {
+    if (!this.profile || this.profile.isSelf || !this.profile.canSocialInteract) {
       this.primaryButton = null;
       this.secondaryButton = null;
       return;
@@ -185,10 +238,7 @@ export class FleetCrewmateDetailComponent implements OnInit {
     }
   }
 
-  private runAction(
-    action: () => ReturnType<CrewmateService['requestFriendship']>,
-    options?: { leaveOnSuccess?: boolean }
-  ) {
+  private runAction(action: () => ReturnType<CrewmateService['requestFriendship']>) {
     if (!this.profile || this.actionLoading) {
       return;
     }
@@ -200,15 +250,6 @@ export class FleetCrewmateDetailComponent implements OnInit {
       next: response => {
         if (response.success) {
           this.toastService.success(response.message);
-          if (options?.leaveOnSuccess) {
-            this.actionLoading = false;
-            if (this.backCrewId != null) {
-              this.router.navigate(['/app/fleet/crews', this.backCrewId]);
-            } else {
-              this.router.navigate(['/app/fleet/crews']);
-            }
-            return;
-          }
           this.profile = {
             ...this.profile!,
             friendshipState: mapFriendshipState(response.friendshipState as unknown as number | string)

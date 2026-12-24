@@ -875,6 +875,20 @@ public class ProposalRepository : IProposalRepository
                 && k.Proposal.Kind == ProposalKind.FleetKickCrew)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<ProposalFleetKickCrew?> GetPendingFleetKickMemberAsync(
+        int fleetId,
+        int targetUserId,
+        CancellationToken cancellationToken = default) =>
+        _context.ProposalFleetKickCrews
+            .Include(k => k.Proposal)
+            .Where(k =>
+                k.TargetUserId == targetUserId
+                && k.Proposal.FleetId == fleetId
+                && !k.Proposal.IsDeleted
+                && k.Proposal.Status == ProposalStatus.Pending
+                && k.Proposal.Kind == ProposalKind.FleetKickMember)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Proposal>> GetByFleetAndStatusAsync(
         int fleetId,
         ProposalStatus status,

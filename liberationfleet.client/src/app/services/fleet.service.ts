@@ -245,6 +245,10 @@ export class FleetService {
     return this.http.post<FleetCrewOperationResponse>(`${this.apiUrl}/current/crews/${crewId}/kick`, { reason });
   }
 
+  kickMember(userId: number, reason: string): Observable<FleetCrewOperationResponse> {
+    return this.http.post<FleetCrewOperationResponse>(`${this.apiUrl}/current/crewmates/${userId}/kick`, { reason });
+  }
+
   joinCrew(crewId: number, acceptedRuleIds: number[] = []): Observable<FleetCrewOperationResponse> {
     return this.http.post<FleetCrewOperationResponse>(`${this.apiUrl}/current/crews/${crewId}/join`, {
       acceptedRuleIds

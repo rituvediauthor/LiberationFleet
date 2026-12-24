@@ -1071,6 +1071,10 @@ public class ApplicationDbContext : DbContext, IUnitOfWork
                 .WithMany()
                 .HasForeignKey(e => e.TargetCrewId)
                 .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.TargetUser)
+                .WithMany()
+                .HasForeignKey(e => e.TargetUserId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<ProposalCrewLeaveFleet>(entity =>

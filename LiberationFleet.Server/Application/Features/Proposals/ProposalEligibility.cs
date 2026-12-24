@@ -65,6 +65,14 @@ public static class ProposalEligibility
                 count = Math.Max(0, count - 1);
             }
         }
+        else if (proposal.Kind == ProposalKind.FleetKickMember)
+        {
+            var kick = await proposalRepository.GetFleetKickCrewByProposalIdAsync(proposal.Id, cancellationToken);
+            if (kick?.TargetUserId is not null && count > 0)
+            {
+                count = Math.Max(0, count - 1);
+            }
+        }
 
         return count;
     }

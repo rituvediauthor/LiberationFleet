@@ -55,6 +55,14 @@ public static class ProposalListTimer
                     eligible = Math.Max(0, eligible - 1);
                 }
             }
+            else if (proposal.Kind == ProposalKind.FleetKickMember && eligible > 0)
+            {
+                var kick = await proposalRepository.GetFleetKickCrewByProposalIdAsync(proposal.Id, cancellationToken);
+                if (kick?.TargetUserId is not null)
+                {
+                    eligible = Math.Max(0, eligible - 1);
+                }
+            }
 
             ProposalVotingService.TryResolveOnTimer(
                 proposal, utcNow, duoMode, autoResolveSettings, eligible);

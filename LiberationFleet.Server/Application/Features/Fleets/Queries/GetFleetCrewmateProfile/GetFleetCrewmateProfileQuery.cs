@@ -17,6 +17,7 @@ public class GetFleetCrewmateProfileQueryHandler(
     ICrewMembershipRepository membershipRepository,
     IUserRepository userRepository,
     IFleetRepository fleetRepository,
+    IProposalRepository proposalRepository,
     IFriendshipRepository friendshipRepository,
     IUserBlockRepository blockRepository,
     IMutualAidService mutualAidService,
@@ -96,6 +97,22 @@ public class GetFleetCrewmateProfileQueryHandler(
             viewerBlockedTarget: false,
             targetBlockedViewer: false);
 
+        var isSelf = viewerId == request.UserId;
+        var isNoCrewMember = targetMembership is null;
+        var canProposeFleetKick = false;
+        int? pendingFleetKickProposalId = null;
+        if (isNoCrewMember && !isSelf)
+        {
+            var viewerMembership = await membershipRepository.GetActiveMembershipAsync(viewerId, cancellationToken);
+            canProposeFleetKick = viewerMembership is not null
+                && await fleetRepository.IsCrewInFleetAsync(viewerMembership.CrewId, fleet.Id, cancellationToken);
+            var pendingKick = await proposalRepository.GetPendingFleetKickMemberAsync(
+                fleet.Id,
+                request.UserId,
+                cancellationToken);
+            pendingFleetKickProposalId = pendingKick?.ProposalId;
+        }
+
         return new FleetCrewmateProfileResponse
         {
             Success = true,
@@ -111,11 +128,15 @@ public class GetFleetCrewmateProfileQueryHandler(
                 LibraryPriorityAverage = libraryPriorityAverage,
                 FriendshipState = friendshipState,
                 CanSocialInteract = true,
-                IsSelf = viewerId == request.UserId,
+                IsSelf = isSelf,
                 HomeCrewId = homeCrewId,
+                HomeCrewName = targetMembership?.Crew?.Name,
                 MonsterCount = wealth.MonsterCount,
                 VanquishedMonsterCount = wealth.VanquishedMonsterCount,
-                CaptiveWealth = wealth.CaptiveWealth
+                CaptiveWealth = wealth.CaptiveWealth,
+                IsNoCrewMember = isNoCrewMember,
+                CanProposeFleetKick = canProposeFleetKick,
+                PendingFleetKickProposalId = pendingFleetKickProposalId
             }
         };
     }

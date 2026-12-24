@@ -353,6 +353,12 @@ export const routes: Routes = [
     data: { parentTab: 'fleet', locationHeader: 'Crew' }
   },
   {
+    path: 'app/fleet/crewmates/:userId/crewmate-data',
+    loadComponent: () => import('./pages/fleet/fleet-crewmate-data/fleet-crewmate-data.component').then(m => m.FleetCrewmateDataComponent),
+    canActivate: [authGuard, fleetRulesAcceptedGuard],
+    data: { parentTab: 'fleet', locationHeader: 'Crewmate Data' }
+  },
+  {
     path: 'app/fleet/crewmates/:userId',
     loadComponent: () => import('./pages/fleet/fleet-crewmate-detail/fleet-crewmate-detail.component').then(m => m.FleetCrewmateDetailComponent),
     canActivate: [authGuard, fleetRulesAcceptedGuard],

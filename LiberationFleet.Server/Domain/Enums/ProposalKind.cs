@@ -21,5 +21,6 @@ public enum ProposalKind
     FleetRuleChange = 16,
     CrewmateAidStatChange = 17,
     CrewLeaveFleet = 18,
-    CrewStartSeason = 19
+    CrewStartSeason = 19,
+    FleetKickMember = 20
 }

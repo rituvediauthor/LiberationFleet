@@ -361,6 +361,7 @@ public static class ProposalMapper
             or ProposalKind.FleetJoinRequest
             or ProposalKind.FleetSettingChange
             or ProposalKind.FleetKickCrew
+            or ProposalKind.FleetKickMember
             or ProposalKind.FleetChatChange
             or ProposalKind.FleetRuleChange;
 

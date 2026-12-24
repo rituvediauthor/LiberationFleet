@@ -63,7 +63,8 @@ public static class ProposalApprovalCoordinator
             ProposalKind.CrewLeaveFleet => () => crewLeaveFleetProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
             ProposalKind.CrewStartSeason => () => crewStartSeasonProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
             ProposalKind.FleetJoinRequest => () => fleetJoinRequestProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
-            ProposalKind.FleetKickCrew => () => fleetKickCrewProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
+            ProposalKind.FleetKickCrew or ProposalKind.FleetKickMember =>
+                () => fleetKickCrewProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
             ProposalKind.FleetSettingChange => () => fleetSettingsProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
             ProposalKind.FleetRuleChange => () => fleetRulesProposalService.TryApplyApprovedProposalAsync(proposal, cancellationToken),
             _ => () => Task.CompletedTask

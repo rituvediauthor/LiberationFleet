@@ -259,9 +259,13 @@ export interface FleetCrewmateProfile {
   canSocialInteract: boolean;
   isSelf: boolean;
   homeCrewId?: number | null;
+  homeCrewName?: string | null;
   monsterCount?: number;
   vanquishedMonsterCount?: number;
   captiveWealth?: number;
+  isNoCrewMember?: boolean;
+  canProposeFleetKick?: boolean;
+  pendingFleetKickProposalId?: number | null;
 }
 
 export interface FleetCrewmateProfileResponse {
@@ -291,6 +295,7 @@ export interface FleetCrewDetailResponse {
 export interface FleetCrewOperationResponse {
   success: boolean;
   message: string;
+  proposalId?: number;
 }
 
 export interface FleetGiftLogResponse {

@@ -97,6 +97,18 @@ public class VoteProposalCommandHandler(
                 };
             }
         }
+        else if (proposal.Kind == ProposalKind.FleetKickMember)
+        {
+            var kick = await proposalRepository.GetFleetKickCrewByProposalIdAsync(proposal.Id, cancellationToken);
+            if (kick is not null && kick.TargetUserId == userId)
+            {
+                return new ProposalOperationResponse
+                {
+                    Success = false,
+                    Message = "You cannot vote on a proposal to kick you from the fleet."
+                };
+            }
+        }
 
         var utcNow = DateTime.UtcNow;
         var existingVote = await proposalRepository.GetVoteAsync(proposal.Id, userId, cancellationToken);

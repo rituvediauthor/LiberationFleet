@@ -116,7 +116,7 @@ public class GetFleetProposalsQueryHandler(
             proposals.Where(p => p.Kind == ProposalKind.FleetJoinRequest).Select(p => p.Id),
             cancellationToken);
         var fleetKickCrews = await proposalRepository.GetFleetKickCrewsByProposalIdsAsync(
-            proposals.Where(p => p.Kind == ProposalKind.FleetKickCrew).Select(p => p.Id),
+            proposals.Where(p => p.Kind is ProposalKind.FleetKickCrew or ProposalKind.FleetKickMember).Select(p => p.Id),
             cancellationToken);
         var fleetRuleChanges = await proposalRepository.GetFleetRuleChangesByProposalIdsAsync(
             proposals.Where(p => p.Kind == ProposalKind.FleetRuleChange).Select(p => p.Id),

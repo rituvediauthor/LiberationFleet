@@ -10,6 +10,7 @@ using LiberationFleet.Server.Application.Features.Fleets.Commands.DeleteFleetRul
 using LiberationFleet.Server.Application.Features.Fleets.Commands.InviteCrewToFleet;
 using LiberationFleet.Server.Application.Features.Fleets.Commands.LeaveFleet;
 using LiberationFleet.Server.Application.Features.Fleets.Commands.ProposeFleetKickCrew;
+using LiberationFleet.Server.Application.Features.Fleets.Commands.ProposeFleetKickMember;
 using LiberationFleet.Server.Application.Features.Fleets.Commands.UpdateFleetRule;
 using LiberationFleet.Server.Application.Features.Fleets.Commands.RecordFleetGifts;
 using LiberationFleet.Server.Application.Features.Fleets.Commands.SubmitFleetJoinRequest;
@@ -209,6 +210,13 @@ public class FleetsController : ControllerBase
     public async Task<IActionResult> GetCrewmateProfile(int userId)
     {
         var result = await _mediator.Send(new GetFleetCrewmateProfileQuery(userId));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpPost("current/crewmates/{userId:int}/kick")]
+    public async Task<IActionResult> ProposeKickMember(int userId, [FromBody] ProposeFleetKickCrewBody? body)
+    {
+        var result = await _mediator.Send(new ProposeFleetKickMemberCommand(userId, body?.Reason));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
