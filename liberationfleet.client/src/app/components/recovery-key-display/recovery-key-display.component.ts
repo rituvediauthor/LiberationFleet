@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-recovery-key-display',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
-  templateUrl: './recovery-key-display.component.html',
-  styleUrl: './recovery-key-display.component.css'
+    selector: 'app-recovery-key-display',
+    imports: [FormsModule, AccessibleDialogDirective],
+    templateUrl: './recovery-key-display.component.html',
+    styleUrl: './recovery-key-display.component.css'
 })
 export class RecoveryKeyDisplayComponent implements OnChanges {
   @Input() visible = false;

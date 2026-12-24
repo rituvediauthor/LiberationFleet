@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
@@ -15,11 +15,10 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { NavigationService } from '../../../services/navigation.service';
 
 @Component({
-  selector: 'app-library-stock-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
-  templateUrl: './library-stock-list.component.html',
-  styleUrl: './library-stock-list.component.css'
+    selector: 'app-library-stock-list',
+    imports: [FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
+    templateUrl: './library-stock-list.component.html',
+    styleUrl: './library-stock-list.component.css'
 })
 export class LibraryStockListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;

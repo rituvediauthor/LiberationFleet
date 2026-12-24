@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
@@ -36,11 +36,10 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 }
 
 @Component({
-  selector: 'app-password-update',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './password-update.component.html',
-  styleUrl: './password-update.component.css'
+    selector: 'app-password-update',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './password-update.component.html',
+    styleUrl: './password-update.component.css'
 })
 export class PasswordUpdateComponent {
   form: FormGroup;

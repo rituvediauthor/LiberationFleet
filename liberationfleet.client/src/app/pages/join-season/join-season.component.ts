@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -41,18 +41,16 @@ function nonNegativeAmountValidator(control: AbstractControl): ValidationErrors 
 }
 
 @Component({
-  selector: 'app-join-season',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-join-season',
+    imports: [
     FormsModule,
     ReactiveFormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     IdentityGroupsEditorComponent
-  ],
-  templateUrl: './join-season.component.html',
-  styleUrl: './join-season.component.css'
+],
+    templateUrl: './join-season.component.html',
+    styleUrl: './join-season.component.css'
 })
 export class JoinSeasonComponent implements OnInit {
   @ViewChild('logContainer') logContainer?: ElementRef<HTMLDivElement>;

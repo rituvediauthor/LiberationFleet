@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -13,11 +13,10 @@ import { InviteCandidate } from '../../../models/crew.model';
 import { USERNAME_MAX_LENGTH } from '../../../utils/username.util';
 
 @Component({
-  selector: 'app-invite-crewmate',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './invite-crewmate.component.html',
-  styleUrl: './invite-crewmate.component.css'
+    selector: 'app-invite-crewmate',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './invite-crewmate.component.html',
+    styleUrl: './invite-crewmate.component.css'
 })
 export class InviteCrewmateComponent implements OnInit {
   form = inject(FormBuilder).group({

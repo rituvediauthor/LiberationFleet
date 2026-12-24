@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { DevMutualAidService } from './dev-mutual-aid.service';
@@ -18,11 +18,10 @@ interface DevToolbarAction {
 const COLLAPSED_STORAGE_KEY = 'dev-toolbar-collapsed';
 
 @Component({
-  selector: 'app-dev-toolbar',
-  standalone: true,
-  imports: [CommonModule, ConfirmDialogComponent],
-  templateUrl: './dev-toolbar.component.html',
-  styleUrl: './dev-toolbar.component.css'
+    selector: 'app-dev-toolbar',
+    imports: [ConfirmDialogComponent],
+    templateUrl: './dev-toolbar.component.html',
+    styleUrl: './dev-toolbar.component.css'
 })
 export class DevToolbarComponent implements OnInit {
   @Output() visibilityChange = new EventEmitter<boolean>();

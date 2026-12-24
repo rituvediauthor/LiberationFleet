@@ -1,5 +1,5 @@
 import { Component, ChangeDetectorRef, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -40,11 +40,10 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 }
 
 @Component({
-  selector: 'app-sign-up',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, RecoveryKeyDisplayComponent, AccessibleDialogDirective, CharCounterComponent],
-  templateUrl: './sign-up.component.html',
-  styleUrl: './sign-up.component.css'
+    selector: 'app-sign-up',
+    imports: [ReactiveFormsModule, PageLayoutComponent, RecoveryKeyDisplayComponent, AccessibleDialogDirective, CharCounterComponent],
+    templateUrl: './sign-up.component.html',
+    styleUrl: './sign-up.component.css'
 })
 export class SignUpComponent {
   form: FormGroup;

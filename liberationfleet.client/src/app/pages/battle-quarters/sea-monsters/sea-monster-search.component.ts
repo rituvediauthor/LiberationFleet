@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -34,10 +34,9 @@ export function restoreResultsScroll(pageLayout: PageLayoutComponent | undefined
 }
 
 @Component({
-  selector: 'app-sea-monster-search',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, MonsterMeterComponent],
-  template: `
+    selector: 'app-sea-monster-search',
+    imports: [FormsModule, PageLayoutComponent, MonsterMeterComponent],
+    template: `
     <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="findButton">
       <div class="search-page">
         <label class="amount-field">
@@ -49,67 +48,82 @@ export function restoreResultsScroll(pageLayout: PageLayoutComponent | undefined
             name="amount"
             placeholder="0.00"
             [disabled]="searching" />
-        </label>
-
-        <p class="page-note" *ngIf="!hasResults">
-          This is where you come to give gifts outside of your usual monthly gift by attacking financial hurdles
-          (sea monsters) or sailing toward assets the crew wants to acquire or maintain (treasure maps). Or you can
-          record progress on your own. Enter the amount you intend to give and then search for a target. You will
-          then be shown the monster(s) and treasure map(s) your gift will be most effective toward.
-        </p>
-
-        <nav class="monster-nav" *ngIf="!hasResults" aria-label="Monster and treasure actions">
-          <button type="button" class="menu-link" (click)="viewAll()">
-            <span class="menu-icon-wrap">
-              <i class="fa-solid fa-list menu-icon" aria-hidden="true"></i>
-            </span>
-            <span class="menu-label">View all</span>
-            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="menu-link" (click)="manage()">
-            <span class="menu-icon-wrap">
-              <i class="fa-solid fa-dragon menu-icon" aria-hidden="true"></i>
-            </span>
-            <span class="menu-label">Manage my monsters</span>
-            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="menu-link" (click)="manageMaps()">
-            <span class="menu-icon-wrap">
-              <i class="fa-solid fa-map menu-icon" aria-hidden="true"></i>
-            </span>
-            <span class="menu-label">Manage my treasure maps</span>
-            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-          </button>
-        </nav>
-
-        <p *ngIf="error" class="state-text error">{{ error }}</p>
-
-        <div class="results" *ngIf="hasResults">
-          <button
-            type="button"
-            class="monster-card"
-            [class.emergency]="monster.isEmergency"
-            *ngFor="let monster of results; trackBy: trackById"
-            (click)="openCombat(monster)">
-            <div class="monster-main">
-              <span class="combatant" *ngIf="monster.combatantDisplayName">{{ monster.combatantDisplayName }}</span>
-              <span class="monster-name">
-                <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
-                {{ monster.name }}
-              </span>
-              <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
-              <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-                {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
-              </span>
-              <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
+          </label>
+    
+          @if (!hasResults) {
+            <p class="page-note">
+              This is where you come to give gifts outside of your usual monthly gift by attacking financial hurdles
+              (sea monsters) or sailing toward assets the crew wants to acquire or maintain (treasure maps). Or you can
+              record progress on your own. Enter the amount you intend to give and then search for a target. You will
+              then be shown the monster(s) and treasure map(s) your gift will be most effective toward.
+            </p>
+          }
+    
+          @if (!hasResults) {
+            <nav class="monster-nav" aria-label="Monster and treasure actions">
+              <button type="button" class="menu-link" (click)="viewAll()">
+                <span class="menu-icon-wrap">
+                  <i class="fa-solid fa-list menu-icon" aria-hidden="true"></i>
+                </span>
+                <span class="menu-label">View all</span>
+                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="menu-link" (click)="manage()">
+                <span class="menu-icon-wrap">
+                  <i class="fa-solid fa-dragon menu-icon" aria-hidden="true"></i>
+                </span>
+                <span class="menu-label">Manage my monsters</span>
+                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="menu-link" (click)="manageMaps()">
+                <span class="menu-icon-wrap">
+                  <i class="fa-solid fa-map menu-icon" aria-hidden="true"></i>
+                </span>
+                <span class="menu-label">Manage my treasure maps</span>
+                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+              </button>
+            </nav>
+          }
+    
+          @if (error) {
+            <p class="state-text error">{{ error }}</p>
+          }
+    
+          @if (hasResults) {
+            <div class="results">
+              @for (monster of results; track trackById($index, monster)) {
+                <button
+                  type="button"
+                  class="monster-card"
+                  [class.emergency]="monster.isEmergency"
+                  (click)="openCombat(monster)">
+                  <div class="monster-main">
+                    @if (monster.combatantDisplayName) {
+                      <span class="combatant">{{ monster.combatantDisplayName }}</span>
+                    }
+                    <span class="monster-name">
+                      <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
+                      {{ monster.name }}
+                    </span>
+                    <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
+                    @if (monster.monthlyLootAmount != null) {
+                      <span class="monster-meta">
+                        {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+                      </span>
+                    }
+                    @if (monster.isEmergency) {
+                      <span class="emergency-tag">Emergency</span>
+                    }
+                  </div>
+                  <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+                </button>
+              }
             </div>
-            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-          </button>
+          }
         </div>
-      </div>
-    </app-page-layout>
-  `,
-  styles: [`
+      </app-page-layout>
+    `,
+    styles: [`
     .search-page {
       display: flex;
       flex-direction: column;

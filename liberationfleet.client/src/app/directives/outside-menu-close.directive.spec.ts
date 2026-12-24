@@ -3,9 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OutsideMenuCloseDirective } from './outside-menu-close.directive';
 
 @Component({
-  standalone: true,
-  imports: [OutsideMenuCloseDirective],
-  template: `
+    imports: [OutsideMenuCloseDirective],
+    template: `
     <ng-container appOutsideMenuClose (appOutsideMenuClose)="closed = true"></ng-container>
     <button type="button" class="kebab" aria-haspopup="menu">Options</button>
     <div class="menu" role="menu">

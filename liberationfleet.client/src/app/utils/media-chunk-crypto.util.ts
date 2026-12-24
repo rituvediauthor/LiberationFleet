@@ -15,7 +15,7 @@ export { MEDIA_PLAIN_NONCE };
 export type MediaEncryptProgress = (percent: number, label: string) => void;
 
 /** Build the same v1 media header used before AES, for unencrypted storage. */
-export function buildPlainMediaPayload(fileBytes: Uint8Array, mimeType: string): Uint8Array {
+export function buildPlainMediaPayload(fileBytes: Uint8Array<ArrayBuffer>, mimeType: string): Uint8Array<ArrayBuffer> {
   const mimeBytes = utf8ToBytes(mimeType || 'application/octet-stream');
   if (mimeBytes.length > 0xffff) {
     throw new Error('Media MIME type is too long.');
@@ -29,7 +29,7 @@ export function buildPlainMediaPayload(fileBytes: Uint8Array, mimeType: string):
   return plaintext;
 }
 
-function parsePlainMediaPayload(ciphertext: Uint8Array): Blob {
+function parsePlainMediaPayload(ciphertext: Uint8Array<ArrayBuffer>): Blob {
   if (ciphertext.length > 3 && ciphertext[0] === 1) {
     const mimeLen = ciphertext[1] | (ciphertext[2] << 8);
     const mimeStart = 3;
@@ -124,7 +124,7 @@ export async function encryptMediaBlobChunked(
 export async function decryptMediaCiphertextToBlob(
   crewAesKey: CryptoKey | null,
   nonce: string,
-  ciphertextBytes: Uint8Array | ArrayBuffer
+  ciphertextBytes: Uint8Array<ArrayBuffer> | ArrayBuffer
 ): Promise<Blob> {
   const ciphertext = ciphertextBytes instanceof Uint8Array
     ? ciphertextBytes
@@ -179,7 +179,7 @@ export async function decryptMediaCiphertextToBlob(
 async function decryptMediaV2(
   crewAesKey: CryptoKey,
   nonceBase64: string,
-  ciphertext: Uint8Array
+  ciphertext: Uint8Array<ArrayBuffer>
 ): Promise<Blob> {
   if (ciphertext.length < 12) {
     throw new Error('Invalid chunked media payload.');
@@ -235,7 +235,7 @@ async function decryptMediaV2(
   return new Blob(parts, { type: resolveBlobMime(mime, sniffBytes) });
 }
 
-function chunkIv(baseNonce: Uint8Array, chunkIndex: number): Uint8Array {
+function chunkIv(baseNonce: Uint8Array<ArrayBuffer>, chunkIndex: number): Uint8Array<ArrayBuffer> {
   const iv = new Uint8Array(baseNonce);
   iv[8] = (chunkIndex >>> 24) & 0xff;
   iv[9] = (chunkIndex >>> 16) & 0xff;
@@ -244,14 +244,14 @@ function chunkIv(baseNonce: Uint8Array, chunkIndex: number): Uint8Array {
   return iv;
 }
 
-function writeU32LE(target: Uint8Array, offset: number, value: number): void {
+function writeU32LE(target: Uint8Array<ArrayBuffer>, offset: number, value: number): void {
   target[offset] = value & 0xff;
   target[offset + 1] = (value >>> 8) & 0xff;
   target[offset + 2] = (value >>> 16) & 0xff;
   target[offset + 3] = (value >>> 24) & 0xff;
 }
 
-function readU32LE(source: Uint8Array, offset: number): number {
+function readU32LE(source: Uint8Array<ArrayBuffer>, offset: number): number {
   return (
     source[offset]
     | (source[offset + 1] << 8)

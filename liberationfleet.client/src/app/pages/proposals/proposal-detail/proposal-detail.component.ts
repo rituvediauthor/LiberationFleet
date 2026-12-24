@@ -54,29 +54,28 @@ import { LocationHeaderInfo } from '../../../utils/location-header.util';
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
 
 @Component({
-  selector: 'app-proposal-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    CharCounterComponent,
-    LibraryImageCarouselComponent,
-    KickReasonDialogComponent,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    ReportContentDialogComponent,
-    AccessibleDialogDirective,
-    UserAvatarComponent,
-    LocationHeaderComponent,
-    NotificationTargetDirective,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective
-  ],
-  templateUrl: './proposal-detail.component.html',
-  styleUrl: './proposal-detail.component.css'
+    selector: 'app-proposal-detail',
+    imports: [
+        CommonModule,
+        FormsModule,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        CharCounterComponent,
+        LibraryImageCarouselComponent,
+        KickReasonDialogComponent,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        ReportContentDialogComponent,
+        AccessibleDialogDirective,
+        UserAvatarComponent,
+        LocationHeaderComponent,
+        NotificationTargetDirective,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective
+    ],
+    templateUrl: './proposal-detail.component.html',
+    styleUrls: ['../../../styles/content-thread.css', './proposal-detail.component.css']
 })
 export class ProposalDetailComponent implements OnInit, OnDestroy {
   @ViewChild('detailScroll') detailScroll?: ElementRef<HTMLElement>;

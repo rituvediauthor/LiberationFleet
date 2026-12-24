@@ -12,231 +12,278 @@
           class="autofill-trap"
           name="lf-signup-trap">
 
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            name="lf-signup-username"
-            type="text"
-            formControlName="username"
-            class="form-input"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="Choose a username"
-            [maxlength]="usernameMaxLength"
-            [attr.aria-invalid]="isInvalid('username')"
-            [attr.aria-describedby]="isInvalid('username') ? 'username-error' : null">
-          <app-char-counter [current]="form.get('username')?.value?.length || 0" [max]="usernameMaxLength"></app-char-counter>
-          <span id="username-error" class="error-text" role="alert" *ngIf="isInvalid('username')">
-            <ng-container *ngIf="form.get('username')?.hasError('required')">Username is required</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('minlength')">Username must be at least 3 characters</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('pattern')">Username may contain letters and numbers only</ng-container>
-            <ng-container *ngIf="form.get('username')?.hasError('usernameReserved')">That username is not allowed</ng-container>
-          </span>
-        </div>
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="lf-signup-username"
+              type="text"
+              formControlName="username"
+              class="form-input"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Choose a username"
+              [maxlength]="usernameMaxLength"
+              [attr.aria-invalid]="isInvalid('username')"
+              [attr.aria-describedby]="isInvalid('username') ? 'username-error' : null">
+              <app-char-counter [current]="form.get('username')?.value?.length || 0" [max]="usernameMaxLength"></app-char-counter>
+              @if (isInvalid('username')) {
+                <span id="username-error" class="error-text" role="alert">
+                  @if (form.get('username')?.hasError('required')) {
+                    Username is required
+                  }
+                  @if (form.get('username')?.hasError('minlength')) {
+                    Username must be at least 3 characters
+                  }
+                  @if (form.get('username')?.hasError('pattern')) {
+                    Username may contain letters and numbers only
+                  }
+                  @if (form.get('username')?.hasError('usernameReserved')) {
+                    That username is not allowed
+                  }
+                </span>
+              }
+            </div>
 
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-            id="email"
-            name="lf-signup-email"
-            type="email"
-            formControlName="email"
-            class="form-input"
-            autocomplete="off"
-            placeholder="Enter your email"
-            [attr.aria-invalid]="isInvalid('email')"
-            [attr.aria-describedby]="isInvalid('email') ? 'email-error' : null">
-          <span id="email-error" class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('required')">
-            Email is required
-          </span>
-          <span class="error-text" role="alert" *ngIf="isInvalid('email') && form.get('email')?.hasError('email')">
-            Please enter a valid email
-          </span>
-        </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                name="lf-signup-email"
+                type="email"
+                formControlName="email"
+                class="form-input"
+                autocomplete="off"
+                placeholder="Enter your email"
+                [attr.aria-invalid]="isInvalid('email')"
+                [attr.aria-describedby]="isInvalid('email') ? 'email-error' : null">
+                @if (isInvalid('email') && form.get('email')?.hasError('required')) {
+                  <span id="email-error" class="error-text" role="alert">
+                    Email is required
+                  </span>
+                }
+                @if (isInvalid('email') && form.get('email')?.hasError('email')) {
+                  <span class="error-text" role="alert">
+                    Please enter a valid email
+                  </span>
+                }
+              </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="lf-signup-password"
-            type="password"
-            formControlName="password"
-            class="form-input"
-            autocomplete="new-password"
-            placeholder="Create a strong password"
-            [attr.aria-invalid]="isInvalid('password')"
-            [attr.aria-describedby]="isInvalid('password') ? 'password-requirements password-error' : 'password-requirements'">
-          <div class="password-requirements" id="password-requirements" *ngIf="form.get('password')?.touched">
-            <p class="requirement" [class.valid]="hasPasswordRequirement('uppercase')">
-              <span class="check" aria-hidden="true">{{ hasPasswordRequirement('uppercase') ? '✓' : '○' }}</span> At least one uppercase letter
-            </p>
-            <p class="requirement" [class.valid]="hasPasswordRequirement('lowercase')">
-              <span class="check" aria-hidden="true">{{ hasPasswordRequirement('lowercase') ? '✓' : '○' }}</span> At least one lowercase letter
-            </p>
-            <p class="requirement" [class.valid]="hasPasswordRequirement('number')">
-              <span class="check" aria-hidden="true">{{ hasPasswordRequirement('number') ? '✓' : '○' }}</span> At least one number
-            </p>
-            <p class="requirement" [class.valid]="hasPasswordRequirement('special')">
-              <span class="check" aria-hidden="true">{{ hasPasswordRequirement('special') ? '✓' : '○' }}</span> At least one special character
-            </p>
-            <p class="requirement" [class.valid]="hasPasswordRequirement('length')">
-              <span class="check" aria-hidden="true">{{ hasPasswordRequirement('length') ? '✓' : '○' }}</span> At least 8 characters
-            </p>
-          </div>
-          <span id="password-error" class="error-text" role="alert" *ngIf="isInvalid('password') && form.get('password')?.hasError('required')">
-            Password is required
-          </span>
-          <span class="error-text" role="alert" *ngIf="isInvalid('password') && form.get('password')?.hasError('passwordStrength')">
-            Password must meet all requirements
-          </span>
-        </div>
+              <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                  id="password"
+                  name="lf-signup-password"
+                  type="password"
+                  formControlName="password"
+                  class="form-input"
+                  autocomplete="new-password"
+                  placeholder="Create a strong password"
+                  [attr.aria-invalid]="isInvalid('password')"
+                  [attr.aria-describedby]="isInvalid('password') ? 'password-requirements password-error' : 'password-requirements'">
+                  @if (form.get('password')?.touched) {
+                    <div class="password-requirements" id="password-requirements">
+                      <p class="requirement" [class.valid]="hasPasswordRequirement('uppercase')">
+                        <span class="check" aria-hidden="true">{{ hasPasswordRequirement('uppercase') ? '✓' : '○' }}</span> At least one uppercase letter
+                      </p>
+                      <p class="requirement" [class.valid]="hasPasswordRequirement('lowercase')">
+                        <span class="check" aria-hidden="true">{{ hasPasswordRequirement('lowercase') ? '✓' : '○' }}</span> At least one lowercase letter
+                      </p>
+                      <p class="requirement" [class.valid]="hasPasswordRequirement('number')">
+                        <span class="check" aria-hidden="true">{{ hasPasswordRequirement('number') ? '✓' : '○' }}</span> At least one number
+                      </p>
+                      <p class="requirement" [class.valid]="hasPasswordRequirement('special')">
+                        <span class="check" aria-hidden="true">{{ hasPasswordRequirement('special') ? '✓' : '○' }}</span> At least one special character
+                      </p>
+                      <p class="requirement" [class.valid]="hasPasswordRequirement('length')">
+                        <span class="check" aria-hidden="true">{{ hasPasswordRequirement('length') ? '✓' : '○' }}</span> At least 8 characters
+                      </p>
+                    </div>
+                  }
+                  @if (isInvalid('password') && form.get('password')?.hasError('required')) {
+                    <span id="password-error" class="error-text" role="alert">
+                      Password is required
+                    </span>
+                  }
+                  @if (isInvalid('password') && form.get('password')?.hasError('passwordStrength')) {
+                    <span class="error-text" role="alert">
+                      Password must meet all requirements
+                    </span>
+                  }
+                </div>
 
-        <div class="form-group">
-          <label for="confirmPassword">Confirm Password</label>
-          <input
-            id="confirmPassword"
-            name="lf-signup-confirm-password"
-            type="password"
-            formControlName="confirmPassword"
-            class="form-input"
-            autocomplete="new-password"
-            placeholder="Confirm your password"
-            [attr.aria-invalid]="isInvalid('confirmPassword') || (form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched)"
-            [attr.aria-describedby]="(isInvalid('confirmPassword') || form.hasError('passwordMismatch')) && form.get('confirmPassword')?.touched ? 'confirm-password-error' : null">
-          <span id="confirm-password-error" class="error-text" role="alert" *ngIf="isInvalid('confirmPassword') && form.get('confirmPassword')?.hasError('required')">
-            Please confirm your password
-          </span>
-          <span class="error-text" role="alert" *ngIf="form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched">
-            Passwords do not match
-          </span>
-        </div>
+                <div class="form-group">
+                  <label for="confirmPassword">Confirm Password</label>
+                  <input
+                    id="confirmPassword"
+                    name="lf-signup-confirm-password"
+                    type="password"
+                    formControlName="confirmPassword"
+                    class="form-input"
+                    autocomplete="new-password"
+                    placeholder="Confirm your password"
+                    [attr.aria-invalid]="isInvalid('confirmPassword') || (form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched)"
+                    [attr.aria-describedby]="(isInvalid('confirmPassword') || form.hasError('passwordMismatch')) && form.get('confirmPassword')?.touched ? 'confirm-password-error' : null">
+                    @if (isInvalid('confirmPassword') && form.get('confirmPassword')?.hasError('required')) {
+                      <span id="confirm-password-error" class="error-text" role="alert">
+                        Please confirm your password
+                      </span>
+                    }
+                    @if (form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched) {
+                      <span class="error-text" role="alert">
+                        Passwords do not match
+                      </span>
+                    }
+                  </div>
 
-        <div class="checkbox-group">
-          <input
-            id="ageConfirmed"
-            type="checkbox"
-            formControlName="ageConfirmed"
-            [attr.aria-invalid]="isInvalid('ageConfirmed')">
-          <label for="ageConfirmed" class="checkbox-label">
-            I confirm that I am 18 years of age or older
-          </label>
-        </div>
-        <span id="age-error" class="error-text" role="alert" *ngIf="isInvalid('ageConfirmed')">
-          You must confirm you are 18 or older
-        </span>
+                  <div class="checkbox-group">
+                    <input
+                      id="ageConfirmed"
+                      type="checkbox"
+                      formControlName="ageConfirmed"
+                      [attr.aria-invalid]="isInvalid('ageConfirmed')">
+                      <label for="ageConfirmed" class="checkbox-label">
+                        I confirm that I am 18 years of age or older
+                      </label>
+                    </div>
+                    @if (isInvalid('ageConfirmed')) {
+                      <span id="age-error" class="error-text" role="alert">
+                        You must confirm you are 18 or older
+                      </span>
+                    }
 
-        <div class="checkbox-group">
-          <input
-            id="termsOfUse"
-            type="checkbox"
-            formControlName="termsOfUseAccepted"
-            [attr.aria-invalid]="isInvalid('termsOfUseAccepted')">
-          <label for="termsOfUse" class="checkbox-label">
-            I agree to the <a href="#" class="privacy-link" (click)="showTermsOfUse($event)">Terms of Use</a>
-          </label>
-        </div>
-        <span class="error-text" role="alert" *ngIf="isInvalid('termsOfUseAccepted')">
-          You must agree to the Terms of Use
-        </span>
+                    <div class="checkbox-group">
+                      <input
+                        id="termsOfUse"
+                        type="checkbox"
+                        formControlName="termsOfUseAccepted"
+                        [attr.aria-invalid]="isInvalid('termsOfUseAccepted')">
+                        <label for="termsOfUse" class="checkbox-label">
+                          I agree to the <a href="#" class="privacy-link" (click)="showTermsOfUse($event)">Terms of Use</a>
+                        </label>
+                      </div>
+                      @if (isInvalid('termsOfUseAccepted')) {
+                        <span class="error-text" role="alert">
+                          You must agree to the Terms of Use
+                        </span>
+                      }
 
-        <div class="checkbox-group">
-          <input
-            id="communityStandards"
-            type="checkbox"
-            formControlName="communityStandardsAccepted"
-            [attr.aria-invalid]="isInvalid('communityStandardsAccepted')">
-          <label for="communityStandards" class="checkbox-label">
-            I agree to the <a href="#" class="privacy-link" (click)="showCommunityStandards($event)">Community Standards</a>
-          </label>
-        </div>
-        <span class="error-text" role="alert" *ngIf="isInvalid('communityStandardsAccepted')">
-          You must agree to the Community Standards
-        </span>
+                      <div class="checkbox-group">
+                        <input
+                          id="communityStandards"
+                          type="checkbox"
+                          formControlName="communityStandardsAccepted"
+                          [attr.aria-invalid]="isInvalid('communityStandardsAccepted')">
+                          <label for="communityStandards" class="checkbox-label">
+                            I agree to the <a href="#" class="privacy-link" (click)="showCommunityStandards($event)">Community Standards</a>
+                          </label>
+                        </div>
+                        @if (isInvalid('communityStandardsAccepted')) {
+                          <span class="error-text" role="alert">
+                            You must agree to the Community Standards
+                          </span>
+                        }
 
-        <div class="checkbox-group">
-          <input
-            id="privacy"
-            type="checkbox"
-            formControlName="privacyPolicyAccepted"
-            [attr.aria-invalid]="isInvalid('privacyPolicyAccepted')">
-          <label for="privacy" class="checkbox-label">
-            I agree to the <a href="#" class="privacy-link" (click)="showPrivacyPolicy($event)">Privacy Policy</a>
-          </label>
-        </div>
-        <span class="error-text" role="alert" *ngIf="isInvalid('privacyPolicyAccepted')">
-          You must agree to the Privacy Policy
-        </span>
-      </form>
-    </div>
-  </div>
+                        <div class="checkbox-group">
+                          <input
+                            id="privacy"
+                            type="checkbox"
+                            formControlName="privacyPolicyAccepted"
+                            [attr.aria-invalid]="isInvalid('privacyPolicyAccepted')">
+                            <label for="privacy" class="checkbox-label">
+                              I agree to the <a href="#" class="privacy-link" (click)="showPrivacyPolicy($event)">Privacy Policy</a>
+                            </label>
+                          </div>
+                          @if (isInvalid('privacyPolicyAccepted')) {
+                            <span class="error-text" role="alert">
+                              You must agree to the Privacy Policy
+                            </span>
+                          }
+                        </form>
+                      </div>
+                    </div>
 
-  <div
-    class="privacy-dialog-backdrop"
-    *ngIf="showTermsOfUseModal"
-    (click)="onTermsOfUseBackdropClick($event)">
-    <div
-      class="privacy-dialog-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="terms-of-use-title"
-      [appAccessibleDialog]="showTermsOfUseModal"
-      [appAccessibleDialogEscape]="closeTermsOfUse">
-      <h2 id="terms-of-use-title" class="privacy-dialog-title">Terms of Use</h2>
-      <div class="privacy-dialog-body">
-        <p *ngIf="termsOfUseLoading" class="privacy-dialog-loading">Loading...</p>
-        <pre *ngIf="!termsOfUseLoading" class="privacy-dialog-text">{{ termsOfUseText }}</pre>
-      </div>
-      <button type="button" class="privacy-dialog-button" (click)="closeTermsOfUse()">Close</button>
-    </div>
-  </div>
+                    @if (showTermsOfUseModal) {
+                      <div
+                        class="privacy-dialog-backdrop"
+                        (click)="onTermsOfUseBackdropClick($event)">
+                        <div
+                          class="privacy-dialog-card"
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="terms-of-use-title"
+                          [appAccessibleDialog]="showTermsOfUseModal"
+                          [appAccessibleDialogEscape]="closeTermsOfUse">
+                          <h2 id="terms-of-use-title" class="privacy-dialog-title">Terms of Use</h2>
+                          <div class="privacy-dialog-body">
+                            @if (termsOfUseLoading) {
+                              <p class="privacy-dialog-loading">Loading...</p>
+                            }
+                            @if (!termsOfUseLoading) {
+                              <pre class="privacy-dialog-text">{{ termsOfUseText }}</pre>
+                            }
+                          </div>
+                          <button type="button" class="privacy-dialog-button" (click)="closeTermsOfUse()">Close</button>
+                        </div>
+                      </div>
+                    }
 
-  <div
-    class="privacy-dialog-backdrop"
-    *ngIf="showPrivacyPolicyModal"
-    (click)="onPrivacyBackdropClick($event)">
-    <div
-      class="privacy-dialog-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="privacy-policy-title"
-      [appAccessibleDialog]="showPrivacyPolicyModal"
-      [appAccessibleDialogEscape]="closePrivacyPolicy">
-      <h2 id="privacy-policy-title" class="privacy-dialog-title">Privacy Policy</h2>
-      <div class="privacy-dialog-body">
-        <p *ngIf="privacyPolicyLoading" class="privacy-dialog-loading">Loading...</p>
-        <pre *ngIf="!privacyPolicyLoading" class="privacy-dialog-text">{{ privacyPolicyText }}</pre>
-      </div>
-      <button type="button" class="privacy-dialog-button" (click)="closePrivacyPolicy()">Close</button>
-    </div>
-  </div>
+                    @if (showPrivacyPolicyModal) {
+                      <div
+                        class="privacy-dialog-backdrop"
+                        (click)="onPrivacyBackdropClick($event)">
+                        <div
+                          class="privacy-dialog-card"
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="privacy-policy-title"
+                          [appAccessibleDialog]="showPrivacyPolicyModal"
+                          [appAccessibleDialogEscape]="closePrivacyPolicy">
+                          <h2 id="privacy-policy-title" class="privacy-dialog-title">Privacy Policy</h2>
+                          <div class="privacy-dialog-body">
+                            @if (privacyPolicyLoading) {
+                              <p class="privacy-dialog-loading">Loading...</p>
+                            }
+                            @if (!privacyPolicyLoading) {
+                              <pre class="privacy-dialog-text">{{ privacyPolicyText }}</pre>
+                            }
+                          </div>
+                          <button type="button" class="privacy-dialog-button" (click)="closePrivacyPolicy()">Close</button>
+                        </div>
+                      </div>
+                    }
 
-  <div
-    class="privacy-dialog-backdrop"
-    *ngIf="showCommunityStandardsModal"
-    (click)="onCommunityStandardsBackdropClick($event)">
-    <div
-      class="privacy-dialog-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="community-standards-title"
-      [appAccessibleDialog]="showCommunityStandardsModal"
-      [appAccessibleDialogEscape]="closeCommunityStandards">
-      <h2 id="community-standards-title" class="privacy-dialog-title">Community Standards</h2>
-      <div class="privacy-dialog-body">
-        <p *ngIf="communityStandardsLoading" class="privacy-dialog-loading">Loading...</p>
-        <pre *ngIf="!communityStandardsLoading" class="privacy-dialog-text">{{ communityStandardsText }}</pre>
-      </div>
-      <button type="button" class="privacy-dialog-button" (click)="closeCommunityStandards()">Close</button>
-    </div>
-  </div>
-</app-page-layout>
+                    @if (showCommunityStandardsModal) {
+                      <div
+                        class="privacy-dialog-backdrop"
+                        (click)="onCommunityStandardsBackdropClick($event)">
+                        <div
+                          class="privacy-dialog-card"
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="community-standards-title"
+                          [appAccessibleDialog]="showCommunityStandardsModal"
+                          [appAccessibleDialogEscape]="closeCommunityStandards">
+                          <h2 id="community-standards-title" class="privacy-dialog-title">Community Standards</h2>
+                          <div class="privacy-dialog-body">
+                            @if (communityStandardsLoading) {
+                              <p class="privacy-dialog-loading">Loading...</p>
+                            }
+                            @if (!communityStandardsLoading) {
+                              <pre class="privacy-dialog-text">{{ communityStandardsText }}</pre>
+                            }
+                          </div>
+                          <button type="button" class="privacy-dialog-button" (click)="closeCommunityStandards()">Close</button>
+                        </div>
+                      </div>
+                    }
+                  </app-page-layout>
 
-<app-recovery-key-display
-  [visible]="showRecoveryKeyModal"
-  [recoveryPhrase]="pendingRecoveryPhrase"
-  title="Save your recovery key"
-  confirmLabel="I have saved my recovery key in a safe place"
-  (confirmed)="onRecoveryKeyConfirmed($event)">
-</app-recovery-key-display>
+                  <app-recovery-key-display
+                    [visible]="showRecoveryKeyModal"
+                    [recoveryPhrase]="pendingRecoveryPhrase"
+                    title="Save your recovery key"
+                    confirmLabel="I have saved my recovery key in a safe place"
+                    (confirmed)="onRecoveryKeyConfirmed($event)">
+                  </app-recovery-key-display>

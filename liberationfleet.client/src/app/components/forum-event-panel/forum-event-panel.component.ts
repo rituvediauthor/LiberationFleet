@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ContentLikersDialogComponent } from '../content-likers-dialog/content-likers-dialog.component';
 import { ToastService } from '../toast/toast.component';
@@ -9,11 +9,10 @@ import { describeReminder, formatEventStart, isUpcomingEvent } from '../../utils
 
 /** Event details on a crew/fleet post: start time, attendance, and a personal reminder. */
 @Component({
-  selector: 'app-forum-event-panel',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ContentLikersDialogComponent],
-  templateUrl: './forum-event-panel.component.html',
-  styleUrls: ['./forum-event-panel.component.css']
+    selector: 'app-forum-event-panel',
+    imports: [FormsModule, ContentLikersDialogComponent],
+    templateUrl: './forum-event-panel.component.html',
+    styleUrls: ['./forum-event-panel.component.css']
 })
 export class ForumEventPanelComponent implements OnChanges {
   @Input() scope: ForumEventScope = 'crew';

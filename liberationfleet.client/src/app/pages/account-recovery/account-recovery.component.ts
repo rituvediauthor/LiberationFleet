@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -11,11 +11,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { firstValueFrom } from 'rxjs';
 
 @Component({
-  selector: 'app-account-recovery',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, ConfirmDialogComponent],
-  templateUrl: './account-recovery.component.html',
-  styleUrl: './account-recovery.component.css'
+    selector: 'app-account-recovery',
+    imports: [FormsModule, PageLayoutComponent, ConfirmDialogComponent],
+    templateUrl: './account-recovery.component.html',
+    styleUrl: './account-recovery.component.css'
 })
 export class AccountRecoveryComponent implements OnInit {
   oldUserId = 0;

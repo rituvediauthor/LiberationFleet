@@ -1,4 +1,4 @@
-using LiberationFleet.Server.Application.Common;
+﻿using LiberationFleet.Server.Application.Common;
 using LiberationFleet.Server.Application.Common.Interfaces;
 using LiberationFleet.Server.Application.Common.Interfaces.Persistence;
 using LiberationFleet.Server.Application.Features.Crewmates.Contracts;
@@ -7,14 +7,16 @@ using MediatR;
 
 namespace LiberationFleet.Server.Application.Features.Crewmates.Queries.SearchCrewmatesForMention;
 
-public record SearchCrewmatesForMentionQuery(string Query) : IRequest<CrewmateMentionSearchResponse>;
+public record SearchCrewmatesForMentionQuery(string Query, bool FleetScope = false, int Limit = 3)
+    : IRequest<CrewmateMentionSearchResponse>;
 
 public class SearchCrewmatesForMentionQueryHandler(
     ICurrentUserService currentUser,
     ICrewMembershipRepository membershipRepository,
+    IFleetRepository fleetRepository,
     IUserBlockRepository blockRepository) : IRequestHandler<SearchCrewmatesForMentionQuery, CrewmateMentionSearchResponse>
 {
-    private const int MaxResults = 3;
+    private const int MaxLimit = 200;
 
     public async Task<CrewmateMentionSearchResponse> Handle(
         SearchCrewmatesForMentionQuery request,
@@ -33,10 +35,13 @@ public class SearchCrewmatesForMentionQueryHandler(
             return new CrewmateMentionSearchResponse { Success = false, Message = "You are not in a crew." };
         }
 
-        var members = await membershipRepository.GetActiveMembersByCrewIdAsync(membership.CrewId, cancellationToken);
+        var members = await LoadCandidateMembersAsync(membership.CrewId, request.FleetScope, cancellationToken);
+        var maxResults = Math.Clamp(request.Limit, 1, MaxLimit);
         var items = new List<CrewmateMentionCandidateDto>();
 
-        IEnumerable<CrewMembership> ranked = members.Where(m => m.UserId != viewerId);
+        IEnumerable<CrewMembership> ranked = members
+            .Where(m => m.UserId != viewerId)
+            .DistinctBy(m => m.UserId);
         if (query.Length > 0)
         {
             ranked = ranked
@@ -57,7 +62,7 @@ public class SearchCrewmatesForMentionQueryHandler(
         var hiddenUserIds = await blockRepository.GetHiddenUserIdsForViewerAsync(viewerId, cancellationToken);
         foreach (var member in ranked)
         {
-            if (items.Count >= MaxResults)
+            if (items.Count >= maxResults)
             {
                 break;
             }
@@ -80,5 +85,24 @@ public class SearchCrewmatesForMentionQueryHandler(
             Message = "Search complete.",
             Items = items
         };
+    }
+
+    private async Task<IReadOnlyList<CrewMembership>> LoadCandidateMembersAsync(
+        int crewId,
+        bool fleetScope,
+        CancellationToken cancellationToken)
+    {
+        var fleet = fleetScope ? await fleetRepository.GetFleetForCrewAsync(crewId, cancellationToken) : null;
+        if (fleet is null)
+        {
+            return await membershipRepository.GetActiveMembersByCrewIdAsync(crewId, cancellationToken);
+        }
+
+        var members = new List<CrewMembership>();
+        foreach (var fleetCrew in await fleetRepository.GetFleetCrewsAsync(fleet.Id, cancellationToken))
+        {
+            members.AddRange(await membershipRepository.GetActiveMembersByCrewIdAsync(fleetCrew.CrewId, cancellationToken));
+        }
+        return members;
     }
 }

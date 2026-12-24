@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpErrorResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AuthService } from './auth.service';
 import { CryptoSessionService } from './crypto/crypto-session.service';
 import { CrewDashboardPreviewService } from './crew-dashboard-preview.service';
@@ -50,30 +50,29 @@ describe('AuthService', () => {
     ]);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         AuthService,
         { provide: APP_ENVIRONMENT, useValue: { production: false, apiBaseUrl: '' } },
         // Break AuthService ↔ NotificationHubService construction cycle in unit tests.
         {
-          provide: NotificationHubService,
-          useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
-            'connect',
-            'disconnect'
-          ])
+            provide: NotificationHubService,
+            useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
+                'connect',
+                'disconnect'
+            ])
         },
         {
-          provide: PushNotificationRegistrationService,
-          useValue: jasmine.createSpyObj<PushNotificationRegistrationService>(
-            'PushNotificationRegistrationService',
-            ['start', 'stopAndUnregister']
-          )
+            provide: PushNotificationRegistrationService,
+            useValue: jasmine.createSpyObj<PushNotificationRegistrationService>('PushNotificationRegistrationService', ['start', 'stopAndUnregister'])
         },
         { provide: ForumListPrefetchService, useValue: forumPrefetch },
         { provide: CrewDashboardPreviewService, useValue: crewDashboardPreview },
-        { provide: FleetDashboardPreviewService, useValue: fleetDashboardPreview }
-      ]
-    });
+        { provide: FleetDashboardPreviewService, useValue: fleetDashboardPreview },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
 
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -213,45 +212,44 @@ describe('AuthService token loading', () => {
     localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, validToken);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         AuthService,
         { provide: APP_ENVIRONMENT, useValue: { production: false, apiBaseUrl: '' } },
         {
-          provide: NotificationHubService,
-          useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
-            'connect',
-            'disconnect'
-          ])
+            provide: NotificationHubService,
+            useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
+                'connect',
+                'disconnect'
+            ])
         },
         {
-          provide: PushNotificationRegistrationService,
-          useValue: jasmine.createSpyObj<PushNotificationRegistrationService>(
-            'PushNotificationRegistrationService',
-            ['start', 'stopAndUnregister']
-          )
+            provide: PushNotificationRegistrationService,
+            useValue: jasmine.createSpyObj<PushNotificationRegistrationService>('PushNotificationRegistrationService', ['start', 'stopAndUnregister'])
         },
         {
-          provide: ForumListPrefetchService,
-          useValue: jasmine.createSpyObj<ForumListPrefetchService>('ForumListPrefetchService', [
-            'clearSessionCache',
-            'invalidate'
-          ])
+            provide: ForumListPrefetchService,
+            useValue: jasmine.createSpyObj<ForumListPrefetchService>('ForumListPrefetchService', [
+                'clearSessionCache',
+                'invalidate'
+            ])
         },
         {
-          provide: CrewDashboardPreviewService,
-          useValue: jasmine.createSpyObj<CrewDashboardPreviewService>('CrewDashboardPreviewService', [
-            'clearSessionCache'
-          ])
+            provide: CrewDashboardPreviewService,
+            useValue: jasmine.createSpyObj<CrewDashboardPreviewService>('CrewDashboardPreviewService', [
+                'clearSessionCache'
+            ])
         },
         {
-          provide: FleetDashboardPreviewService,
-          useValue: jasmine.createSpyObj<FleetDashboardPreviewService>('FleetDashboardPreviewService', [
-            'clearSessionCache'
-          ])
-        }
-      ]
-    });
+            provide: FleetDashboardPreviewService,
+            useValue: jasmine.createSpyObj<FleetDashboardPreviewService>('FleetDashboardPreviewService', [
+                'clearSessionCache'
+            ])
+        },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
 
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -289,45 +287,44 @@ describe('AuthService remembered recovery phrase auto-unlock', () => {
     localStorage.setItem(PERSISTENT_RECOVERY_PHRASES_STORAGE_KEY, JSON.stringify({ '7': phrase }));
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         AuthService,
         { provide: APP_ENVIRONMENT, useValue: { production: false, apiBaseUrl: '' } },
         {
-          provide: NotificationHubService,
-          useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
-            'connect',
-            'disconnect'
-          ])
+            provide: NotificationHubService,
+            useValue: jasmine.createSpyObj<NotificationHubService>('NotificationHubService', [
+                'connect',
+                'disconnect'
+            ])
         },
         {
-          provide: PushNotificationRegistrationService,
-          useValue: jasmine.createSpyObj<PushNotificationRegistrationService>(
-            'PushNotificationRegistrationService',
-            ['start', 'stopAndUnregister']
-          )
+            provide: PushNotificationRegistrationService,
+            useValue: jasmine.createSpyObj<PushNotificationRegistrationService>('PushNotificationRegistrationService', ['start', 'stopAndUnregister'])
         },
         {
-          provide: ForumListPrefetchService,
-          useValue: jasmine.createSpyObj<ForumListPrefetchService>('ForumListPrefetchService', [
-            'clearSessionCache',
-            'invalidate'
-          ])
+            provide: ForumListPrefetchService,
+            useValue: jasmine.createSpyObj<ForumListPrefetchService>('ForumListPrefetchService', [
+                'clearSessionCache',
+                'invalidate'
+            ])
         },
         {
-          provide: CrewDashboardPreviewService,
-          useValue: jasmine.createSpyObj<CrewDashboardPreviewService>('CrewDashboardPreviewService', [
-            'clearSessionCache'
-          ])
+            provide: CrewDashboardPreviewService,
+            useValue: jasmine.createSpyObj<CrewDashboardPreviewService>('CrewDashboardPreviewService', [
+                'clearSessionCache'
+            ])
         },
         {
-          provide: FleetDashboardPreviewService,
-          useValue: jasmine.createSpyObj<FleetDashboardPreviewService>('FleetDashboardPreviewService', [
-            'clearSessionCache'
-          ])
-        }
-      ]
-    });
+            provide: FleetDashboardPreviewService,
+            useValue: jasmine.createSpyObj<FleetDashboardPreviewService>('FleetDashboardPreviewService', [
+                'clearSessionCache'
+            ])
+        },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
 
     const cryptoSession = TestBed.inject(CryptoSessionService);
     spyOn(cryptoSession, 'unlockFromRecoveryPhrase').and.callFake(unlockImpl);

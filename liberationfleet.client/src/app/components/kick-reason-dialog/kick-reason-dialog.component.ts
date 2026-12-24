@@ -1,16 +1,15 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 import { CharCounterComponent } from '../char-counter/char-counter.component';
 import { TextFieldLimits } from '../../utils/text-field-limits';
 
 @Component({
-  selector: 'app-kick-reason-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective, CharCounterComponent],
-  templateUrl: './kick-reason-dialog.component.html',
-  styleUrl: './kick-reason-dialog.component.css'
+    selector: 'app-kick-reason-dialog',
+    imports: [FormsModule, AccessibleDialogDirective, CharCounterComponent],
+    templateUrl: './kick-reason-dialog.component.html',
+    styleUrl: './kick-reason-dialog.component.css'
 })
 export class KickReasonDialogComponent {
   @Input() visible = false;

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { App } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
@@ -30,10 +30,8 @@ import { isNativeApp } from './utils/app-platform.util';
 import { NativeSplashService } from './native/native-splash.service';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-root',
+    imports: [
     RouterOutlet,
     ToastContainerComponent,
     DevToolbarComponent,
@@ -41,9 +39,9 @@ import { NativeSplashService } from './native/native-splash.service';
     MediaUploadProgressComponent,
     PlayStoreBannerComponent,
     FormKeyboardAccessoryComponent
-  ],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit, OnDestroy {
   showDevToolbar = false;

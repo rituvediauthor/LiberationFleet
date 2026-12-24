@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { MonsterMeterComponent } from '../../../components/monster-meter/monster-meter.component';
@@ -15,42 +15,54 @@ import {
 } from '../../../models/sea-monster.model';
 
 @Component({
-  selector: 'app-sea-monster-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
-  template: `
+    selector: 'app-sea-monster-list',
+    imports: [PageLayoutComponent, MonsterMeterComponent],
+    template: `
     <app-page-layout [backButton]="backButton" [primaryButton]="reportButton">
       <div class="monster-page">
-        <p *ngIf="loading" class="state-text">Loading {{ plural }}...</p>
-        <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
-        <button *ngIf="!loading && !error" type="button" class="menu-link" (click)="vanquished()">
-          <span class="menu-icon-wrap">
-            <i class="fa-solid menu-icon" [class.fa-skull-crossbones]="!treasure" [class.fa-gem]="treasure" aria-hidden="true"></i>
-          </span>
-          <span class="menu-label">{{ treasure ? 'Claimed Treasure' : 'Vanquished Monsters' }}</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="monster-card"
-          [class.emergency]="monster.isEmergency"
-          *ngFor="let monster of active"
-          (click)="edit(monster)">
-          <span class="monster-main">
-            <span class="monster-name">{{ monster.name }}</span>
-            <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
-            <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-              {{ treasure ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+        @if (loading) {
+          <p class="state-text">Loading {{ plural }}...</p>
+        }
+        @if (!loading && error) {
+          <p class="state-text error">{{ error }}</p>
+        }
+        @if (!loading && !error) {
+          <button type="button" class="menu-link" (click)="vanquished()">
+            <span class="menu-icon-wrap">
+              <i class="fa-solid menu-icon" [class.fa-skull-crossbones]="!treasure" [class.fa-gem]="treasure" aria-hidden="true"></i>
             </span>
-            <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
-          </span>
-          <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-        </button>
-        <p *ngIf="!loading && !error && !active.length" class="state-text">No active {{ plural }}.</p>
+            <span class="menu-label">{{ treasure ? 'Claimed Treasure' : 'Vanquished Monsters' }}</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        }
+        @for (monster of active; track monster) {
+          <button
+            type="button"
+            class="monster-card"
+            [class.emergency]="monster.isEmergency"
+            (click)="edit(monster)">
+            <span class="monster-main">
+              <span class="monster-name">{{ monster.name }}</span>
+              <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
+              @if (monster.monthlyLootAmount != null) {
+                <span class="monster-meta">
+                  {{ treasure ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+                </span>
+              }
+              @if (monster.isEmergency) {
+                <span class="emergency-tag">Emergency</span>
+              }
+            </span>
+            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+          </button>
+        }
+        @if (!loading && !error && !active.length) {
+          <p class="state-text">No active {{ plural }}.</p>
+        }
       </div>
     </app-page-layout>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .monster-page {
       display: flex;
       flex-direction: column;

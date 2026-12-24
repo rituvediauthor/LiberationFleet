@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -9,11 +9,10 @@ import { NavigationService } from '../../../services/navigation.service';
 import { CrewRoleDefinition } from '../../../models/crewmate.model';
 
 @Component({
-  selector: 'app-nominate-roles',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './nominate-roles.component.html',
-  styleUrl: './nominate-roles.component.css'
+    selector: 'app-nominate-roles',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './nominate-roles.component.html',
+    styleUrl: './nominate-roles.component.css'
 })
 export class NominateRolesComponent implements OnInit {
   roles: CrewRoleDefinition[] = [];

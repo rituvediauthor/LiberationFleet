@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
@@ -16,11 +16,10 @@ import { LibraryCategory, LibraryOfferingKind, LibraryUnitListItem } from '../..
 import { NavigationService } from '../../../../services/navigation.service';
 
 @Component({
-  selector: 'app-fleet-library-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
-  templateUrl: './fleet-library-list.component.html',
-  styleUrl: './fleet-library-list.component.css'
+    selector: 'app-fleet-library-list',
+    imports: [FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
+    templateUrl: './fleet-library-list.component.html',
+    styleUrl: './fleet-library-list.component.css'
 })
 export class FleetLibraryListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;

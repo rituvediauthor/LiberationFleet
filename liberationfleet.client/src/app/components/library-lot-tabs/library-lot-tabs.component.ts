@@ -11,11 +11,10 @@ import {
 } from '../../pages/library/library-lot.util';
 
 @Component({
-  selector: 'app-library-lot-tabs',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ContentBadgeComponent],
-  templateUrl: './library-lot-tabs.component.html',
-  styleUrl: './library-lot-tabs.component.css'
+    selector: 'app-library-lot-tabs',
+    imports: [CommonModule, RouterLink, ContentBadgeComponent],
+    templateUrl: './library-lot-tabs.component.html',
+    styleUrl: './library-lot-tabs.component.css'
 })
 export class LibraryLotTabsComponent implements OnInit, OnDestroy {
   @Input() scope: LibraryLotScope = 'crew';

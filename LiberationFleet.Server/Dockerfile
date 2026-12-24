@@ -7,7 +7,7 @@ EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 
 # Angular build — official Node image (distro nodejs packages often omit npm).
-FROM node:20-bookworm AS client-build
+FROM node:24-bookworm AS client-build
 WORKDIR /src/liberationfleet.client
 COPY liberationfleet.client/package.json liberationfleet.client/package-lock.json ./
 RUN npm ci

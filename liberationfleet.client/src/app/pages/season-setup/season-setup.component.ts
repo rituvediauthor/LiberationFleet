@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -41,18 +41,16 @@ function nonNegativeAmountValidator(control: AbstractControl): ValidationErrors 
 }
 
 @Component({
-  selector: 'app-season-setup',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-season-setup',
+    imports: [
     FormsModule,
     ReactiveFormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     IdentityGroupsEditorComponent
-  ],
-  templateUrl: './season-setup.component.html',
-  styleUrl: './season-setup.component.css'
+],
+    templateUrl: './season-setup.component.html',
+    styleUrl: './season-setup.component.css'
 })
 export class SeasonSetupComponent implements OnInit {
   readonly emergencyLevelHint = EMERGENCY_LEVEL_HINT;

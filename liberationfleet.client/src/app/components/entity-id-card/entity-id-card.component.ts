@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { IdCardMenuComponent } from '../id-card-menu/id-card-menu.component';
 import { ReportContentDialogComponent } from '../report-content-dialog/report-content-dialog.component';
@@ -13,11 +13,10 @@ import {
 export type EntityIdCardKind = 'crew' | 'fleet';
 
 @Component({
-  selector: 'app-entity-id-card',
-  standalone: true,
-  imports: [CommonModule, UserAvatarComponent, IdCardMenuComponent, ReportContentDialogComponent],
-  templateUrl: './entity-id-card.component.html',
-  styleUrl: './entity-id-card.component.css'
+    selector: 'app-entity-id-card',
+    imports: [UserAvatarComponent, IdCardMenuComponent, ReportContentDialogComponent],
+    templateUrl: './entity-id-card.component.html',
+    styleUrl: './entity-id-card.component.css'
 })
 export class EntityIdCardComponent {
   @Input({ required: true }) kind: EntityIdCardKind = 'crew';

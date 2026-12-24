@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { NavigationService } from '../../services/navigation.service';
@@ -16,15 +16,13 @@ import { UserProfile } from '../../models/profile.model';
 import { buildUpdateProfileRequest } from '../../utils/update-profile-request.util';
 
 @Component({
-  selector: 'app-profile',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-profile',
+    imports: [
     PageLayoutComponent,
     CrewmateIdCardComponent
-  ],
-  templateUrl: './profile.component.html',
-  styleUrl: './profile.component.css'
+],
+    templateUrl: './profile.component.html',
+    styleUrl: './profile.component.css'
 })
 export class ProfileComponent implements OnInit {
   profile: UserProfile | null = null;

@@ -1,64 +1,65 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton">
   <div class="crew-settings-hub">
-    <p *ngIf="loading" class="state-text">Loading crew settings...</p>
-    <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+    @if (loading) {
+      <p class="state-text">Loading crew settings...</p>
+    }
+    @if (!loading && loadError) {
+      <p class="state-text error">{{ loadError }}</p>
+    }
 
-    <div class="profile-card" *ngIf="!loading && crew">
-      <app-entity-id-card
-        kind="crew"
-        [name]="crew.name || 'Crew'"
-        [imageResourceId]="crew.imageResourceId"
-        [imagePreviewUrl]="imagePreviewUrl"
-        [crewId]="crewId"
-        [memberCount]="crew.memberCount"
-        [givingSeasonContributions]="givingSeasonContributions"
-        [libraryOfThingsContributions]="libraryOfThingsContributions"
-        [totalContributions]="totalContributions"
-        [allowCrossCrewGiving]="crew.allowCrossCrewGiving ?? false"
-        [emergencyMemberCount]="crew.emergencyMemberCount ?? crew.memberCount"
-        [emergencyLevelSum]="crew.emergencyLevelSum ?? 0"
-        [monsterCount]="crew.monsterCount ?? 0"
-        [captiveWealth]="crew.captiveWealth ?? 0"
-        [vanquishedMonsterCount]="crew.vanquishedMonsterCount ?? 0"
-        [liberatedWealth]="crew.liberatedWealth ?? 0"
-        [showImageEdit]="true"
-        [entityId]="crew.id"
-        [imageSetByUserId]="crew.imageSetByUserId"
-        (imageEdit)="goTo('general')">
-      </app-entity-id-card>
-
-      <nav class="settings-menu" aria-label="Crew settings">
-        <button type="button" class="menu-link" (click)="goTo('general')">
-          <i class="fa-solid fa-sliders menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">General</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('giving-season')">
-          <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Giving Season</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('library')">
-          <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Library of Things</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('administrative')">
-          <i class="fa-solid fa-gears menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Administrative</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link danger-link" (click)="onLeaveCrew()">
-          <i class="fa-solid fa-right-from-bracket menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Leave Crew</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-      </nav>
-    </div>
+    @if (!loading && crew) {
+      <div class="profile-card">
+        <app-entity-id-card
+          kind="crew"
+          [name]="crew.name || 'Crew'"
+          [imageResourceId]="crew.imageResourceId"
+          [imagePreviewUrl]="imagePreviewUrl"
+          [crewId]="crewId"
+          [memberCount]="crew.memberCount"
+          [givingSeasonContributions]="givingSeasonContributions"
+          [libraryOfThingsContributions]="libraryOfThingsContributions"
+          [totalContributions]="totalContributions"
+          [allowCrossCrewGiving]="crew.allowCrossCrewGiving ?? false"
+          [emergencyMemberCount]="crew.emergencyMemberCount ?? crew.memberCount"
+          [emergencyLevelSum]="crew.emergencyLevelSum ?? 0"
+          [monsterCount]="crew.monsterCount ?? 0"
+          [captiveWealth]="crew.captiveWealth ?? 0"
+          [vanquishedMonsterCount]="crew.vanquishedMonsterCount ?? 0"
+          [liberatedWealth]="crew.liberatedWealth ?? 0"
+          [showImageEdit]="true"
+          [entityId]="crew.id"
+          [imageSetByUserId]="crew.imageSetByUserId"
+          (imageEdit)="goTo('general')">
+        </app-entity-id-card>
+        <nav class="settings-menu" aria-label="Crew settings">
+          <button type="button" class="menu-link" (click)="goTo('general')">
+            <i class="fa-solid fa-sliders menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">General</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('giving-season')">
+            <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Giving Season</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('library')">
+            <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Library of Things</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('administrative')">
+            <i class="fa-solid fa-gears menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Administrative</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link danger-link" (click)="onLeaveCrew()">
+            <i class="fa-solid fa-right-from-bracket menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Leave Crew</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </div>
+    }
   </div>
 </app-page-layout>
 

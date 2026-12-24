@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NavLayoutComponent } from './nav-layout.component';
 import { provideAppShellMocks } from '../../testing/test-helpers';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('NavLayoutComponent', () => {
   let fixture: ComponentFixture<NavLayoutComponent>;
@@ -10,9 +11,9 @@ describe('NavLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NavLayoutComponent, HttpClientTestingModule],
-      providers: [provideRouter([]), ...provideAppShellMocks()]
-    }).compileComponents();
+    imports: [NavLayoutComponent],
+    providers: [provideRouter([]), ...provideAppShellMocks(), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(NavLayoutComponent);
     component = fixture.componentInstance;

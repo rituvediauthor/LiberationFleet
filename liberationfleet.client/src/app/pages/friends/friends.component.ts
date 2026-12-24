@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime, Subject, Subscription } from 'rxjs';
@@ -20,11 +20,10 @@ import { USERNAME_MAX_LENGTH } from '../../utils/username.util';
 import { OutsideMenuCloseDirective } from '../../directives/outside-menu-close.directive';
 
 @Component({
-  selector: 'app-friends',
-  standalone: true,
-  imports: [CommonModule, FormsModule, NavLayoutComponent, UserAvatarComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective, ReportContentDialogComponent],
-  templateUrl: './friends.component.html',
-  styleUrl: './friends.component.css'
+    selector: 'app-friends',
+    imports: [FormsModule, NavLayoutComponent, UserAvatarComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective, ReportContentDialogComponent],
+    templateUrl: './friends.component.html',
+    styleUrl: './friends.component.css'
 })
 export class FriendsComponent implements OnInit, OnDestroy {
   friends: FriendListItem[] = [];

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -24,11 +24,10 @@ import { EventScheduleFieldComponent } from '../../../components/event-schedule-
 import { eventStartError, fromDateTimeLocalValue } from '../../../utils/forum-event.util';
 
 @Component({
-  selector: 'app-discussion-create',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent, EventScheduleFieldComponent],
-  templateUrl: './discussion-create.component.html',
-  styleUrl: './discussion-create.component.css'
+    selector: 'app-discussion-create',
+    imports: [ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent, EventScheduleFieldComponent],
+    templateUrl: './discussion-create.component.html',
+    styleUrl: './discussion-create.component.css'
 })
 export class DiscussionCreateComponent implements OnInit {
   config!: DiscussionConfig;

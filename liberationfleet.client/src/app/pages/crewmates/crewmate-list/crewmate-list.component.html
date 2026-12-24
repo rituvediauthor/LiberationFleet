@@ -2,52 +2,67 @@
   <div class="crewmate-list-page">
     <p class="page-subtitle">Everyone in your crew</p>
 
-    <button
-      type="button"
-      class="export-btn"
-      *ngIf="canExportCrewData"
-      (click)="exportCrewmateStates()">
-      Download crewmate states
-    </button>
-
-    <button
-      type="button"
-      class="export-btn"
-      *ngIf="canManagePlaceholders"
-      (click)="openCreatePlaceholder()">
-      Add placeholder crewmate
-    </button>
-
-    <p *ngIf="loading" class="state-text">Loading crewmates...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && crewmates.length === 0" class="state-text">No crewmates found.</p>
-
-    <div class="crewmate-list" *ngIf="!loading && crewmates.length > 0">
+    @if (canExportCrewData) {
       <button
         type="button"
-        class="crewmate-row"
-        *ngFor="let crewmate of crewmates"
-        (click)="openCrewmate(crewmate)">
-        <div class="crewmate-main">
-          <p class="crewmate-name">
-            <app-user-avatar
-              class="crewmate-avatar"
-              [resourceId]="crewmate.avatarResourceId"
-              [crewId]="crewId || null"
-              [fallbackInitial]="crewmate.username"
-              size="sm"
-              [alt]="crewmate.username + ' avatar'">
-            </app-user-avatar>
-            {{ crewmate.username }}
-            <span class="in-season-badge" *ngIf="crewmate.isInSeason">In season</span>
-            <span class="non-member-badge" *ngIf="crewmate.isPlaceholderMember">Placeholder</span>
-          </p>
-          <p class="crewmate-activity">{{ formatActivity(crewmate) }}</p>
-          <p class="crewmate-platform">{{ formatPlatform(crewmate.platformDisplay) }}</p>
-        </div>
-        <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+        class="export-btn"
+        (click)="exportCrewmateStates()">
+        Download crewmate states
       </button>
-    </div>
+    }
+
+    @if (canManagePlaceholders) {
+      <button
+        type="button"
+        class="export-btn"
+        (click)="openCreatePlaceholder()">
+        Add placeholder crewmate
+      </button>
+    }
+
+    @if (loading) {
+      <p class="state-text">Loading crewmates...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && crewmates.length === 0) {
+      <p class="state-text">No crewmates found.</p>
+    }
+
+    @if (!loading && crewmates.length > 0) {
+      <div class="crewmate-list">
+        @for (crewmate of crewmates; track crewmate) {
+          <button
+            type="button"
+            class="crewmate-row"
+            (click)="openCrewmate(crewmate)">
+            <div class="crewmate-main">
+              <p class="crewmate-name">
+                <app-user-avatar
+                  class="crewmate-avatar"
+                  [resourceId]="crewmate.avatarResourceId"
+                  [crewId]="crewId || null"
+                  [fallbackInitial]="crewmate.username"
+                  size="sm"
+                  [alt]="crewmate.username + ' avatar'">
+                </app-user-avatar>
+                {{ crewmate.username }}
+                @if (crewmate.isInSeason) {
+                  <span class="in-season-badge">In season</span>
+                }
+                @if (crewmate.isPlaceholderMember) {
+                  <span class="non-member-badge">Placeholder</span>
+                }
+              </p>
+              <p class="crewmate-activity">{{ formatActivity(crewmate) }}</p>
+              <p class="crewmate-platform">{{ formatPlatform(crewmate.platformDisplay) }}</p>
+            </div>
+            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
 
     <button type="button" class="kicked-link-btn" (click)="openKickedCrewmates()">
       Kicked crewmates

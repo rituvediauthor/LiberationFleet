@@ -1,5 +1,5 @@
 import { AfterViewChecked, Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -14,11 +14,10 @@ import {
 } from '../../../utils/notification-deep-link.util';
 
 @Component({
-  selector: 'app-fleet-rule-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, NotificationTargetDirective],
-  templateUrl: './fleet-rule-list.component.html',
-  styleUrl: './fleet-rule-list.component.css'
+    selector: 'app-fleet-rule-list',
+    imports: [PageLayoutComponent, NotificationTargetDirective],
+    templateUrl: './fleet-rule-list.component.html',
+    styleUrl: './fleet-rule-list.component.css'
 })
 export class FleetRuleListComponent implements OnInit, AfterViewChecked {
   rules: FleetRule[] = [];

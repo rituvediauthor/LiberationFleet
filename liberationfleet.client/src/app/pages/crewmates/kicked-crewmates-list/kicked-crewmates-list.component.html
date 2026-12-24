@@ -2,23 +2,33 @@
   <div class="kicked-crewmates-page">
     <p class="page-subtitle">Crewmates removed from the crew by approved kick proposals</p>
 
-    <p *ngIf="loading" class="state-text">Loading kicked crewmates...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && kickedCrewmates.length === 0" class="state-text">
-      No kicked crewmates.
-    </p>
+    @if (loading) {
+      <p class="state-text">Loading kicked crewmates...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && kickedCrewmates.length === 0) {
+      <p class="state-text">
+        No kicked crewmates.
+      </p>
+    }
 
-    <div class="kicked-list" *ngIf="!loading && kickedCrewmates.length > 0">
-      <article class="kicked-row" *ngFor="let crewmate of kickedCrewmates">
-        <p class="crewmate-name">{{ crewmate.username }}</p>
-        <button
-          type="button"
-          class="rejoin-btn"
-          [disabled]="actionUserId === crewmate.userId"
-          (click)="allowRejoin(crewmate, $event)">
-          Allow rejoin
-        </button>
-      </article>
-    </div>
+    @if (!loading && kickedCrewmates.length > 0) {
+      <div class="kicked-list">
+        @for (crewmate of kickedCrewmates; track crewmate) {
+          <article class="kicked-row">
+            <p class="crewmate-name">{{ crewmate.username }}</p>
+            <button
+              type="button"
+              class="rejoin-btn"
+              [disabled]="actionUserId === crewmate.userId"
+              (click)="allowRejoin(crewmate, $event)">
+              Allow rejoin
+            </button>
+          </article>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

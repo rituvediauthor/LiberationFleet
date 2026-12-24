@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -21,11 +21,10 @@ import { truncateNotificationPreview } from '../../../utils/notification-preview
 import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment.util';
 
 @Component({
-  selector: 'app-create-proposal',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent],
-  templateUrl: './create-proposal.component.html',
-  styleUrl: './create-proposal.component.css'
+    selector: 'app-create-proposal',
+    imports: [ReactiveFormsModule, PageLayoutComponent, ProposalAttachmentPickerComponent, AttachPermissionNoteComponent, MentionAutocompleteDirective, CharCounterComponent],
+    templateUrl: './create-proposal.component.html',
+    styleUrl: './create-proposal.component.css'
 })
 export class CreateProposalComponent implements OnInit {
   form!: FormGroup;

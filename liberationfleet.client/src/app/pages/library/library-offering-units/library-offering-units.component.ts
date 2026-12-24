@@ -12,11 +12,10 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { NavigationService } from '../../../services/navigation.service';
 
 @Component({
-  selector: 'app-library-offering-units',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryItemCardComponent],
-  templateUrl: './library-offering-units.component.html',
-  styleUrl: './library-offering-units.component.css'
+    selector: 'app-library-offering-units',
+    imports: [CommonModule, PageLayoutComponent, LibraryItemCardComponent],
+    templateUrl: './library-offering-units.component.html',
+    styleUrl: './library-offering-units.component.css'
 })
 export class LibraryOfferingUnitsComponent implements OnInit {
   backButton!: ActionBarButton;

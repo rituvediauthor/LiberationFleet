@@ -13,11 +13,10 @@ import { buildUpdateFleetRequest } from '../../../../utils/update-fleet-request.
 import { applyFleetSaveResult, saveFleetUpdate } from '../edit-fleet-save.util';
 
 @Component({
-  selector: 'app-edit-fleet-library',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './edit-fleet-library.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+    selector: 'app-edit-fleet-library',
+    imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './edit-fleet-library.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditFleetLibraryComponent implements OnInit {
   form!: FormGroup;

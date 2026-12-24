@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -10,11 +10,10 @@ import { JoinRequestListItem } from '../../models/crew.model';
 import { OutsideMenuCloseDirective } from '../../directives/outside-menu-close.directive';
 
 @Component({
-  selector: 'app-my-join-requests',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, OutsideMenuCloseDirective],
-  templateUrl: './my-join-requests.component.html',
-  styleUrl: './my-join-requests.component.css'
+    selector: 'app-my-join-requests',
+    imports: [PageLayoutComponent, OutsideMenuCloseDirective],
+    templateUrl: './my-join-requests.component.html',
+    styleUrl: './my-join-requests.component.css'
 })
 export class MyJoinRequestsComponent implements OnInit {
   backButton: ActionBarButton;

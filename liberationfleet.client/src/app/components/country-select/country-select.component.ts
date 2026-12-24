@@ -8,17 +8,16 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { COUNTRY_OPTIONS, CountryOption } from '../../constants/countries';
 import { isNativeApp } from '../../utils/app-platform.util';
 
 @Component({
-  selector: 'app-country-select',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './country-select.component.html',
-  styleUrl: './country-select.component.css'
+    selector: 'app-country-select',
+    imports: [FormsModule],
+    templateUrl: './country-select.component.html',
+    styleUrl: './country-select.component.css'
 })
 export class CountrySelectComponent {
   @Input() countryCode: string | null = null;

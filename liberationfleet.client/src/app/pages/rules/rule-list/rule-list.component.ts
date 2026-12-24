@@ -1,5 +1,5 @@
 import { AfterViewChecked, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -17,11 +17,10 @@ import {
 } from '../../../utils/notification-deep-link.util';
 
 @Component({
-  selector: 'app-rule-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, NotificationTargetDirective],
-  templateUrl: './rule-list.component.html',
-  styleUrl: './rule-list.component.css'
+    selector: 'app-rule-list',
+    imports: [PageLayoutComponent, NotificationTargetDirective],
+    templateUrl: './rule-list.component.html',
+    styleUrl: './rule-list.component.css'
 })
 export class RuleListComponent implements OnInit, OnDestroy, AfterViewChecked {
   rules: RuleListItem[] = [];

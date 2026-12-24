@@ -16,15 +16,14 @@ import {
 import { formatSurvivalThresholdMonth, parseSurvivalThresholdMonth } from '../../../utils/survival-threshold-month.util';
 
 @Component({
-  selector: 'app-manage-aid-history',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    PageLayoutComponent
-  ],
-  templateUrl: './manage-aid-history.component.html',
-  styleUrl: './manage-aid-history.component.css'
+    selector: 'app-manage-aid-history',
+    imports: [
+        CommonModule,
+        FormsModule,
+        PageLayoutComponent
+    ],
+    templateUrl: './manage-aid-history.component.html',
+    styleUrl: './manage-aid-history.component.css'
 })
 export class ManageAidHistoryComponent implements OnInit {
   profile: CrewmateProfile | null = null;

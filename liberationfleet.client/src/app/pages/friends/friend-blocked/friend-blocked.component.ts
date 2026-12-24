@@ -9,11 +9,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { BlockedUserListItem } from '../../../models/friend.model';
 
 @Component({
-  selector: 'app-friend-blocked',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './friend-blocked.component.html',
-  styleUrl: './friend-blocked.component.css'
+    selector: 'app-friend-blocked',
+    imports: [CommonModule, PageLayoutComponent],
+    templateUrl: './friend-blocked.component.html',
+    styleUrl: './friend-blocked.component.css'
 })
 export class FriendBlockedComponent implements OnInit {
   blockedUsers: BlockedUserListItem[] = [];

@@ -1,97 +1,100 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="isLoading ? null : createButton">
-  <app-hub-loading *ngIf="isLoading" variant="crew" label="Creating crew..."></app-hub-loading>
+  @if (isLoading) {
+    <app-hub-loading variant="crew" label="Creating crew..."></app-hub-loading>
+  }
 
-  <div class="form-container" *ngIf="!isLoading">
-    <div class="form-card">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div class="form-group">
-          <label for="name">Crew Name</label>
-          <input
-            id="name"
-            type="text"
-            formControlName="name"
-            class="form-input"
-            placeholder="Enter crew name"
-            [maxlength]="nameMaxLength"
-            [attr.aria-invalid]="isInvalid('name')"
-            [attr.aria-describedby]="isInvalid('name') ? 'name-error' : null">
-          <app-char-counter [current]="form.get('name')?.value?.length || 0" [max]="nameMaxLength"></app-char-counter>
-          <span id="name-error" class="error-text" role="alert" *ngIf="isInvalid('name')">
-            Crew name is required
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="maxSize">Crew Size</label>
-          <input
-            id="maxSize"
-            type="number"
-            formControlName="maxSize"
-            class="form-input"
-            min="2"
-            max="50"
-            step="1"
-            [attr.aria-invalid]="isInvalid('maxSize')"
-            [attr.aria-describedby]="isInvalid('maxSize') ? 'maxSize-error' : null">
-          <span id="maxSize-error" class="error-text" role="alert" *ngIf="isInvalid('maxSize')">
-            Size must be between 2 and 50
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="privacy">Privacy</label>
-          <select id="privacy" formControlName="privacy" class="form-input" aria-describedby="privacy-hint">
-            <option value="Public">Public</option>
-            <option value="Private">Private</option>
-            <option value="InviteOnly">Invite Only</option>
-            <option value="FleetMembersOnly">Fleet members only</option>
-          </select>
-          <span class="hint-text" id="privacy-hint">
-            Public appears in search. Private is findable only with the full join code. Invite Only cannot be searched — members must be invited. Fleet members only allows people already in your fleet (including No-Crew) to join.
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="scope">Location Type</label>
-          <select id="scope" formControlName="scope" class="form-input">
-            <option value="Online">Online</option>
-            <option value="Local">Local</option>
-          </select>
-        </div>
-
-        <ng-container *ngIf="isLocal">
+  @if (!isLoading) {
+    <div class="form-container">
+      <div class="form-card">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <div class="form-group">
-            <app-country-select
-              [countryCode]="form.get('countryCode')?.value"
-              (countryCodeChange)="onCountryCodeChange($event)"
-              [required]="true"
-              [allowClear]="false"
-              [showError]="isInvalid('countryCode')"
-              hint="Must match members' profile country for Local discovery.">
-            </app-country-select>
+            <label for="name">Crew Name</label>
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              class="form-input"
+              placeholder="Enter crew name"
+              [maxlength]="nameMaxLength"
+              [attr.aria-invalid]="isInvalid('name')"
+              [attr.aria-describedby]="isInvalid('name') ? 'name-error' : null">
+              <app-char-counter [current]="form.get('name')?.value?.length || 0" [max]="nameMaxLength"></app-char-counter>
+              @if (isInvalid('name')) {
+                <span id="name-error" class="error-text" role="alert">
+                  Crew name is required
+                </span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="maxSize">Crew Size</label>
+              <input
+                id="maxSize"
+                type="number"
+                formControlName="maxSize"
+                class="form-input"
+                min="2"
+                max="50"
+                step="1"
+                [attr.aria-invalid]="isInvalid('maxSize')"
+                [attr.aria-describedby]="isInvalid('maxSize') ? 'maxSize-error' : null">
+                @if (isInvalid('maxSize')) {
+                  <span id="maxSize-error" class="error-text" role="alert">
+                    Size must be between 2 and 50
+                  </span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="privacy">Privacy</label>
+                <select id="privacy" formControlName="privacy" class="form-input" aria-describedby="privacy-hint">
+                  <option value="Public">Public</option>
+                  <option value="Private">Private</option>
+                  <option value="InviteOnly">Invite Only</option>
+                  <option value="FleetMembersOnly">Fleet members only</option>
+                </select>
+                <span class="hint-text" id="privacy-hint">
+                  Public appears in search. Private is findable only with the full join code. Invite Only cannot be searched — members must be invited. Fleet members only allows people already in your fleet (including No-Crew) to join.
+                </span>
+              </div>
+              <div class="form-group">
+                <label for="scope">Location Type</label>
+                <select id="scope" formControlName="scope" class="form-input">
+                  <option value="Online">Online</option>
+                  <option value="Local">Local</option>
+                </select>
+              </div>
+              @if (isLocal) {
+                <div class="form-group">
+                  <app-country-select
+                    [countryCode]="form.get('countryCode')?.value"
+                    (countryCodeChange)="onCountryCodeChange($event)"
+                    [required]="true"
+                    [allowClear]="false"
+                    [showError]="isInvalid('countryCode')"
+                    hint="Must match members' profile country for Local discovery.">
+                  </app-country-select>
+                </div>
+                <div class="form-group">
+                  <app-zip-code-list-editor
+                    [zipCodes]="form.get('allowedZipCodes')?.value || []"
+                    (zipCodesChange)="onAllowedZipCodesChange($event)"
+                    [showError]="isInvalid('allowedZipCodes')"
+                    hint="People whose profile country and postal code match an entry in this list can find and join this Local crew.">
+                  </app-zip-code-list-editor>
+                </div>
+              }
+            </form>
           </div>
+        </div>
+      }
 
-          <div class="form-group">
-            <app-zip-code-list-editor
-              [zipCodes]="form.get('allowedZipCodes')?.value || []"
-              (zipCodesChange)="onAllowedZipCodesChange($event)"
-              [showError]="isInvalid('allowedZipCodes')"
-              hint="People whose profile country and postal code match an entry in this list can find and join this Local crew.">
-            </app-zip-code-list-editor>
-          </div>
-        </ng-container>
-      </form>
-    </div>
-  </div>
-
-  <app-confirm-dialog
-    [visible]="showLeaveConfirm"
-    title="Leave current crew?"
-    message="Creating a new crew will leave your current crew. You will become the organizer of the new crew."
-    confirmLabel="Create"
-    cancelLabel="Back"
-    (confirmed)="onLeaveConfirm()"
-    (cancelled)="onLeaveCancel()"
-    (dismissed)="onLeaveCancel()">
-  </app-confirm-dialog>
-</app-page-layout>
+      <app-confirm-dialog
+        [visible]="showLeaveConfirm"
+        title="Leave current crew?"
+        message="Creating a new crew will leave your current crew. You will become the organizer of the new crew."
+        confirmLabel="Create"
+        cancelLabel="Back"
+        (confirmed)="onLeaveConfirm()"
+        (cancelled)="onLeaveCancel()"
+        (dismissed)="onLeaveCancel()">
+      </app-confirm-dialog>
+    </app-page-layout>

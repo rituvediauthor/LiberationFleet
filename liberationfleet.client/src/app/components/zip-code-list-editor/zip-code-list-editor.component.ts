@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { isValidPostalCode, normalizePostalCode } from '../../constants/countries';
 
 @Component({
-  selector: 'app-zip-code-list-editor',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './zip-code-list-editor.component.html',
-  styleUrl: './zip-code-list-editor.component.css'
+    selector: 'app-zip-code-list-editor',
+    imports: [FormsModule],
+    templateUrl: './zip-code-list-editor.component.html',
+    styleUrl: './zip-code-list-editor.component.css'
 })
 export class ZipCodeListEditorComponent {
   @Input() zipCodes: string[] = [];

@@ -2,26 +2,35 @@
   <div class="gift-history-page">
     <p class="page-subtitle">People you have given gifts to</p>
 
-    <p *ngIf="loading" class="state-text">Loading gift history...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && recipients.length === 0" class="state-text">You have not given any gifts yet.</p>
+    @if (loading) {
+      <p class="state-text">Loading gift history...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && recipients.length === 0) {
+      <p class="state-text">You have not given any gifts yet.</p>
+    }
 
-    <div class="recipient-list" *ngIf="!loading && recipients.length > 0">
-      <button
-        type="button"
-        class="recipient-row"
-        *ngFor="let recipient of recipients"
-        (click)="openRecipient(recipient)">
-        <div class="recipient-main">
-          <p class="recipient-name">{{ recipient.recipientUsername }}</p>
-          <p class="recipient-total">
-            {{ recipient.giftCount }} {{ recipient.giftCount === 1 ? 'gift' : 'gifts' }}
-            · ${{ recipient.totalAmount }} total
-          </p>
-          <p class="recipient-meta">Last gift {{ recipient.lastGiftAt | date:'mediumDate' }}</p>
-        </div>
-        <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-      </button>
-    </div>
+    @if (!loading && recipients.length > 0) {
+      <div class="recipient-list">
+        @for (recipient of recipients; track recipient) {
+          <button
+            type="button"
+            class="recipient-row"
+            (click)="openRecipient(recipient)">
+            <div class="recipient-main">
+              <p class="recipient-name">{{ recipient.recipientUsername }}</p>
+              <p class="recipient-total">
+                {{ recipient.giftCount }} {{ recipient.giftCount === 1 ? 'gift' : 'gifts' }}
+                · ${{ recipient.totalAmount }} total
+              </p>
+              <p class="recipient-meta">Last gift {{ recipient.lastGiftAt | date:'mediumDate' }}</p>
+            </div>
+            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

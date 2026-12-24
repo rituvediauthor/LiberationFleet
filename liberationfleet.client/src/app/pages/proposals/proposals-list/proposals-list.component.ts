@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -47,11 +47,10 @@ const FLEET_KIND_OPTIONS: { value: string; label: string }[] = [
 ];
 
 @Component({
-  selector: 'app-proposals-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ContentBadgeComponent, NotificationTargetDirective],
-  templateUrl: './proposals-list.component.html',
-  styleUrl: './proposals-list.component.css'
+    selector: 'app-proposals-list',
+    imports: [PageLayoutComponent, ContentBadgeComponent, NotificationTargetDirective],
+    templateUrl: './proposals-list.component.html',
+    styleUrl: './proposals-list.component.css'
 })
 export class ProposalsListComponent implements OnInit, OnDestroy {
   status: ProposalStatus = 'Pending';

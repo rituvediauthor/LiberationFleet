@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -25,19 +25,17 @@ import { nonEmptyListValidator } from '../../../../utils/list-validators.util';
 import { applyFleetSaveResult, saveFleetUpdate } from '../edit-fleet-save.util';
 
 @Component({
-  selector: 'app-edit-fleet-general',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-edit-fleet-general',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     ProposalAttachmentPickerComponent,
     CharCounterComponent,
     CountrySelectComponent,
     ZipCodeListEditorComponent
-  ],
-  templateUrl: './edit-fleet-general.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+],
+    templateUrl: './edit-fleet-general.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditFleetGeneralComponent implements OnInit {
   form!: FormGroup;

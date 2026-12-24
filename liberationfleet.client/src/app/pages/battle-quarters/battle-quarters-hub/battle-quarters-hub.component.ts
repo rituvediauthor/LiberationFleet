@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
@@ -22,16 +22,14 @@ import {
 } from '../../../models/crew-dashboard-preview.model';
 
 @Component({
-  selector: 'app-battle-quarters-hub',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-battle-quarters-hub',
+    imports: [
     PageLayoutComponent,
     ContentBadgeComponent,
     CrewDashboardPreviewComponent
-  ],
-  templateUrl: './battle-quarters-hub.component.html',
-  styleUrl: './battle-quarters-hub.component.css'
+],
+    templateUrl: './battle-quarters-hub.component.html',
+    styleUrl: './battle-quarters-hub.component.css'
 })
 export class BattleQuartersHubComponent implements OnInit, OnDestroy {
   backButton!: ActionBarButton;

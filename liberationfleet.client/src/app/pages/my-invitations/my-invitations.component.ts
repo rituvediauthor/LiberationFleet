@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -25,11 +25,10 @@ export interface InvitationListItem {
 }
 
 @Component({
-  selector: 'app-my-invitations',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './my-invitations.component.html',
-  styleUrl: './my-invitations.component.css'
+    selector: 'app-my-invitations',
+    imports: [PageLayoutComponent],
+    templateUrl: './my-invitations.component.html',
+    styleUrl: './my-invitations.component.css'
 })
 export class MyInvitationsComponent implements OnInit {
   backButton: ActionBarButton;

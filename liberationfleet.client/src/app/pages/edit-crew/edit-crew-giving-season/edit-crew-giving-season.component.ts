@@ -15,11 +15,10 @@ import { buildUpdateCrewRequest } from '../../../utils/update-crew-request.util'
 import { applyCrewSaveResult, saveCrewUpdate } from '../edit-crew-save.util';
 
 @Component({
-  selector: 'app-edit-crew-giving-season',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, AccessibleDialogDirective],
-  templateUrl: './edit-crew-giving-season.component.html',
-  styleUrls: ['../entity-settings-panel.css', './edit-crew-giving-season.component.css']
+    selector: 'app-edit-crew-giving-season',
+    imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, AccessibleDialogDirective],
+    templateUrl: './edit-crew-giving-season.component.html',
+    styleUrls: ['../entity-settings-panel.css', './edit-crew-giving-season.component.css']
 })
 export class EditCrewGivingSeasonComponent implements OnInit {
   form!: FormGroup;

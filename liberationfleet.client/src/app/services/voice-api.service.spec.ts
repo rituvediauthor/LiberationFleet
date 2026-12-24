@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { VoiceApiService } from './voice-api.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('VoiceApiService', () => {
   let service: VoiceApiService;
@@ -8,9 +9,9 @@ describe('VoiceApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [VoiceApiService]
-    });
+    imports: [],
+    providers: [VoiceApiService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
     service = TestBed.inject(VoiceApiService);
     httpMock = TestBed.inject(HttpTestingController);
   });

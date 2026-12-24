@@ -1,15 +1,14 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Subscription } from 'rxjs';
 import { LibraryService } from '../../services/library.service';
 import { ToastService } from '../toast/toast.component';
 
 @Component({
-  selector: 'app-library-favorite-button',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './library-favorite-button.component.html',
-  styleUrl: './library-favorite-button.component.css'
+    selector: 'app-library-favorite-button',
+    imports: [],
+    templateUrl: './library-favorite-button.component.html',
+    styleUrl: './library-favorite-button.component.css'
 })
 export class LibraryFavoriteButtonComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) unitId = 0;

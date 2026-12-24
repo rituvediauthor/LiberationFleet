@@ -18,25 +18,34 @@
             spellcheck="false"
             placeholder="8-character code"
             (input)="onJoinCodeInput($event)">
-        </div>
-      </form>
+          </div>
+        </form>
 
-      <p class="search-status" *ngIf="lookingUp">Looking up crew...</p>
-      <p class="state-text error" *ngIf="!lookingUp && lookupMessage && !foundCrew">{{ lookupMessage }}</p>
+        @if (lookingUp) {
+          <p class="search-status">Looking up crew...</p>
+        }
+        @if (!lookingUp && lookupMessage && !foundCrew) {
+          <p class="state-text error">{{ lookupMessage }}</p>
+        }
 
-      <button
-        type="button"
-        class="result-item"
-        *ngIf="foundCrew"
-        [class.selected]="true"
-        (click)="selectFoundCrew()">
-        <span class="result-name">{{ foundCrew.crewName }}</span>
-        <span class="result-meta">
-          {{ foundCrew.memberCount }} members
-          <ng-container *ngIf="foundCrew.isOwnCrew"> · your crew</ng-container>
-          <ng-container *ngIf="foundCrew.alreadyInFleet"> · already in a fleet</ng-container>
-        </span>
-      </button>
+        @if (foundCrew) {
+          <button
+            type="button"
+            class="result-item"
+            [class.selected]="true"
+            (click)="selectFoundCrew()">
+            <span class="result-name">{{ foundCrew.crewName }}</span>
+            <span class="result-meta">
+              {{ foundCrew.memberCount }} members
+              @if (foundCrew.isOwnCrew) {
+                · your crew
+              }
+              @if (foundCrew.alreadyInFleet) {
+                · already in a fleet
+              }
+            </span>
+          </button>
+        }
+      </div>
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>

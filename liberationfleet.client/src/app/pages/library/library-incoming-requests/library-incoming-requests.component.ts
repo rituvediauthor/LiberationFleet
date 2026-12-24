@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -16,17 +16,15 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { LibraryRequestListItem, LibraryRequestMessage } from '../../../models/library.model';
 
 @Component({
-  selector: 'app-library-incoming-requests',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-library-incoming-requests',
+    imports: [
     PageLayoutComponent,
     LibraryItemCardComponent,
     ContentBadgeComponent,
     LibraryRequestMessagePreviewComponent
-  ],
-  templateUrl: './library-incoming-requests.component.html',
-  styleUrl: './library-incoming-requests.component.css'
+],
+    templateUrl: './library-incoming-requests.component.html',
+    styleUrl: './library-incoming-requests.component.css'
 })
 export class LibraryIncomingRequestsComponent implements OnInit {
   backButton!: ActionBarButton;

@@ -3,38 +3,46 @@
   [primaryButton]="detail && (detail.canComplete || detail.canEdit || canDismissDenied) ? primaryButton : null"
   [secondaryButton]="secondaryButton">
   <div class="request-detail-page">
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <ng-container *ngIf="!loading && detail">
+    @if (!loading && detail) {
       <div class="header-row">
-<span class="status-badge" [attr.data-status]="detail.status">{{ detail.status }}</span>
+        <span class="status-badge" [attr.data-status]="detail.status">{{ detail.status }}</span>
       </div>
-
-      <app-library-item-card *ngIf="cardItem" [item]="cardItem" [holderLabel]="holderLabel"></app-library-item-card>
-
-      <button
-        type="button"
-        class="link-btn"
-        *ngIf="detail.isPossessorView && detail.openRequestCountOnUnit > 1"
-        (click)="openActiveRequests()">
-        View all {{ detail.openRequestCountOnUnit }} active requests for this item
-      </button>
-
-      <div class="priority-panel" *ngIf="detail.isPossessorView && detail.requesterPriorityScore != null">
-        <p class="priority-score">Requester priority score: {{ detail.requesterPriorityScore }}</p>
-        <p class="priority-note highest" *ngIf="detail.hasHighestPriorityAmongOpenRequests">
-          This crewmate has highest priority
-        </p>
+      @if (cardItem) {
+        <app-library-item-card [item]="cardItem" [holderLabel]="holderLabel"></app-library-item-card>
+      }
+      @if (detail.isPossessorView && detail.openRequestCountOnUnit > 1) {
         <button
           type="button"
-          class="priority-note link-btn"
-          *ngIf="detail.hasHighestPriorityAmongOpenRequests === false && detail.higherPriorityRequestId"
-          (click)="openHigherPriorityRequest()">
-          Lower priority score than {{ detail.higherPriorityRequesterUsername }}
+          class="link-btn"
+          (click)="openActiveRequests()">
+          View all {{ detail.openRequestCountOnUnit }} active requests for this item
         </button>
-      </div>
-
+      }
+      @if (detail.isPossessorView && detail.requesterPriorityScore != null) {
+        <div class="priority-panel">
+          <p class="priority-score">Requester priority score: {{ detail.requesterPriorityScore }}</p>
+          @if (detail.hasHighestPriorityAmongOpenRequests) {
+            <p class="priority-note highest">
+              This crewmate has highest priority
+            </p>
+          }
+          @if (detail.hasHighestPriorityAmongOpenRequests === false && detail.higherPriorityRequestId) {
+            <button
+              type="button"
+              class="priority-note link-btn"
+              (click)="openHigherPriorityRequest()">
+              Lower priority score than {{ detail.higherPriorityRequesterUsername }}
+            </button>
+          }
+        </div>
+      }
       <form [formGroup]="form" class="request-form">
         <div class="form-group">
           <label for="purpose">Purpose</label>
@@ -46,53 +54,65 @@
             [maxlength]="purposeMaxLength"
             placeholder="Why is this item needed?"
             [attr.aria-invalid]="isInvalid('purpose')"
-            [attr.aria-describedby]="isInvalid('purpose') ? 'purpose-error' : null"></textarea>
+          [attr.aria-describedby]="isInvalid('purpose') ? 'purpose-error' : null"></textarea>
           <app-char-counter [current]="form.get('purpose')?.value?.length || 0" [max]="purposeMaxLength"></app-char-counter>
-          <span id="purpose-error" class="error-text" role="alert" *ngIf="isInvalid('purpose')">Purpose is required</span>
+          @if (isInvalid('purpose')) {
+            <span id="purpose-error" class="error-text" role="alert">Purpose is required</span>
+          }
         </div>
-
-        <div class="form-row" *ngIf="!isConsumable">
-          <div class="form-group">
-            <label for="neededByStart">Needed from</label>
-            <input
-              id="neededByStart"
-              class="form-input"
-              type="date"
-              formControlName="neededByStart"
-              [attr.aria-invalid]="isInvalid('neededByStart')"
-              [attr.aria-describedby]="isInvalid('neededByStart') ? 'neededByStart-error' : null" />
-            <span id="neededByStart-error" class="error-text" role="alert" *ngIf="isInvalid('neededByStart')">Start date is required</span>
-          </div>
-
-          <div class="form-group">
-            <label for="neededByEnd">Needed until</label>
-            <input
-              id="neededByEnd"
-              class="form-input"
-              type="date"
-              formControlName="neededByEnd"
-              [attr.aria-invalid]="isInvalid('neededByEnd')"
-              [attr.aria-describedby]="isInvalid('neededByEnd') ? 'neededByEnd-error' : null" />
-            <span id="neededByEnd-error" class="error-text" role="alert" *ngIf="isInvalid('neededByEnd')">End date is required</span>
-          </div>
-        </div>
-      </form>
-
-      <div class="possessor-actions" *ngIf="detail.isPossessorView">
-        <button type="button" class="deny-btn" *ngIf="detail.canDeny" [disabled]="isSubmitting" (click)="denyRequest()">
-          Deny
-        </button>
-        <button type="button" class="undeny-btn" *ngIf="detail.canUndeny" [disabled]="isSubmitting" (click)="undenyRequest()">
-          Restore to queue
-        </button>
+        @if (!isConsumable) {
+          <div class="form-row">
+            <div class="form-group">
+              <label for="neededByStart">Needed from</label>
+              <input
+                id="neededByStart"
+                class="form-input"
+                type="date"
+                formControlName="neededByStart"
+                [attr.aria-invalid]="isInvalid('neededByStart')"
+                [attr.aria-describedby]="isInvalid('neededByStart') ? 'neededByStart-error' : null" />
+                @if (isInvalid('neededByStart')) {
+                  <span id="neededByStart-error" class="error-text" role="alert">Start date is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label for="neededByEnd">Needed until</label>
+                <input
+                  id="neededByEnd"
+                  class="form-input"
+                  type="date"
+                  formControlName="neededByEnd"
+                  [attr.aria-invalid]="isInvalid('neededByEnd')"
+                  [attr.aria-describedby]="isInvalid('neededByEnd') ? 'neededByEnd-error' : null" />
+                  @if (isInvalid('neededByEnd')) {
+                    <span id="neededByEnd-error" class="error-text" role="alert">End date is required</span>
+                  }
+                </div>
+              </div>
+            }
+          </form>
+          @if (detail.isPossessorView) {
+            <div class="possessor-actions">
+              @if (detail.canDeny) {
+                <button type="button" class="deny-btn" [disabled]="isSubmitting" (click)="denyRequest()">
+                  Deny
+                </button>
+              }
+              @if (detail.canUndeny) {
+                <button type="button" class="undeny-btn" [disabled]="isSubmitting" (click)="undenyRequest()">
+                  Restore to queue
+                </button>
+              }
+            </div>
+          }
+          @if (canDeleteOpenRequest) {
+            <div class="requester-actions">
+              <button type="button" class="delete-request-btn" [disabled]="isSubmitting" (click)="cancelRequest()">
+                Delete request
+              </button>
+            </div>
+          }
+        }
       </div>
-
-      <div class="requester-actions" *ngIf="canDeleteOpenRequest">
-        <button type="button" class="delete-request-btn" [disabled]="isSubmitting" (click)="cancelRequest()">
-          Delete request
-        </button>
-      </div>
-    </ng-container>
-  </div>
-</app-page-layout>
+    </app-page-layout>
 

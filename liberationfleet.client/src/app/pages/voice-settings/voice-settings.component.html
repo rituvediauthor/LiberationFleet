@@ -2,25 +2,32 @@
   <div class="voice-settings-page">
     <p class="intro">Choose your default microphone and speaker for crew voice channels.</p>
 
-    <p *ngIf="loading" class="state-text">Loading devices...</p>
+    @if (loading) {
+      <p class="state-text">Loading devices...</p>
+    }
 
-    <div class="device-list" *ngIf="!loading">
-      <label class="device-field">
-        <span>Microphone</span>
-        <select [(ngModel)]="devicePreferences.inputDeviceId">
-          <option value="">System default</option>
-          <option *ngFor="let device of inputDevices" [value]="device.deviceId">{{ device.label || 'Microphone' }}</option>
-        </select>
-      </label>
-
-      <label class="device-field">
-        <span>Speaker</span>
-        <select [(ngModel)]="devicePreferences.outputDeviceId">
-          <option value="">System default</option>
-          <option *ngFor="let device of outputDevices" [value]="device.deviceId">{{ device.label || 'Speaker' }}</option>
-        </select>
-      </label>
-    </div>
+    @if (!loading) {
+      <div class="device-list">
+        <label class="device-field">
+          <span>Microphone</span>
+          <select [(ngModel)]="devicePreferences.inputDeviceId">
+            <option value="">System default</option>
+            @for (device of inputDevices; track device) {
+              <option [value]="device.deviceId">{{ device.label || 'Microphone' }}</option>
+            }
+          </select>
+        </label>
+        <label class="device-field">
+          <span>Speaker</span>
+          <select [(ngModel)]="devicePreferences.outputDeviceId">
+            <option value="">System default</option>
+            @for (device of outputDevices; track device) {
+              <option [value]="device.deviceId">{{ device.label || 'Speaker' }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
   </div>
 </app-page-layout>
 

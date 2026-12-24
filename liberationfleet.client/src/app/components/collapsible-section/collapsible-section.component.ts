@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 export type CollapsibleSectionVariant = 'default' | 'plain';
 
 @Component({
-  selector: 'app-collapsible-section',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './collapsible-section.component.html',
-  styleUrl: './collapsible-section.component.css'
+    selector: 'app-collapsible-section',
+    imports: [],
+    templateUrl: './collapsible-section.component.html',
+    styleUrl: './collapsible-section.component.css'
 })
 export class CollapsibleSectionComponent {
   @Input({ required: true }) title!: string;

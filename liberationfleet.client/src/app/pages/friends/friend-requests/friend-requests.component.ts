@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -12,11 +12,10 @@ import { formatLastActive } from '../../../models/crewmate.model';
 import { UserAvatarComponent } from '../../../components/user-avatar/user-avatar.component';
 
 @Component({
-  selector: 'app-friend-requests',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, UserAvatarComponent],
-  templateUrl: './friend-requests.component.html',
-  styleUrl: './friend-requests.component.css'
+    selector: 'app-friend-requests',
+    imports: [PageLayoutComponent, UserAvatarComponent],
+    templateUrl: './friend-requests.component.html',
+    styleUrl: './friend-requests.component.css'
 })
 export class FriendRequestsComponent implements OnInit, OnDestroy {
   requests: FriendRequestListItem[] = [];

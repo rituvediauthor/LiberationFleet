@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -8,11 +8,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { CrewmateProfile } from '../../../models/crewmate.model';
 
 @Component({
-  selector: 'app-manage-roles',
-  standalone: true,
-  imports: [CommonModule, RouterLink, PageLayoutComponent],
-  templateUrl: './manage-roles.component.html',
-  styleUrl: './manage-roles.component.css'
+    selector: 'app-manage-roles',
+    imports: [RouterLink, PageLayoutComponent],
+    templateUrl: './manage-roles.component.html',
+    styleUrl: './manage-roles.component.css'
 })
 export class ManageRolesComponent implements OnInit {
   profile: CrewmateProfile | null = null;

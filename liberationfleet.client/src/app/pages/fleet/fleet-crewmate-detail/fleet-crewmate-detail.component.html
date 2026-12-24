@@ -3,100 +3,118 @@
   [primaryButton]="primaryButton"
   [secondaryButton]="secondaryButton">
   <div class="crewmate-detail-page">
-    <p *ngIf="loading" class="state-text">Loading profile...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading profile...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <div class="profile-card" *ngIf="!loading && profile">
-      <app-crewmate-id-card
-        [username]="profile.username"
-        [avatarResourceId]="profile.avatarResourceId"
-        [crewId]="profile.homeCrewId"
-        [roles]="[]"
-        [membershipStatus]="null"
-        [priorityScore]="profile.priorityScore"
-        [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
-        [inNeedOfAid]="null"
-        [isSurvivalThresholdRecipient]="null"
-        [crewName]="null"
-        [fleetName]="fleetName"
-        [monsterCount]="profile.monsterCount ?? 0"
-        [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
-        [captiveWealth]="profile.captiveWealth ?? 0"
-        [showModerationMenu]="!profile.isSelf"
-        [isBlocked]="isBlocked || !profile.canSocialInteract"
-        (reportUser)="openReport('report')"
-        (blockUser)="openReport('block')">
-      </app-crewmate-id-card>
-
-      <app-collapsible-section title="Crewmate stats" [expanded]="true">
-        <div class="readonly-grid">
-          <div class="readonly-item">
-            <span class="readonly-label">Library of Things priority</span>
-            <span class="readonly-value">{{ profile.priorityScore }}</span>
+    @if (!loading && profile) {
+      <div class="profile-card">
+        <app-crewmate-id-card
+          [username]="profile.username"
+          [avatarResourceId]="profile.avatarResourceId"
+          [crewId]="profile.homeCrewId"
+          [roles]="[]"
+          [membershipStatus]="null"
+          [priorityScore]="profile.priorityScore"
+          [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
+          [inNeedOfAid]="null"
+          [isSurvivalThresholdRecipient]="null"
+          [crewName]="null"
+          [fleetName]="fleetName"
+          [monsterCount]="profile.monsterCount ?? 0"
+          [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
+          [captiveWealth]="profile.captiveWealth ?? 0"
+          [showModerationMenu]="!profile.isSelf"
+          [isBlocked]="isBlocked || !profile.canSocialInteract"
+          (reportUser)="openReport('report')"
+          (blockUser)="openReport('block')">
+        </app-crewmate-id-card>
+        <app-collapsible-section title="Crewmate stats" [expanded]="true">
+          <div class="readonly-grid">
+            <div class="readonly-item">
+              <span class="readonly-label">Library of Things priority</span>
+              <span class="readonly-value">{{ profile.priorityScore }}</span>
+            </div>
+            @if (profile.libraryPriorityTier) {
+              <div class="readonly-item">
+                <span class="readonly-label">Priority tier</span>
+                <span class="readonly-value">{{ profile.libraryPriorityTier }}</span>
+              </div>
+            }
+            <p class="hint-text priority-hint">
+              Used to rank Library of Things requests in their crew. Profile tier is the crewmate band (4–6). Tier 6 is the highest score band.
+            </p>
           </div>
-          <div class="readonly-item" *ngIf="profile.libraryPriorityTier">
-            <span class="readonly-label">Priority tier</span>
-            <span class="readonly-value">{{ profile.libraryPriorityTier }}</span>
+        </app-collapsible-section>
+        <app-collapsible-section title="Payment platforms">
+          @if (profile.paymentPlatforms.length === 0) {
+            <p class="empty-text">No payment platforms listed.</p>
+          }
+          @if (profile.paymentPlatforms.length > 0) {
+            <ul class="platform-list">
+              @for (platform of profile.paymentPlatforms; track platform) {
+                <li>
+                  <span class="platform-name">{{ platform.platformName }}</span>
+                  <span class="platform-handle">{{ platform.handle }}</span>
+                  @if (platform.handle) {
+                    <app-copy-text-button
+                      [value]="platform.handle"
+                      label="payment handle">
+                    </app-copy-text-button>
+                  }
+                  @if (platform.isPreferred) {
+                    <span class="preferred-badge">Preferred</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </app-collapsible-section>
+        @if (!profile.isSelf) {
+          <div class="moderation-actions">
+            <div class="block-section">
+              <button
+                type="button"
+                class="block-btn"
+                [disabled]="actionLoading"
+                (click)="openReport('report')">
+                Report user
+              </button>
+              @if (profile.canSocialInteract) {
+                <button
+                  type="button"
+                  class="block-btn"
+                  [disabled]="actionLoading || isBlocked"
+                  (click)="openReport('block')">
+                  {{ isBlocked ? 'Blocked' : 'Block user' }}
+                </button>
+              }
+              <p class="hint-text">
+                Blocking hides posts, comments, messages, and custom proposals between you, and sends your reason to the Liberation Fleet moderation team.
+              </p>
+            </div>
           </div>
-          <p class="hint-text priority-hint">
-            Used to rank Library of Things requests in their crew. Profile tier is the crewmate band (4–6). Tier 6 is the highest score band.
-          </p>
-        </div>
-      </app-collapsible-section>
-
-      <app-collapsible-section title="Payment platforms">
-        <p *ngIf="profile.paymentPlatforms.length === 0" class="empty-text">No payment platforms listed.</p>
-        <ul class="platform-list" *ngIf="profile.paymentPlatforms.length > 0">
-          <li *ngFor="let platform of profile.paymentPlatforms">
-            <span class="platform-name">{{ platform.platformName }}</span>
-            <span class="platform-handle">{{ platform.handle }}</span>
-            <app-copy-text-button
-              *ngIf="platform.handle"
-              [value]="platform.handle"
-              label="payment handle">
-            </app-copy-text-button>
-            <span class="preferred-badge" *ngIf="platform.isPreferred">Preferred</span>
-          </li>
-        </ul>
-      </app-collapsible-section>
-
-      <div class="moderation-actions" *ngIf="!profile.isSelf">
-        <div class="block-section">
-          <button
-            type="button"
-            class="block-btn"
-            [disabled]="actionLoading"
-            (click)="openReport('report')">
-            Report user
-          </button>
-          <button
-            *ngIf="profile.canSocialInteract"
-            type="button"
-            class="block-btn"
-            [disabled]="actionLoading || isBlocked"
-            (click)="openReport('block')">
-            {{ isBlocked ? 'Blocked' : 'Block user' }}
-          </button>
-          <p class="hint-text">
-            Blocking hides posts, comments, messages, and custom proposals between you, and sends your reason to the Liberation Fleet moderation team.
-          </p>
-        </div>
+        }
       </div>
-    </div>
+    }
   </div>
 </app-page-layout>
 
-<app-report-content-dialog
-  *ngIf="profile"
-  [visible]="showReportDialog"
-  [mode]="reportMode"
-  targetType="UserProfile"
-  [targetResourceId]="userId"
-  [allowBlock]="!isBlocked && profile.canSocialInteract"
-  [fleetId]="fleetId || null"
-  [evidenceTitle]="profile.username"
-  [evidenceText]="'Profile report for ' + profile.username"
-  [evidenceAuthorUsername]="profile.username"
-  (dismissed)="showReportDialog = false"
-  (submitted)="onReportSubmitted($event)">
-</app-report-content-dialog>
+@if (profile) {
+  <app-report-content-dialog
+    [visible]="showReportDialog"
+    [mode]="reportMode"
+    targetType="UserProfile"
+    [targetResourceId]="userId"
+    [allowBlock]="!isBlocked && profile.canSocialInteract"
+    [fleetId]="fleetId || null"
+    [evidenceTitle]="profile.username"
+    [evidenceText]="'Profile report for ' + profile.username"
+    [evidenceAuthorUsername]="profile.username"
+    (dismissed)="showReportDialog = false"
+    (submitted)="onReportSubmitted($event)">
+  </app-report-content-dialog>
+}

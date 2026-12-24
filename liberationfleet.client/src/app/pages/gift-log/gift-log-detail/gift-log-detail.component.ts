@@ -49,29 +49,28 @@ import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-clos
 import { ReportContentDialogComponent } from '../../../components/report-content-dialog/report-content-dialog.component';
 
 @Component({
-  selector: 'app-gift-log-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    AuthorIdentityComponent,
-    ForumEngagementBarComponent,
-    ForumCommentLikeComponent,
-    ContentLikersDialogComponent,
-    CharCounterComponent,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    LocationHeaderComponent,
-    NotificationTargetDirective,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective,
-    ReportContentDialogComponent
-  ],
-  templateUrl: './gift-log-detail.component.html',
-  styleUrl: './gift-log-detail.component.css'
+    selector: 'app-gift-log-detail',
+    imports: [
+        CommonModule,
+        FormsModule,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        AuthorIdentityComponent,
+        ForumEngagementBarComponent,
+        ForumCommentLikeComponent,
+        ContentLikersDialogComponent,
+        CharCounterComponent,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        LocationHeaderComponent,
+        NotificationTargetDirective,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective,
+        ReportContentDialogComponent
+    ],
+    templateUrl: './gift-log-detail.component.html',
+    styleUrl: './gift-log-detail.component.css'
 })
 export class GiftLogDetailComponent implements OnInit, OnDestroy {
   @ViewChild('detailScroll') detailScroll?: ElementRef<HTMLElement>;

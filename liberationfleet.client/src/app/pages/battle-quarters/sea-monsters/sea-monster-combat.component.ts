@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -17,70 +17,91 @@ import { CrewmatePaymentPlatform } from '../../../models/crewmate.model';
 import { SeaMonsterCombatNavState } from './sea-monster-search.component';
 
 @Component({
-  selector: 'app-sea-monster-combat',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, CopyTextButtonComponent, MonsterMeterComponent],
-  template: `
+    selector: 'app-sea-monster-combat',
+    imports: [FormsModule, PageLayoutComponent, CopyTextButtonComponent, MonsterMeterComponent],
+    template: `
     <app-page-layout
       [showFallibleFooter]="false"
       [backButton]="backButton"
       [primaryButton]="attackButton"
       [parentTab]="treasure ? 'crew' : null"
       [locationHeader]="treasure ? 'Voyage to Treasure' : null">
-      <div class="combat-page" *ngIf="!loading && monster">
-        <p *ngIf="monster.combatantDisplayName" class="combatant">{{ monster.combatantDisplayName }}</p>
-        <h1 class="monster-title">{{ monster.name }}</h1>
-        <p *ngIf="monster.description" class="description">{{ monster.description }}</p>
-        <p *ngIf="monster.isEmergency" class="emergency-tag">Emergency {{ treasure ? 'treasure map' : 'monster' }}</p>
-
-        <app-monster-meter
-          [needed]="monster.amountNeeded"
-          [remaining]="monster.amountRemaining"
-          [kind]="monster.kind"
-          [announce]="true">
-        </app-monster-meter>
-
-        <p class="loot-line" *ngIf="lootLine">{{ lootLine }}</p>
-
-        <label class="field">
-          <span>{{ treasure ? 'Voyage' : 'Attack' }} amount ($)</span>
-          <input type="text" inputmode="decimal" [(ngModel)]="amount" name="amount" [disabled]="attacking" />
-          <span class="hint">The amount of money you sent to this crewmate</span>
-        </label>
-
-        <div class="platforms" *ngIf="!isSelfMonster">
-          <p class="platforms-title">Recipient payment platforms</p>
-          <div class="platform-row" *ngFor="let p of recipientPlatforms">
-            <span class="platform-name">{{ p.platformName }}</span>
-            <span class="platform-handle">{{ p.handle || '—' }}</span>
-            <app-copy-text-button
-              *ngIf="p.handle"
-              [value]="p.handle"
-              label="payment handle">
-            </app-copy-text-button>
-          </div>
-          <p *ngIf="!recipientPlatforms.length" class="hint">No payment handles shared for this crewmate.</p>
-
-          <label class="field" *ngIf="recipientPlatforms.length">
-            <span>Platform used for this {{ treasure ? 'voyage' : 'attack' }}</span>
-            <select [(ngModel)]="platformId" name="platformId" [disabled]="attacking">
-              <option [ngValue]="''">Select platform</option>
-              <option *ngFor="let p of recipientPlatforms" [ngValue]="p.platformId">{{ p.platformName }}</option>
-            </select>
+      @if (!loading && monster) {
+        <div class="combat-page">
+          @if (monster.combatantDisplayName) {
+            <p class="combatant">{{ monster.combatantDisplayName }}</p>
+          }
+          <h1 class="monster-title">{{ monster.name }}</h1>
+          @if (monster.description) {
+            <p class="description">{{ monster.description }}</p>
+          }
+          @if (monster.isEmergency) {
+            <p class="emergency-tag">Emergency {{ treasure ? 'treasure map' : 'monster' }}</p>
+          }
+          <app-monster-meter
+            [needed]="monster.amountNeeded"
+            [remaining]="monster.amountRemaining"
+            [kind]="monster.kind"
+            [announce]="true">
+          </app-monster-meter>
+          @if (lootLine) {
+            <p class="loot-line">{{ lootLine }}</p>
+          }
+          <label class="field">
+            <span>{{ treasure ? 'Voyage' : 'Attack' }} amount ($)</span>
+            <input type="text" inputmode="decimal" [(ngModel)]="amount" name="amount" [disabled]="attacking" />
+            <span class="hint">The amount of money you sent to this crewmate</span>
           </label>
+          @if (!isSelfMonster) {
+            <div class="platforms">
+              <p class="platforms-title">Recipient payment platforms</p>
+              @for (p of recipientPlatforms; track p) {
+                <div class="platform-row">
+                  <span class="platform-name">{{ p.platformName }}</span>
+                  <span class="platform-handle">{{ p.handle || '—' }}</span>
+                  @if (p.handle) {
+                    <app-copy-text-button
+                      [value]="p.handle"
+                      label="payment handle">
+                    </app-copy-text-button>
+                  }
+                </div>
+              }
+              @if (!recipientPlatforms.length) {
+                <p class="hint">No payment handles shared for this crewmate.</p>
+              }
+              @if (recipientPlatforms.length) {
+                <label class="field">
+                  <span>Platform used for this {{ treasure ? 'voyage' : 'attack' }}</span>
+                  <select [(ngModel)]="platformId" name="platformId" [disabled]="attacking">
+                    <option [ngValue]="''">Select platform</option>
+                    @for (p of recipientPlatforms; track p) {
+                      <option [ngValue]="p.platformId">{{ p.platformName }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            </div>
+          }
+          @if (isSelfMonster) {
+            <p class="hint">
+              Recording progress on your own {{ treasure ? 'treasure map' : 'monster' }}. This appears in the battle log but does not count as a crew contribution.
+            </p>
+          }
+          @if (error) {
+            <p class="state-text error">{{ error }}</p>
+          }
         </div>
-
-        <p *ngIf="isSelfMonster" class="hint">
-          Recording progress on your own {{ treasure ? 'treasure map' : 'monster' }}. This appears in the battle log but does not count as a crew contribution.
-        </p>
-
-        <p *ngIf="error" class="state-text error">{{ error }}</p>
-      </div>
-      <p *ngIf="loading" class="state-text">Loading target…</p>
-      <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+      }
+      @if (loading) {
+        <p class="state-text">Loading target…</p>
+      }
+      @if (!loading && loadError) {
+        <p class="state-text error">{{ loadError }}</p>
+      }
     </app-page-layout>
-  `,
-  styleUrls: ['./sea-monster-combat.component.css']
+    `,
+    styleUrls: ['./sea-monster-combat.component.css']
 })
 export class SeaMonsterCombatComponent implements OnInit {
   loading = true;

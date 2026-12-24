@@ -1,50 +1,52 @@
-<div
-  class="form-keyboard-accessory"
-  *ngIf="visible"
-  role="group"
-  aria-label="Keyboard field editor">
-  <div class="accessory-field">
-    <textarea
-      *ngIf="multiline; else singleLine"
-      class="accessory-input accessory-textarea"
-      [ngModel]="draft"
-      (ngModelChange)="onDraftChange($event)"
-      rows="2"
-      enterkeyhint="enter"
-      [attr.maxlength]="maxLength > 0 ? maxLength : null"
-      [attr.minlength]="minLength > 0 ? minLength : null"
-      [attr.required]="required ? '' : null"
-      [attr.inputmode]="inputMode"
-      aria-label="Edit field value"></textarea>
-    <ng-template #singleLine>
-      <input
-        [type]="inputType"
-        class="accessory-input"
-        [ngModel]="draft"
-        (ngModelChange)="onDraftChange($event)"
-        enterkeyhint="done"
-        [attr.maxlength]="maxLength > 0 ? maxLength : null"
-        [attr.minlength]="minLength > 0 ? minLength : null"
-        [attr.required]="required ? '' : null"
-        [attr.pattern]="pattern"
-        [attr.inputmode]="inputMode"
-        [attr.autocapitalize]="inputType === 'password' ? 'off' : null"
-        [attr.autocomplete]="inputType === 'password' ? 'current-password' : null"
-        [attr.spellcheck]="inputType === 'password' ? false : null"
-        aria-label="Edit field value"
-        (keydown.enter)="$event.preventDefault(); done()" />
-    </ng-template>
-    <app-char-counter
-      *ngIf="showCharCounter"
-      [current]="draftLength"
-      [max]="maxLength">
-    </app-char-counter>
-  </div>
-  <button
-    type="button"
-    class="accessory-done"
-    (click)="done()"
-    aria-label="Done editing this field">
-    <i class="fa-solid fa-check" aria-hidden="true"></i>
-  </button>
-</div>
+@if (visible) {
+  <div
+    class="form-keyboard-accessory"
+    role="group"
+    aria-label="Keyboard field editor">
+    <div class="accessory-field">
+      @if (multiline) {
+        <textarea
+          class="accessory-input accessory-textarea"
+          [ngModel]="draft"
+          (ngModelChange)="onDraftChange($event)"
+          rows="2"
+          enterkeyhint="enter"
+          [attr.maxlength]="maxLength > 0 ? maxLength : null"
+          [attr.minlength]="minLength > 0 ? minLength : null"
+          [attr.required]="required ? '' : null"
+          [attr.inputmode]="inputMode"
+        aria-label="Edit field value"></textarea>
+      } @else {
+        <input
+          [type]="inputType"
+          class="accessory-input"
+          [ngModel]="draft"
+          (ngModelChange)="onDraftChange($event)"
+          enterkeyhint="done"
+          [attr.maxlength]="maxLength > 0 ? maxLength : null"
+          [attr.minlength]="minLength > 0 ? minLength : null"
+          [attr.required]="required ? '' : null"
+          [attr.pattern]="pattern"
+          [attr.inputmode]="inputMode"
+          [attr.autocapitalize]="inputType === 'password' ? 'off' : null"
+          [attr.autocomplete]="inputType === 'password' ? 'current-password' : null"
+          [attr.spellcheck]="inputType === 'password' ? false : null"
+          aria-label="Edit field value"
+          (keydown.enter)="$event.preventDefault(); done()" />
+        }
+        @if (showCharCounter) {
+          <app-char-counter
+            [current]="draftLength"
+            [max]="maxLength">
+          </app-char-counter>
+        }
+      </div>
+      <button
+        type="button"
+        class="accessory-done"
+        (click)="done()"
+        aria-label="Done editing this field">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+      </button>
+    </div>
+  }

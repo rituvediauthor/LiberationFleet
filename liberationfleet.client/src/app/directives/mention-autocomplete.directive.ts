@@ -11,23 +11,19 @@ import {
   inject
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subject, catchError, debounceTime, of, switchMap, takeUntil } from 'rxjs';
 import { CrewmateService } from '../services/crewmate.service';
 import {
   MentionCandidate,
-  buildMentionBackdropHtml,
+  MentionScope,
   collectMentionedUserIds,
   insertMention,
   resolveActiveMentionQuery
 } from '../utils/mention.util';
 import { beginMentionSelection, isMentionSelectionPending } from '../utils/mention-focus.util';
-import { isAppleMobileBrowser, isNativeIos } from '../utils/app-platform.util';
 
-const IOS_TEXTAREA_INSET_PX = 3;
-
-function isAppleTouchWebKit(): boolean {
-  return isNativeIos() || isAppleMobileBrowser();
-}
+const FLEET_ROSTER_LIMIT = 200;
 
 @Directive({
   selector: 'textarea[appMentionAutocomplete]',
@@ -35,15 +31,17 @@ function isAppleTouchWebKit(): boolean {
 })
 export class MentionAutocompleteDirective implements OnInit, OnDestroy {
   @Input() mentionedUserIds: number[] = [];
+  /** Defaults to fleet on /app/fleet routes, otherwise crew. */
+  @Input() mentionScope: MentionScope | null = null;
   @Output() mentionedUserIdsChange = new EventEmitter<number[]>();
 
   private host = inject(ElementRef<HTMLTextAreaElement>);
   private renderer = inject(Renderer2);
+  private router = inject(Router);
   private crewmateService = inject(CrewmateService);
   private ngControl = inject(NgControl, { optional: true, self: true });
 
   private dropdown: HTMLElement | null = null;
-  private backdrop: HTMLElement | null = null;
   private candidates: MentionCandidate[] = [];
   private selectedIndex = 0;
   private mentionQueryActive = false;
@@ -53,43 +51,22 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private repositionDropdown = () => this.updateDropdownPosition();
   private keydownListener: (() => void) | null = null;
-  private scrollListener: (() => void) | null = null;
   private selectionChangeListener: (() => void) | null = null;
-  private resizeObserver: ResizeObserver | null = null;
-  private classObserver: MutationObserver | null = null;
   private mentionProbeTimer: ReturnType<typeof setTimeout> | null = null;
   private blurHideTimer: ReturnType<typeof setTimeout> | null = null;
   private selectingCandidate = false;
 
   ngOnInit() {
-    this.setupComposerHighlight();
+    // Pages detect the focused composer by this class (keyboard / viewport handling).
+    this.renderer.addClass(this.host.nativeElement, 'mention-composer-input');
 
-    this.crewmateService.getCrewmates().subscribe({
-      next: response => {
-        if (!response.success) {
-          return;
-        }
-
-        this.usernameToId = new Map(
-          (response.items ?? [])
-            .filter(item => !item.isSelf)
-            .map(item => [item.username.toLowerCase(), item.userId])
-        );
-        this.syncMentionedUserIds();
-        this.updateBackdrop();
-
-        // Crewmate list can land after the first `@` on slow mobile networks.
-        if (this.mentionQueryActive) {
-          this.refreshMentionCandidates(this.lastQuery);
-        }
-      }
-    });
+    this.loadRoster();
 
     this.search$
       .pipe(
         debounceTime(150),
         switchMap(query =>
-          this.crewmateService.searchForMention(query).pipe(
+          this.crewmateService.searchForMention(query, this.scope).pipe(
             // Keep the stream alive — a single 4xx/5xx must not disable @mentions for the session.
             catchError(() => of({ success: false, message: '', items: [] as MentionCandidate[] }))
           )
@@ -137,14 +114,8 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.keydownListener?.();
     this.keydownListener = null;
-    this.scrollListener?.();
-    this.scrollListener = null;
     this.selectionChangeListener?.();
     this.selectionChangeListener = null;
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
-    this.classObserver?.disconnect();
-    this.classObserver = null;
     if (this.mentionProbeTimer != null) {
       clearTimeout(this.mentionProbeTimer);
       this.mentionProbeTimer = null;
@@ -229,118 +200,45 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
     }
   }
 
-  private setupComposerHighlight() {
-    const textarea = this.host.nativeElement;
-    const parent = textarea.parentElement;
-    if (!parent || parent.classList.contains('mention-composer-shell')) {
-      return;
+  private get scope(): MentionScope {
+    if (this.mentionScope) {
+      return this.mentionScope;
     }
-
-    const shell = this.renderer.createElement('div');
-    this.renderer.addClass(shell, 'mention-composer-shell');
-
-    this.backdrop = this.renderer.createElement('div');
-    this.renderer.addClass(this.backdrop, 'mention-composer-backdrop');
-    this.renderer.setAttribute(this.backdrop, 'aria-hidden', 'true');
-
-    this.renderer.insertBefore(parent, shell, textarea);
-    this.renderer.appendChild(shell, this.backdrop);
-    this.renderer.appendChild(shell, textarea);
-    this.renderer.addClass(textarea, 'mention-composer-input');
-
-    this.syncBackdropStyles();
-    this.updateBackdrop();
-
-    this.scrollListener = this.renderer.listen(textarea, 'scroll', () => {
-      if (!this.backdrop) {
-        return;
-      }
-      this.backdrop.scrollTop = textarea.scrollTop;
-      this.backdrop.scrollLeft = textarea.scrollLeft;
-    });
-
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => this.syncBackdropStyles());
-      this.resizeObserver.observe(textarea);
-    }
-
-    if (typeof MutationObserver !== 'undefined') {
-      this.classObserver = new MutationObserver(() => this.syncBackdropStyles());
-      this.classObserver.observe(textarea, { attributes: true, attributeFilter: ['class', 'style'] });
-    }
+    return this.router.url.startsWith('/app/fleet') ? 'fleet' : 'crew';
   }
 
-  private syncBackdropStyles() {
-    if (!this.backdrop) {
-      return;
-    }
+  private loadRoster() {
+    const roster$ = this.scope === 'fleet'
+      ? this.crewmateService.searchForMention('', 'fleet', FLEET_ROSTER_LIMIT)
+      : this.crewmateService.getCrewmates();
 
-    const textarea = this.host.nativeElement;
-    const styles = getComputedStyle(textarea);
-    const props = [
-      'font',
-      'fontSize',
-      'fontFamily',
-      'fontWeight',
-      'fontStyle',
-      'lineHeight',
-      'padding',
-      'paddingTop',
-      'paddingRight',
-      'paddingBottom',
-      'paddingLeft',
-      'borderWidth',
-      'borderStyle',
-      'letterSpacing',
-      'wordSpacing',
-      'textIndent',
-      'boxSizing',
-      'borderRadius',
-      'whiteSpace',
-      'overflow',
-      'overflowX',
-      'overflowY',
-      'textOverflow',
-      'wordBreak',
-      'overflowWrap'
-    ] as const;
+    roster$.subscribe({
+      next: response => {
+        if (!response.success) {
+          return;
+        }
 
-    props.forEach(prop => {
-      this.renderer.setStyle(this.backdrop, prop, styles[prop]);
+        const entries: [string, number][] = (response.items ?? [])
+          .filter(item => !('isSelf' in item && item.isSelf))
+          .map(item => [item.username.toLowerCase(), item.userId]);
+        this.usernameToId = new Map(entries);
+        this.syncMentionedUserIds();
+
+        // Roster can land after the first `@` on slow mobile networks.
+        if (this.mentionQueryActive) {
+          this.refreshMentionCandidates(this.lastQuery);
+        }
+      }
     });
-    if (isAppleTouchWebKit()) {
-      // iOS WebKit insets textarea text 3px per side beyond its CSS padding; match it so
-      // mention tints sit under the right glyphs.
-      const left = parseFloat(styles.paddingLeft) || 0;
-      const right = parseFloat(styles.paddingRight) || 0;
-      this.renderer.setStyle(this.backdrop, 'paddingLeft', `${left + IOS_TEXTAREA_INSET_PX}px`);
-      this.renderer.setStyle(this.backdrop, 'paddingRight', `${right + IOS_TEXTAREA_INSET_PX}px`);
-    }
-    // Keep border transparent so only the textarea chrome shows, but widths must match.
-    this.renderer.setStyle(this.backdrop, 'borderColor', 'transparent');
-    this.renderer.setStyle(this.backdrop, 'background', 'transparent');
-
-    this.backdrop.scrollTop = textarea.scrollTop;
-    this.backdrop.scrollLeft = textarea.scrollLeft;
   }
 
   private syncComposerFromValue(value: string) {
-    this.updateBackdrop(value);
     this.syncMentionedUserIds(value);
 
     if (!value) {
       this.mentionQueryActive = false;
       this.hideDropdown();
     }
-  }
-
-  private updateBackdrop(value = this.host.nativeElement.value) {
-    if (!this.backdrop) {
-      return;
-    }
-
-    const knownUsernames = new Set(this.usernameToId.keys());
-    this.backdrop.innerHTML = buildMentionBackdropHtml(value, knownUsernames);
   }
 
   private handleKeyDown(event: KeyboardEvent) {
@@ -515,7 +413,6 @@ export class MentionAutocompleteDirective implements OnInit, OnDestroy {
 
     const textarea = this.host.nativeElement;
     const anchor =
-      (textarea.closest('.mention-composer-shell') as HTMLElement | null) ??
       (textarea.closest('.composer') as HTMLElement | null) ??
       textarea;
     const rect = anchor.getBoundingClientRect();

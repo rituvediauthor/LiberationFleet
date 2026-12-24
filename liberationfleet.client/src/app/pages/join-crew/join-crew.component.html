@@ -1,141 +1,160 @@
 <app-page-layout [backButton]="backButton" [primaryButton]="isSubmitting ? null : primaryButton">
-  <app-hub-loading *ngIf="isSubmitting" variant="crew" label="Submitting join request..."></app-hub-loading>
+  @if (isSubmitting) {
+    <app-hub-loading variant="crew" label="Submitting join request..."></app-hub-loading>
+  }
 
-  <div class="form-container" *ngIf="!isSubmitting">
-    <div class="form-card">
-      <ng-container *ngIf="joinStep === 'select'">
-        <p class="intro-text">
-          Review a crew's public rules and request to join. You can apply to multiple crews; you'll join the first one that approves you.
-          <a routerLink="/app/crew/invitations" class="inline-link">View your invitations</a>
-          ·
-          <a routerLink="/app/crew/join-requests" class="inline-link">View your pending requests</a>
-        </p>
-
-        <form [formGroup]="form">
-          <div class="form-group" role="radiogroup" aria-labelledby="join-mode-label">
-            <span class="group-label" id="join-mode-label">How would you like to join?</span>
-            <label class="radio-option">
-              <input type="radio" formControlName="mode" value="find">
-              Find a crew
-            </label>
-            <label class="radio-option">
-              <input type="radio" formControlName="mode" value="code">
-              Join with code
-            </label>
+  @if (!isSubmitting) {
+    <div class="form-container">
+      <div class="form-card">
+        @if (joinStep === 'select') {
+          <p class="intro-text">
+            Review a crew's public rules and request to join. You can apply to multiple crews; you'll join the first one that approves you.
+            <a routerLink="/app/crew/invitations" class="inline-link">View your invitations</a>
+            ·
+            <a routerLink="/app/crew/join-requests" class="inline-link">View your pending requests</a>
+          </p>
+          <form [formGroup]="form">
+            <div class="form-group" role="radiogroup" aria-labelledby="join-mode-label">
+              <span class="group-label" id="join-mode-label">How would you like to join?</span>
+              <label class="radio-option">
+                <input type="radio" formControlName="mode" value="find">
+                Find a crew
+              </label>
+              <label class="radio-option">
+                <input type="radio" formControlName="mode" value="code">
+                Join with code
+              </label>
+            </div>
+            @if (!isFindMode) {
+              <div class="form-group">
+                <label for="joinCode">Join code</label>
+                <input
+                  id="joinCode"
+                  type="text"
+                  formControlName="joinCode"
+                  class="form-input join-code-input"
+                  [attr.maxlength]="joinCodeLength"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  placeholder="8-character code"
+                  aria-describedby="joinCode-hint"
+                  [attr.aria-invalid]="isInvalid('joinCode')"
+                  (input)="onJoinCodeInput($event)">
+                  <span class="hint-text" id="joinCode-hint">Enter the join code shown on your crew's home page.</span>
+                  @if (isInvalid('joinCode')) {
+                    <span class="error-text" role="alert">Enter a valid {{ joinCodeLength }}-character join code.</span>
+                  }
+                </div>
+              }
+              @if (isFindMode) {
+                <div class="form-group">
+                  <label for="scope">Search Type</label>
+                  <select id="scope" formControlName="scope" class="form-input">
+                    <option value="Local">Local</option>
+                    <option value="Online">Online</option>
+                  </select>
+                </div>
+                @if (isLocal) {
+                  <div class="form-group">
+                    <app-country-select
+                      [countryCode]="form.get('countryCode')?.value"
+                      (countryCodeChange)="onCountryCodeChange($event)"
+                      [required]="true"
+                      hint="Saved encrypted to your profile and used to find Local crews near you.">
+                    </app-country-select>
+                  </div>
+                }
+                @if (isLocal) {
+                  <div class="form-group">
+                    <label for="zipCode">Postal code</label>
+                    <input
+                      id="zipCode"
+                      type="text"
+                      formControlName="zipCode"
+                      class="form-input"
+                      maxlength="20"
+                      autocomplete="postal-code"
+                      placeholder="Your postal code">
+                      <span class="hint-text">Encrypted on your device. Others cannot find you by postal code.</span>
+                      @if (locationError) {
+                        <span class="error-text" role="alert">{{ locationError }}</span>
+                      }
+                    </div>
+                  }
+                  @if (isSearching) {
+                    <div class="search-status" role="status">Searching...</div>
+                  }
+                  @if (hasSearched && !isSearching) {
+                    <div class="results-section">
+                      <p class="results-summary" role="status">{{ searchMessage }} ({{ totalCount }} total)</p>
+                      @if (searchResults.length > 0) {
+                        <ul class="results-list">
+                          @for (crew of searchResults; track crew) {
+                            <li>
+                              <button
+                                type="button"
+                                class="result-item"
+                                [class.selected]="selectedCrew?.id === crew.id"
+                                [attr.aria-pressed]="selectedCrew?.id === crew.id"
+                                (click)="selectCrew(crew)">
+                                <span class="result-name">{{ crew.name }}</span>
+                                <span class="result-meta">
+                                  {{ crew.memberCount }}/{{ crew.maxSize }} members · {{ crew.scope }}
+                                </span>
+                              </button>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (totalPages > 1) {
+                        <div class="pagination">
+                          <button type="button" class="page-btn" [disabled]="currentPage <= 1" (click)="goToPage(currentPage - 1)">Previous</button>
+                          <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                          <button type="button" class="page-btn" [disabled]="currentPage >= totalPages" (click)="goToPage(currentPage + 1)">Next</button>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+              </form>
+            }
+            @if (joinStep === 'rules') {
+              <p class="intro-text">Accept each public rule below before requesting to join this crew.</p>
+              @if (isLoadingRules) {
+                <p class="search-status">Loading rules...</p>
+              }
+              @if (rulesError) {
+                <p class="state-text error">{{ rulesError }}</p>
+              }
+              @if (!isLoadingRules && publicRules.length === 0) {
+                <p class="state-text">
+                  This crew has no public rules. You can request to join without accepting any rules.
+                </p>
+              }
+              @if (!isLoadingRules && publicRules.length > 0) {
+                <ul class="rules-list">
+                  @for (rule of publicRules; track rule) {
+                    <li class="rule-card">
+                      <h2 class="rule-title">{{ rule.title }}</h2>
+                      <p class="rule-description">{{ rule.description }}</p>
+                      <label class="accept-option">
+                        <input
+                          type="checkbox"
+                          [checked]="isRuleAccepted(rule.id)"
+                          (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
+                          Accept
+                        </label>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
           </div>
+        }
+      </app-page-layout>
 
-          <ng-container *ngIf="!isFindMode">
-            <div class="form-group">
-              <label for="joinCode">Join code</label>
-              <input
-                id="joinCode"
-                type="text"
-                formControlName="joinCode"
-                class="form-input join-code-input"
-                [attr.maxlength]="joinCodeLength"
-                autocapitalize="characters"
-                spellcheck="false"
-                placeholder="8-character code"
-                aria-describedby="joinCode-hint"
-                [attr.aria-invalid]="isInvalid('joinCode')"
-                (input)="onJoinCodeInput($event)">
-              <span class="hint-text" id="joinCode-hint">Enter the join code shown on your crew's home page.</span>
-              <span class="error-text" role="alert" *ngIf="isInvalid('joinCode')">Enter a valid {{ joinCodeLength }}-character join code.</span>
-            </div>
-          </ng-container>
-
-          <ng-container *ngIf="isFindMode">
-            <div class="form-group">
-              <label for="scope">Search Type</label>
-              <select id="scope" formControlName="scope" class="form-input">
-                <option value="Local">Local</option>
-                <option value="Online">Online</option>
-              </select>
-            </div>
-
-            <div class="form-group" *ngIf="isLocal">
-              <app-country-select
-                [countryCode]="form.get('countryCode')?.value"
-                (countryCodeChange)="onCountryCodeChange($event)"
-                [required]="true"
-                hint="Saved encrypted to your profile and used to find Local crews near you.">
-              </app-country-select>
-            </div>
-
-            <div class="form-group" *ngIf="isLocal">
-              <label for="zipCode">Postal code</label>
-              <input
-                id="zipCode"
-                type="text"
-                formControlName="zipCode"
-                class="form-input"
-                maxlength="20"
-                autocomplete="postal-code"
-                placeholder="Your postal code">
-              <span class="hint-text">Encrypted on your device. Others cannot find you by postal code.</span>
-              <span class="error-text" role="alert" *ngIf="locationError">{{ locationError }}</span>
-            </div>
-
-            <div class="search-status" role="status" *ngIf="isSearching">Searching...</div>
-
-            <div class="results-section" *ngIf="hasSearched && !isSearching">
-              <p class="results-summary" role="status">{{ searchMessage }} ({{ totalCount }} total)</p>
-
-              <ul class="results-list" *ngIf="searchResults.length > 0">
-                <li *ngFor="let crew of searchResults">
-                  <button
-                    type="button"
-                    class="result-item"
-                    [class.selected]="selectedCrew?.id === crew.id"
-                    [attr.aria-pressed]="selectedCrew?.id === crew.id"
-                    (click)="selectCrew(crew)">
-                    <span class="result-name">{{ crew.name }}</span>
-                    <span class="result-meta">
-                      {{ crew.memberCount }}/{{ crew.maxSize }} members · {{ crew.scope }}
-                    </span>
-                  </button>
-                </li>
-              </ul>
-
-              <div class="pagination" *ngIf="totalPages > 1">
-                <button type="button" class="page-btn" [disabled]="currentPage <= 1" (click)="goToPage(currentPage - 1)">Previous</button>
-                <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
-                <button type="button" class="page-btn" [disabled]="currentPage >= totalPages" (click)="goToPage(currentPage + 1)">Next</button>
-              </div>
-            </div>
-          </ng-container>
-        </form>
-      </ng-container>
-
-      <ng-container *ngIf="joinStep === 'rules'">
-        <p class="intro-text">Accept each public rule below before requesting to join this crew.</p>
-
-        <p class="search-status" *ngIf="isLoadingRules">Loading rules...</p>
-        <p class="state-text error" *ngIf="rulesError">{{ rulesError }}</p>
-
-        <p class="state-text" *ngIf="!isLoadingRules && publicRules.length === 0">
-          This crew has no public rules. You can request to join without accepting any rules.
-        </p>
-
-        <ul class="rules-list" *ngIf="!isLoadingRules && publicRules.length > 0">
-          <li class="rule-card" *ngFor="let rule of publicRules">
-            <h2 class="rule-title">{{ rule.title }}</h2>
-            <p class="rule-description">{{ rule.description }}</p>
-            <label class="accept-option">
-              <input
-                type="checkbox"
-                [checked]="isRuleAccepted(rule.id)"
-                (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
-              Accept
-            </label>
-          </li>
-        </ul>
-      </ng-container>
-    </div>
-  </div>
-</app-page-layout>
-
-<app-crypto-unlock-dialog
-  [visible]="showUnlockDialog"
-  (unlocked)="onUnlockCompleted()">
-</app-crypto-unlock-dialog>
+      <app-crypto-unlock-dialog
+        [visible]="showUnlockDialog"
+        (unlocked)="onUnlockCompleted()">
+      </app-crypto-unlock-dialog>

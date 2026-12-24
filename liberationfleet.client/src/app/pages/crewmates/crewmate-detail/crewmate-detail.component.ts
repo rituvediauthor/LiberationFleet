@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -12,16 +12,14 @@ import { CrewService } from '../../../services/crew.service';
 import { ModerateCrewmateComponent } from '../moderate-crewmate/moderate-crewmate.component';
 
 @Component({
-  selector: 'app-crewmate-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-crewmate-detail',
+    imports: [
     PageLayoutComponent,
     CrewmateIdCardComponent,
     ModerateCrewmateComponent
-  ],
-  templateUrl: './crewmate-detail.component.html',
-  styleUrl: './crewmate-detail.component.css'
+],
+    templateUrl: './crewmate-detail.component.html',
+    styleUrl: './crewmate-detail.component.css'
 })
 export class CrewmateDetailComponent implements OnInit {
   @ViewChild(ModerateCrewmateComponent) moderation?: ModerateCrewmateComponent;

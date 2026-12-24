@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -19,37 +19,46 @@ import { CharCounterComponent } from '../../../components/char-counter/char-coun
 import { TextFieldLimits } from '../../../utils/text-field-limits';
 
 @Component({
-  selector: 'app-sea-monster-form',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, CharCounterComponent],
-  template: `
+    selector: 'app-sea-monster-form',
+    imports: [FormsModule, PageLayoutComponent, CharCounterComponent],
+    template: `
     <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="primaryButton">
-      <form class="monster-page" *ngIf="!loading" (ngSubmit)="save()">
-        <p *ngIf="error" class="state-text error">{{ error }}</p>
-        <label>Name <input name="name" [(ngModel)]="name" /></label>
-        <label class="stack">
-          Description
-          <textarea name="description" rows="3" [(ngModel)]="description" [maxlength]="descriptionMaxLength"></textarea>
-          <app-char-counter [current]="description.length" [max]="descriptionMaxLength"></app-char-counter>
-        </label>
-        <label>Amount needed <input name="amountNeeded" [(ngModel)]="amountNeeded" inputmode="decimal" /></label>
-        <label *ngIf="editing">Amount remaining <input name="amountRemaining" [(ngModel)]="amountRemaining" inputmode="decimal" /></label>
-        <label *ngIf="!treasure">Minimum monthly payment <input name="minimum" [(ngModel)]="minimum" inputmode="decimal" /></label>
-        <label>
-          {{ treasure
+      @if (!loading) {
+        <form class="monster-page" (ngSubmit)="save()">
+          @if (error) {
+            <p class="state-text error">{{ error }}</p>
+          }
+          <label>Name <input name="name" [(ngModel)]="name" /></label>
+          <label class="stack">
+            Description
+            <textarea name="description" rows="3" [(ngModel)]="description" [maxlength]="descriptionMaxLength"></textarea>
+            <app-char-counter [current]="description.length" [max]="descriptionMaxLength"></app-char-counter>
+          </label>
+          <label>Amount needed <input name="amountNeeded" [(ngModel)]="amountNeeded" inputmode="decimal" /></label>
+          @if (editing) {
+            <label>Amount remaining <input name="amountRemaining" [(ngModel)]="amountRemaining" inputmode="decimal" /></label>
+          }
+          @if (!treasure) {
+            <label>Minimum monthly payment <input name="minimum" [(ngModel)]="minimum" inputmode="decimal" /></label>
+          }
+          <label>
+            {{ treasure
             ? 'Potential monthly or per service value acquiring this treasure will bring or save the crew.'
             : 'Monthly amount I will give to the crew upon vanquishing' }}
-          <input name="monthlyLoot" [(ngModel)]="monthlyLoot" inputmode="decimal" />
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" name="isEmergency" [(ngModel)]="isEmergency" />
-          Flag as emergency
-        </label>
-        <label *ngIf="editing">Priority <input name="priority" [(ngModel)]="priority" inputmode="numeric" /></label>
-      </form>
+            <input name="monthlyLoot" [(ngModel)]="monthlyLoot" inputmode="decimal" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="isEmergency" [(ngModel)]="isEmergency" />
+            Flag as emergency
+          </label>
+          @if (editing) {
+            <label>Priority <input name="priority" [(ngModel)]="priority" inputmode="numeric" /></label>
+          }
+        </form>
+      }
     </app-page-layout>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .monster-page { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
     label { display: flex; flex-direction: column; gap: 4px; }
   label.stack { gap: 6px; }

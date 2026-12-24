@@ -4,9 +4,9 @@
       <app-brand-logo class="hero-logo" variant="crew" size="lg" alt=""></app-brand-logo>
       <h1>Liberation Fleet</h1>
       <p class="subtitle">Build resilient communities and help those in need with the power of the fleet!</p>
-      <div
-        class="activity-stats"
-        *ngIf="communityStats"
+      @if (communityStats) {
+        <div
+          class="activity-stats"
         [attr.aria-label]="
           communityStats.activeCrewCount +
           ' active crews and ' +
@@ -15,16 +15,17 @@
           communityStats.activeWindowDays +
           ' days'
         ">
-        <div class="activity-stat">
-          <span class="activity-stat-value">{{ communityStats.activeCrewCount | number }}</span>
-          <span class="activity-stat-label">Active crews</span>
+          <div class="activity-stat">
+            <span class="activity-stat-value">{{ communityStats.activeCrewCount | number }}</span>
+            <span class="activity-stat-label">Active crews</span>
+          </div>
+          <div class="activity-stat">
+            <span class="activity-stat-value">{{ communityStats.activeCrewmateCount | number }}</span>
+            <span class="activity-stat-label">Active crewmates</span>
+          </div>
+          <p class="activity-stats-hint">Active in the last {{ communityStats.activeWindowDays }} days</p>
         </div>
-        <div class="activity-stat">
-          <span class="activity-stat-value">{{ communityStats.activeCrewmateCount | number }}</span>
-          <span class="activity-stat-label">Active crewmates</span>
-        </div>
-        <p class="activity-stats-hint">Active in the last {{ communityStats.activeWindowDays }} days</p>
-      </div>
+      }
     </div>
 
     <section class="how-to-section" aria-labelledby="landing-how-to-heading">
@@ -35,37 +36,42 @@
       <h2 id="landing-how-to-heading">How to use this app</h2>
 
       <nav class="topic-menu" aria-label="How to use this app topics">
-        <button
-          type="button"
-          class="menu-link"
-          *ngFor="let topic of topics"
-          (click)="openTopic(topic.id)">
-          <img
-            *ngIf="topic.imageSrc"
-            class="menu-icon-img"
-            [src]="topic.imageSrc"
-            alt=""
-            aria-hidden="true" />
-          <i
-            *ngIf="!topic.imageSrc && topic.icon"
-            class="fa-solid menu-icon"
-            [ngClass]="topic.icon"
-            aria-hidden="true"></i>
-          <span class="menu-label">{{ topic.title }}</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
+        @for (topic of topics; track topic) {
+          <button
+            type="button"
+            class="menu-link"
+            (click)="openTopic(topic.id)">
+            @if (topic.imageSrc) {
+              <img
+                class="menu-icon-img"
+                [src]="topic.imageSrc"
+                alt=""
+                aria-hidden="true" />
+            }
+            @if (!topic.imageSrc && topic.icon) {
+              <i
+                class="fa-solid menu-icon"
+                [ngClass]="topic.icon"
+              aria-hidden="true"></i>
+            }
+            <span class="menu-label">{{ topic.title }}</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        }
       </nav>
     </section>
 
-    <section class="nuke-panel" *ngIf="nukeEnabled">
-      <h2>Dev / staging reset</h2>
-      <p>
-        Clear all app data and wipe deep-freeze/blob-backed media so this environment behaves like a first run.
-      </p>
-      <button type="button" class="nuke-button" [disabled]="nukeBusy" (click)="openNukeDialog()">
-        {{ nukeBusy ? 'Resetting environment...' : 'Nuke all data/content' }}
-      </button>
-    </section>
+    @if (nukeEnabled) {
+      <section class="nuke-panel">
+        <h2>Dev / staging reset</h2>
+        <p>
+          Clear all app data and wipe deep-freeze/blob-backed media so this environment behaves like a first run.
+        </p>
+        <button type="button" class="nuke-button" [disabled]="nukeBusy" (click)="openNukeDialog()">
+          {{ nukeBusy ? 'Resetting environment...' : 'Nuke all data/content' }}
+        </button>
+      </section>
+    }
   </div>
 </app-page-layout>
 

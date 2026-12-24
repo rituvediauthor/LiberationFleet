@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
@@ -14,11 +14,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { RegisteredDeviceDto, SecuritySettingsDto } from '../../models/security.model';
 
 @Component({
-  selector: 'app-security-settings',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, SettingsPasswordDialogComponent],
-  templateUrl: './security-settings.component.html',
-  styleUrl: './security-settings.component.css'
+    selector: 'app-security-settings',
+    imports: [FormsModule, PageLayoutComponent, SettingsPasswordDialogComponent],
+    templateUrl: './security-settings.component.html',
+    styleUrl: './security-settings.component.css'
 })
 export class SecuritySettingsComponent implements OnInit {
   settings: SecuritySettingsDto = {

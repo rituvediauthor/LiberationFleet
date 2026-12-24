@@ -1,427 +1,497 @@
 ﻿<ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
-<div class="proposal-detail-page" *ngIf="!loading && proposal as p">
-  <app-location-header *ngIf="locationHeaderView" [info]="locationHeaderView"></app-location-header>
-
-  <div class="detail-scroll" #detailScroll [class.scope-fleet]="isFleetScope">
-    <div class="scroll-page-body">
-    <div class="detail-hero" *ngIf="carouselImages.length > 0 && !editing">
-      <app-library-image-carousel
-        [images]="carouselImages"
-        [title]="p.title || 'Proposal'">
-      </app-library-image-carousel>
-    </div>
-
-    <div class="detail-body">
-    <div class="proposal-content-card">
-      <div class="proposal-header" *ngIf="!editing">
-        <div class="proposal-header-main">
-          <h1 class="proposal-title">{{ p.title }}</h1>
-          <p class="meta">
-            <app-user-avatar
-              [anonymous]="isAnonymousAuthor(p.authorUserId)"
-              [resourceId]="p.authorAvatarResourceId"
-              [crewId]="crewId || null"
-              [fleetId]="fleetId || null"
-              [fallbackInitial]="isAnonymousAuthor(p.authorUserId) ? '' : p.authorUsername"
-              size="sm"
-              [alt]="isAnonymousAuthor(p.authorUserId) ? '' : p.authorUsername + ' avatar'">
-            </app-user-avatar>
-            <span class="author">{{ p.authorUsername }}</span>
-            <span>·</span>
-            <span>{{ p.createdAt | date:'medium' }}</span>
-          </p>
-          <p class="vote-summary">
-            <span class="approve">{{ p.approveCount }} approve</span>
-            <span class="disapprove">{{ p.disapproveCount }} disapprove</span>
-          </p>
-          <p class="timer" *ngIf="countdownText() as countdown">Auto-resolves in {{ countdown }}</p>
-          <p class="vote-restricted-banner" *ngIf="showKickVoteRestriction()">
-            You cannot vote on a proposal to remove you from the crew.
-          </p>
-        </div>
-        <div class="menu-wrap" *ngIf="p.canDelete || p.canKickAuthor || !isOwnProposal">
-          <button
-            type="button"
-            class="icon-btn"
-            aria-label="Proposal options"
-            [attr.aria-expanded]="openProposalAuthorMenu"
-            aria-haspopup="menu"
-            (click)="toggleProposalAuthorMenu($event)">
-            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-          </button>
-          <div
-            class="dropdown-menu"
-            role="menu"
-            *ngIf="openProposalAuthorMenu"
-            (click)="$event.stopPropagation()"
-            (keydown.escape)="closeMenus()">
-            <button type="button" role="menuitem" *ngIf="!isOwnProposal" (click)="openReportProposal()">
-              Report
-            </button>
-            <button type="button" role="menuitem" *ngIf="!isOwnProposal" (click)="openReportProposal('block')">
-              Block user
-            </button>
-            <button type="button" role="menuitem" *ngIf="p.canKickAuthor" (click)="kickFromProposalAuthor($event)">
-              Kick from crew
-            </button>
-            <button type="button" role="menuitem" class="danger-item" *ngIf="p.canDelete" (click)="deleteProposalFromMenu($event)">
-              Delete proposal
-            </button>
+@if (!loading && proposal; as p) {
+  <div class="proposal-detail-page">
+    @if (locationHeaderView) {
+      <app-location-header [info]="locationHeaderView"></app-location-header>
+    }
+    <div class="detail-scroll" #detailScroll [class.scope-fleet]="isFleetScope">
+      <div class="scroll-page-body">
+        @if (carouselImages.length > 0 && !editing) {
+          <div class="detail-hero">
+            <app-library-image-carousel
+              [images]="carouselImages"
+              [title]="p.title || 'Proposal'">
+            </app-library-image-carousel>
           </div>
-        </div>
-      </div>
-
-      <div class="edit-form" *ngIf="editing">
-        <h2>Edit proposal</h2>
-        <label class="edit-field">
-          <span>Title</span>
-          <input type="text" [(ngModel)]="editTitle" maxlength="200" />
-          <app-char-counter [current]="editTitle.length || 0" [max]="200"></app-char-counter>
-        </label>
-        <label class="edit-field">
-          <span>Description</span>
-          <textarea
-            [(ngModel)]="editDescription"
-            appMentionAutocomplete
-            [(mentionedUserIds)]="editMentionedUserIds"
-            rows="8"
-            maxlength="10000"></textarea>
-          <app-char-counter [current]="editDescription.length || 0" [max]="10000"></app-char-counter>
-        </label>
-
-        <div class="kept-attachments" *ngIf="keptEditAttachments.length > 0">
-          <p class="section-label">Current attachments</p>
-          <ul>
-            <li *ngFor="let attachment of keptEditAttachments; let i = index">
-              <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : 'Attachment') }}</span>
-              <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
-            </li>
-          </ul>
-        </div>
-
-        <p class="section-label">Add attachments</p>
-        <app-proposal-attachment-picker
-          *ngIf="canAttachFiles"
-          [attachments]="newEditAttachments"
-          [cryptoScope]="cryptoScope"
-          (attachmentsChange)="onAttachmentsChange()">
-        </app-proposal-attachment-picker>
-        <app-attach-permission-note
-          *ngIf="!canAttachFiles"
-          [scope]="isFleetScope ? 'fleet' : 'crew'">
-        </app-attach-permission-note>
-
-        <div class="edit-actions">
-          <button type="button" class="action-btn secondary" (click)="cancelEdit()" [disabled]="savingEdit">Cancel</button>
-          <button
-            type="button"
-            class="action-btn primary"
-            (click)="saveEdit()"
-            [disabled]="savingEdit || !attachmentsReadyForEdit()">
-            Save
-          </button>
-        </div>
-      </div>
-
-      <div class="proposal-body" *ngIf="!editing">
-        <p class="description"><app-mention-text [text]="p.description ?? ''" /></p>
-        <div class="proposed-image" *ngIf="proposedImageSrc">
-          <p class="proposed-image-label">Proposed {{ isFleetScope ? 'fleet' : 'crew' }} image</p>
-          <img [src]="proposedImageSrc" alt="Proposed image preview" />
-        </div>
-      </div>
-
-      <app-proposal-attachment-display
-        *ngIf="!editing && nonImageAttachments.length > 0"
-        [attachments]="nonImageAttachments">
-      </app-proposal-attachment-display>
-
-      <div class="author-actions" *ngIf="!editing && p.canEdit">
-        <button type="button" class="link-btn" (click)="startEdit()">Edit proposal</button>
-      </div>
-    </div>
-
-    <section class="comments-section">
-      <h2>Comments</h2>
-      <div class="comments-list">
-        <article
-          class="comment"
-          *ngFor="let comment of p.comments"
-          [lfNotificationTarget]="comment.id"
-          [lfNotificationPrefix]="notifyPrefix"
-          [lfHighlightId]="highlightId">
-          <div class="comment-header">
-            <p class="comment-meta">
-              <app-user-avatar
-                [anonymous]="isAnonymousAuthor(comment.authorUserId)"
-                [resourceId]="comment.authorAvatarResourceId"
-                [crewId]="crewId || null"
-                [fleetId]="fleetId || null"
-                [fallbackInitial]="isAnonymousAuthor(comment.authorUserId) ? '' : comment.authorUsername"
-                size="sm"
-                [alt]="isAnonymousAuthor(comment.authorUserId) ? '' : comment.authorUsername + ' avatar'">
-              </app-user-avatar>
-              <strong>{{ comment.authorUsername }}</strong>
-              <span>·</span>
-              <span>{{ comment.createdAt | date:'short' }}</span>
-            </p>
-            <div class="menu-wrap">
-              <button
-                type="button"
-                class="icon-btn"
-                aria-label="Comment options"
-                [attr.aria-expanded]="openCommentMenuId === comment.id"
-                aria-haspopup="menu"
-                (click)="toggleCommentMenu(comment.id, $event)">
-                <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-              </button>
-              <div
-                class="dropdown-menu"
-                role="menu"
-                *ngIf="openCommentMenuId === comment.id"
-                (click)="$event.stopPropagation()"
-                (keydown.escape)="closeMenus()">
-                <button type="button" role="menuitem" *ngIf="comment.isOwnComment" (click)="startEditComment(comment, null, $event)">
-                  Edit
-                </button>
-                <button type="button" role="menuitem" *ngIf="p.usesAnonymousComments && comment.isOwnComment && (p.aliasRerollsRemaining ?? 0) > 0" (click)="rerollNickname($event)">
-                  Regenerate alias
-                </button>
-                <button type="button" role="menuitem" *ngIf="!comment.isOwnComment" (click)="openReportComment(comment, $event)">
-                  Report
-                </button>
-                <button type="button" role="menuitem" *ngIf="!comment.isOwnComment" (click)="openReportComment(comment, $event, 'block')">
-                  Block user
-                </button>
-                <button type="button" role="menuitem" *ngIf="comment.canKick" (click)="kickFromComment(comment, $event)">
-                  Kick from crew
-                </button>
+        }
+        <div class="detail-body">
+          <div class="proposal-content-card">
+            @if (!editing) {
+              <div class="proposal-header">
+                <div class="proposal-header-main">
+                  <h1 class="proposal-title">{{ p.title }}</h1>
+                  <p class="meta">
+                    <app-user-avatar
+                      [anonymous]="isAnonymousAuthor(p.authorUserId)"
+                      [resourceId]="p.authorAvatarResourceId"
+                      [crewId]="crewId || null"
+                      [fleetId]="fleetId || null"
+                      [fallbackInitial]="isAnonymousAuthor(p.authorUserId) ? '' : p.authorUsername"
+                      size="sm"
+                      [alt]="isAnonymousAuthor(p.authorUserId) ? '' : p.authorUsername + ' avatar'">
+                    </app-user-avatar>
+                    <span class="author">{{ p.authorUsername }}</span>
+                    <span>·</span>
+                    <span>{{ p.createdAt | date:'medium' }}</span>
+                  </p>
+                  <p class="vote-summary">
+                    <span class="approve">{{ p.approveCount }} approve</span>
+                    <span class="disapprove">{{ p.disapproveCount }} disapprove</span>
+                  </p>
+                  @if (countdownText(); as countdown) {
+                    <p class="timer">Auto-resolves in {{ countdown }}</p>
+                  }
+                  @if (showKickVoteRestriction()) {
+                    <p class="vote-restricted-banner">
+                      You cannot vote on a proposal to remove you from the crew.
+                    </p>
+                  }
+                </div>
+                @if (p.canDelete || p.canKickAuthor || !isOwnProposal) {
+                  <div class="menu-wrap">
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      aria-label="Proposal options"
+                      [attr.aria-expanded]="openProposalAuthorMenu"
+                      aria-haspopup="menu"
+                      (click)="toggleProposalAuthorMenu($event)">
+                      <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                    </button>
+                    @if (openProposalAuthorMenu) {
+                      <div
+                        class="dropdown-menu"
+                        role="menu"
+                        (click)="$event.stopPropagation()"
+                        (keydown.escape)="closeMenus()">
+                        @if (!isOwnProposal) {
+                          <button type="button" role="menuitem" (click)="openReportProposal()">
+                            Report
+                          </button>
+                        }
+                        @if (!isOwnProposal) {
+                          <button type="button" role="menuitem" (click)="openReportProposal('block')">
+                            Block user
+                          </button>
+                        }
+                        @if (p.canKickAuthor) {
+                          <button type="button" role="menuitem" (click)="kickFromProposalAuthor($event)">
+                            Kick from crew
+                          </button>
+                        }
+                        @if (p.canDelete) {
+                          <button type="button" role="menuitem" class="danger-item" (click)="deleteProposalFromMenu($event)">
+                            Delete proposal
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
               </div>
-            </div>
-          </div>
-          <p class="comment-body" *ngIf="comment.body"><app-mention-text [text]="comment.body" /></p>
-          <app-proposal-attachment-display
-            [attachments]="comment.resolvedAttachments ?? []"
-            [compact]="true">
-          </app-proposal-attachment-display>
-          <div class="comment-actions">
-            <button type="button" class="link-btn" (click)="startReply(comment)">Reply</button>
-            <button
-              type="button"
-              class="link-btn"
-              *ngIf="comment.replyCount > 0"
-              (click)="toggleReplies(comment)">
-              {{ comment.repliesExpanded ? 'Hide' : 'View' }} {{ comment.replyCount }} {{ comment.replyCount === 1 ? 'reply' : 'replies' }}
-            </button>
-          </div>
-
-          <div class="replies" *ngIf="comment.repliesExpanded && comment.replies?.length">
-            <article
-              class="comment reply"
-              *ngFor="let reply of comment.replies"
-              [lfNotificationTarget]="reply.id"
-              [lfNotificationPrefix]="notifyPrefix"
-              [lfHighlightId]="highlightId">
-              <div class="comment-header">
-                <p class="comment-meta">
-                  <app-user-avatar
-                    [anonymous]="isAnonymousAuthor(reply.authorUserId)"
-                    [resourceId]="reply.authorAvatarResourceId"
-                    [crewId]="crewId || null"
-                    [fleetId]="fleetId || null"
-                    [fallbackInitial]="isAnonymousAuthor(reply.authorUserId) ? '' : reply.authorUsername"
-                    size="sm"
-                    [alt]="isAnonymousAuthor(reply.authorUserId) ? '' : reply.authorUsername + ' avatar'">
-                  </app-user-avatar>
-                  <strong>{{ formatCommentAuthor(reply, comment.replies) }}</strong>
-                  <span>·</span>
-                  <span>{{ reply.createdAt | date:'short' }}</span>
-                </p>
-                <div class="menu-wrap">
+            }
+            @if (editing) {
+              <div class="edit-form">
+                <h2>Edit proposal</h2>
+                <label class="edit-field">
+                  <span>Title</span>
+                  <input type="text" [(ngModel)]="editTitle" maxlength="200" />
+                  <app-char-counter [current]="editTitle.length || 0" [max]="200"></app-char-counter>
+                </label>
+                <label class="edit-field">
+                  <span>Description</span>
+                  <textarea
+                    [(ngModel)]="editDescription"
+                    appMentionAutocomplete
+                    [(mentionedUserIds)]="editMentionedUserIds"
+                    rows="8"
+                  maxlength="10000"></textarea>
+                  <app-char-counter [current]="editDescription.length || 0" [max]="10000"></app-char-counter>
+                </label>
+                @if (keptEditAttachments.length > 0) {
+                  <div class="kept-attachments">
+                    <p class="section-label">Current attachments</p>
+                    <ul>
+                      @for (attachment of keptEditAttachments; track attachment; let i = $index) {
+                        <li>
+                          <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : 'Attachment') }}</span>
+                          <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+                <p class="section-label">Add attachments</p>
+                @if (canAttachFiles) {
+                  <app-proposal-attachment-picker
+                    [attachments]="newEditAttachments"
+                    [cryptoScope]="cryptoScope"
+                    (attachmentsChange)="onAttachmentsChange()">
+                  </app-proposal-attachment-picker>
+                }
+                @if (!canAttachFiles) {
+                  <app-attach-permission-note
+                    [scope]="isFleetScope ? 'fleet' : 'crew'">
+                  </app-attach-permission-note>
+                }
+                <div class="edit-actions">
+                  <button type="button" class="action-btn secondary" (click)="cancelEdit()" [disabled]="savingEdit">Cancel</button>
                   <button
                     type="button"
-                    class="icon-btn"
-                    aria-label="Reply options"
-                    [attr.aria-expanded]="openCommentMenuId === reply.id"
-                    aria-haspopup="menu"
-                    (click)="toggleCommentMenu(reply.id, $event)">
-                    <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                    class="action-btn primary"
+                    (click)="saveEdit()"
+                    [disabled]="savingEdit || !attachmentsReadyForEdit()">
+                    Save
                   </button>
-                  <div
-                    class="dropdown-menu"
-                    role="menu"
-                    *ngIf="openCommentMenuId === reply.id"
-                    (click)="$event.stopPropagation()"
-                    (keydown.escape)="closeMenus()">
-                    <button type="button" role="menuitem" *ngIf="reply.isOwnComment" (click)="startEditComment(reply, comment.id, $event)">
-                      Edit
-                    </button>
-                    <button type="button" role="menuitem" *ngIf="p.usesAnonymousComments && reply.isOwnComment && (p.aliasRerollsRemaining ?? 0) > 0" (click)="rerollNickname($event)">
-                      Regenerate alias
-                    </button>
-                    <button type="button" role="menuitem" *ngIf="!reply.isOwnComment" (click)="openReportComment(reply, $event)">
-                      Report
-                    </button>
-                    <button type="button" role="menuitem" *ngIf="!reply.isOwnComment" (click)="openReportComment(reply, $event, 'block')">
-                      Block user
-                    </button>
-                    <button type="button" role="menuitem" *ngIf="reply.canKick" (click)="kickFromComment(reply, $event)">
-                      Kick from crew
-                    </button>
-                  </div>
                 </div>
               </div>
-              <p class="comment-body" *ngIf="reply.body"><app-mention-text [text]="reply.body" /></p>
-              <app-proposal-attachment-display
-                [attachments]="reply.resolvedAttachments ?? []"
-                [compact]="true">
-              </app-proposal-attachment-display>
-              <div class="comment-actions">
-                <button type="button" class="link-btn" (click)="startReply(reply)">Reply</button>
+            }
+            @if (!editing) {
+              <div class="proposal-body">
+                <p class="description"><app-mention-text [text]="p.description ?? ''" /></p>
+                @if (proposedImageSrc) {
+                  <div class="proposed-image">
+                    <p class="proposed-image-label">Proposed {{ isFleetScope ? 'fleet' : 'crew' }} image</p>
+                    <img [src]="proposedImageSrc" alt="Proposed image preview" />
+                  </div>
+                }
               </div>
-            </article>
+            }
+            @if (!editing && nonImageAttachments.length > 0) {
+              <app-proposal-attachment-display
+                [attachments]="nonImageAttachments">
+              </app-proposal-attachment-display>
+            }
+            @if (!editing && p.canEdit) {
+              <div class="author-actions">
+                <button type="button" class="link-btn" (click)="startEdit()">Edit proposal</button>
+              </div>
+            }
           </div>
-        </article>
+          <section class="comments-section">
+            <h2>Comments</h2>
+            <div class="comments-list">
+              @for (comment of p.comments; track comment) {
+                <article
+                  class="comment"
+                  [lfNotificationTarget]="comment.id"
+                  [lfNotificationPrefix]="notifyPrefix"
+                  [lfHighlightId]="highlightId">
+                  <div class="comment-header">
+                    <p class="comment-meta">
+                      <app-user-avatar
+                        [anonymous]="isAnonymousAuthor(comment.authorUserId)"
+                        [resourceId]="comment.authorAvatarResourceId"
+                        [crewId]="crewId || null"
+                        [fleetId]="fleetId || null"
+                        [fallbackInitial]="isAnonymousAuthor(comment.authorUserId) ? '' : comment.authorUsername"
+                        size="sm"
+                        [alt]="isAnonymousAuthor(comment.authorUserId) ? '' : comment.authorUsername + ' avatar'">
+                      </app-user-avatar>
+                      <strong>{{ comment.authorUsername }}</strong>
+                      <span>·</span>
+                      <span>{{ comment.createdAt | date:'short' }}</span>
+                    </p>
+                    <div class="menu-wrap">
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        aria-label="Comment options"
+                        [attr.aria-expanded]="openCommentMenuId === comment.id"
+                        aria-haspopup="menu"
+                        (click)="toggleCommentMenu(comment.id, $event)">
+                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                      </button>
+                      @if (openCommentMenuId === comment.id) {
+                        <div
+                          class="dropdown-menu"
+                          role="menu"
+                          (click)="$event.stopPropagation()"
+                          (keydown.escape)="closeMenus()">
+                          @if (comment.isOwnComment) {
+                            <button type="button" role="menuitem" (click)="startEditComment(comment, null, $event)">
+                              Edit
+                            </button>
+                          }
+                          @if (p.usesAnonymousComments && comment.isOwnComment && (p.aliasRerollsRemaining ?? 0) > 0) {
+                            <button type="button" role="menuitem" (click)="rerollNickname($event)">
+                              Regenerate alias
+                            </button>
+                          }
+                          @if (!comment.isOwnComment) {
+                            <button type="button" role="menuitem" (click)="openReportComment(comment, $event)">
+                              Report
+                            </button>
+                          }
+                          @if (!comment.isOwnComment) {
+                            <button type="button" role="menuitem" (click)="openReportComment(comment, $event, 'block')">
+                              Block user
+                            </button>
+                          }
+                          @if (comment.canKick) {
+                            <button type="button" role="menuitem" (click)="kickFromComment(comment, $event)">
+                              Kick from crew
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  @if (comment.body) {
+                    <p class="comment-body"><app-mention-text [text]="comment.body" /></p>
+                  }
+                  <app-proposal-attachment-display
+                    [attachments]="comment.resolvedAttachments ?? []"
+                    [compact]="true">
+                  </app-proposal-attachment-display>
+                  <div class="comment-actions">
+                    <button type="button" class="link-btn" (click)="startReply(comment)">Reply</button>
+                    @if (comment.replyCount > 0) {
+                      <button
+                        type="button"
+                        class="link-btn"
+                        (click)="toggleReplies(comment)">
+                        {{ comment.repliesExpanded ? 'Hide' : 'View' }} {{ comment.replyCount }} {{ comment.replyCount === 1 ? 'reply' : 'replies' }}
+                      </button>
+                    }
+                  </div>
+                  @if (comment.repliesExpanded && comment.replies?.length) {
+                    <div class="replies">
+                      @for (reply of comment.replies; track reply) {
+                        <article
+                          class="comment reply"
+                          [lfNotificationTarget]="reply.id"
+                          [lfNotificationPrefix]="notifyPrefix"
+                          [lfHighlightId]="highlightId">
+                          <div class="comment-header">
+                            <p class="comment-meta">
+                              <app-user-avatar
+                                [anonymous]="isAnonymousAuthor(reply.authorUserId)"
+                                [resourceId]="reply.authorAvatarResourceId"
+                                [crewId]="crewId || null"
+                                [fleetId]="fleetId || null"
+                                [fallbackInitial]="isAnonymousAuthor(reply.authorUserId) ? '' : reply.authorUsername"
+                                size="sm"
+                                [alt]="isAnonymousAuthor(reply.authorUserId) ? '' : reply.authorUsername + ' avatar'">
+                              </app-user-avatar>
+                              <strong>{{ formatCommentAuthor(reply, comment.replies) }}</strong>
+                              <span>·</span>
+                              <span>{{ reply.createdAt | date:'short' }}</span>
+                            </p>
+                            <div class="menu-wrap">
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                aria-label="Reply options"
+                                [attr.aria-expanded]="openCommentMenuId === reply.id"
+                                aria-haspopup="menu"
+                                (click)="toggleCommentMenu(reply.id, $event)">
+                                <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                              </button>
+                              @if (openCommentMenuId === reply.id) {
+                                <div
+                                  class="dropdown-menu"
+                                  role="menu"
+                                  (click)="$event.stopPropagation()"
+                                  (keydown.escape)="closeMenus()">
+                                  @if (reply.isOwnComment) {
+                                    <button type="button" role="menuitem" (click)="startEditComment(reply, comment.id, $event)">
+                                      Edit
+                                    </button>
+                                  }
+                                  @if (p.usesAnonymousComments && reply.isOwnComment && (p.aliasRerollsRemaining ?? 0) > 0) {
+                                    <button type="button" role="menuitem" (click)="rerollNickname($event)">
+                                      Regenerate alias
+                                    </button>
+                                  }
+                                  @if (!reply.isOwnComment) {
+                                    <button type="button" role="menuitem" (click)="openReportComment(reply, $event)">
+                                      Report
+                                    </button>
+                                  }
+                                  @if (!reply.isOwnComment) {
+                                    <button type="button" role="menuitem" (click)="openReportComment(reply, $event, 'block')">
+                                      Block user
+                                    </button>
+                                  }
+                                  @if (reply.canKick) {
+                                    <button type="button" role="menuitem" (click)="kickFromComment(reply, $event)">
+                                      Kick from crew
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          @if (reply.body) {
+                            <p class="comment-body"><app-mention-text [text]="reply.body" /></p>
+                          }
+                          <app-proposal-attachment-display
+                            [attachments]="reply.resolvedAttachments ?? []"
+                            [compact]="true">
+                          </app-proposal-attachment-display>
+                          <div class="comment-actions">
+                            <button type="button" class="link-btn" (click)="startReply(reply)">Reply</button>
+                          </div>
+                        </article>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          </section>
+        </div>
       </div>
-    </section>
     </div>
-    </div>
-  </div>
-
-  <div class="detail-action-bar" *ngIf="!editing" [appComposerFooterPad]="detailScroll">
-    <div class="detail-action-bar-surface">
-    <div class="detail-action-bar-main">
-      <button
-        type="button"
-        class="back-btn"
-        (click)="onBackAction()"
-        [attr.aria-label]="commentExpanded ? 'Minimize writing area' : 'Go back'">
-        <i
-          class="fa-solid"
-          [class.fa-angle-down]="commentExpanded"
-          [class.fa-angle-left]="!commentExpanded"
-          aria-hidden="true"></i>
-      </button>
-
-      <div class="comment-composer" [class.expanded]="commentExpanded">
-        <div class="composer-input-row">
-          <textarea
-            class="comment-input"
-            [class.expanded]="commentExpanded"
-            [(ngModel)]="commentText"
-            appMentionAutocomplete
-            [(mentionedUserIds)]="mentionedUserIds"
-            (focus)="onCommentFocus()"
-            (blur)="onCommentBlur()"
-            [placeholder]="editingCommentId ? 'Edit comment...' : (replyParentId ? 'Write a reply...' : 'Comment...')"
-            [attr.aria-label]="editingCommentId ? 'Edit comment' : (replyParentId ? 'Write a reply' : 'Comment')"
-            [attr.maxlength]="commentMaxLength"
-            rows="1"></textarea>
-
-          <div class="composer-actions-col" *ngIf="commentExpanded">
+    @if (!editing) {
+      <div class="detail-action-bar" [appComposerFooterPad]="detailScroll">
+        <div class="detail-action-bar-surface">
+          <div class="detail-action-bar-main">
             <button
               type="button"
-              class="composer-send-btn"
-              [disabled]="posting || !canPostComment()"
-              (click)="postComment()"
-              [attr.aria-label]="editingCommentId ? 'Save' : 'Post'">
-              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              class="back-btn"
+              (click)="onBackAction()"
+              [attr.aria-label]="commentExpanded ? 'Minimize writing area' : 'Go back'">
+              <i
+                class="fa-solid"
+                [class.fa-angle-down]="commentExpanded"
+                [class.fa-angle-left]="!commentExpanded"
+              aria-hidden="true"></i>
             </button>
-            <button
-              type="button"
-              class="composer-cancel-btn"
-              *ngIf="editingCommentId"
-              [disabled]="posting"
-              (click)="cancelEditComment()">
-              Cancel
-            </button>
+            <div class="comment-composer" [class.expanded]="commentExpanded">
+              <div class="composer-input-row">
+                <textarea
+                  class="comment-input"
+                  [class.expanded]="commentExpanded"
+                  [(ngModel)]="commentText"
+                  appMentionAutocomplete
+                  [(mentionedUserIds)]="mentionedUserIds"
+                  (focus)="onCommentFocus()"
+                  (blur)="onCommentBlur()"
+                  [placeholder]="editingCommentId ? 'Edit comment...' : (replyParentId ? 'Write a reply...' : 'Comment...')"
+                  [attr.aria-label]="editingCommentId ? 'Edit comment' : (replyParentId ? 'Write a reply' : 'Comment')"
+                  [attr.maxlength]="commentMaxLength"
+                rows="1"></textarea>
+                @if (commentExpanded) {
+                  <div class="composer-actions-col">
+                    <button
+                      type="button"
+                      class="composer-send-btn"
+                      [disabled]="posting || !canPostComment()"
+                      (click)="postComment()"
+                      [attr.aria-label]="editingCommentId ? 'Save' : 'Post'">
+                      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                    @if (editingCommentId) {
+                      <button
+                        type="button"
+                        class="composer-cancel-btn"
+                        [disabled]="posting"
+                        (click)="cancelEditComment()">
+                        Cancel
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              @if (keptCommentEditAttachments.length > 0) {
+                <div class="kept-attachments">
+                  @for (attachment of keptCommentEditAttachments; track attachment; let i = $index) {
+                    <div class="kept-attachment">
+                      <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : 'Attachment') }}</span>
+                      <button type="button" class="link-btn" (click)="removeKeptCommentAttachment(i)">Remove</button>
+                    </div>
+                  }
+                </div>
+              }
+              <div class="composer-tools" [class.collapsed-tools]="!commentExpanded">
+                @if (canAttachFiles) {
+                  <app-proposal-attachment-picker
+                    class="comment-attachment-picker"
+                    [class.collapsed]="!commentExpanded"
+                    [attachments]="commentAttachments"
+                    [cryptoScope]="cryptoScope"
+                    (fileDialogOpenChange)="onFileDialogOpenChange($event)"
+                    (attachmentsChange)="onAttachmentsChange()">
+                  </app-proposal-attachment-picker>
+                }
+                <app-char-counter
+                  [current]="commentText.length"
+                  [max]="commentMaxLength">
+                </app-char-counter>
+                @if (!canAttachFiles) {
+                  <app-attach-permission-note
+                    class="composer-permission-note"
+                    [scope]="isFleetScope ? 'fleet' : 'crew'"
+                    (reasonOpenChange)="onAttachReasonOpenChange($event)">
+                  </app-attach-permission-note>
+                }
+              </div>
+            </div>
+            @if (!commentExpanded && p.canVote) {
+              <button
+                type="button"
+                class="action-btn secondary"
+                (click)="openVoteDialog()">
+                {{ proposal.currentUserVote ? 'Change vote' : 'Vote' }}
+              </button>
+            }
           </div>
+          @if (p.viewerAlias) {
+            <p class="alias-note">
+              <span>Your anonymous alias is {{ p.viewerAlias }}</span>
+              @if ((p.aliasRerollsRemaining ?? 0) > 0) {
+                <button
+                  type="button"
+                  class="alias-regen-btn"
+                  [disabled]="rerollingAlias"
+                  (click)="rerollNickname($event)"
+                  [attr.aria-label]="'Regenerate anonymous alias, ' + p.aliasRerollsRemaining + ' remaining'">
+                  regenerate
+                </button>
+              }
+            </p>
+          }
         </div>
-
-        <div class="kept-attachments" *ngIf="keptCommentEditAttachments.length > 0">
-          <div class="kept-attachment" *ngFor="let attachment of keptCommentEditAttachments; let i = index">
-            <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : 'Attachment') }}</span>
-            <button type="button" class="link-btn" (click)="removeKeptCommentAttachment(i)">Remove</button>
-          </div>
-        </div>
-
-        <div class="composer-tools" [class.collapsed-tools]="!commentExpanded">
-          <app-proposal-attachment-picker
-            *ngIf="canAttachFiles"
-            class="comment-attachment-picker"
-            [class.collapsed]="!commentExpanded"
-            [attachments]="commentAttachments"
-            [cryptoScope]="cryptoScope"
-            (fileDialogOpenChange)="onFileDialogOpenChange($event)"
-            (attachmentsChange)="onAttachmentsChange()">
-          </app-proposal-attachment-picker>
-          <app-char-counter
-            [current]="commentText.length"
-            [max]="commentMaxLength">
-          </app-char-counter>
-          <app-attach-permission-note
-            *ngIf="!canAttachFiles"
-            class="composer-permission-note"
-            [scope]="isFleetScope ? 'fleet' : 'crew'"
-            (reasonOpenChange)="onAttachReasonOpenChange($event)">
-          </app-attach-permission-note>
-        </div>
+        <div class="lf-safe-bottom" aria-hidden="true"></div>
       </div>
-
-      <button
-        type="button"
-        class="action-btn secondary"
-        *ngIf="!commentExpanded && p.canVote"
-        (click)="openVoteDialog()">
-        {{ proposal.currentUserVote ? 'Change vote' : 'Vote' }}
-      </button>
-    </div>
-
-    <p class="alias-note" *ngIf="p.viewerAlias">
-      <span>Your anonymous alias is {{ p.viewerAlias }}</span>
-      <button
-        type="button"
-        class="alias-regen-btn"
-        *ngIf="(p.aliasRerollsRemaining ?? 0) > 0"
-        [disabled]="rerollingAlias"
-        (click)="rerollNickname($event)"
-        [attr.aria-label]="'Regenerate anonymous alias, ' + p.aliasRerollsRemaining + ' remaining'">
-        regenerate
-      </button>
-    </p>
-    </div>
-    <div class="lf-safe-bottom" aria-hidden="true"></div>
+    }
   </div>
-</div>
+}
 
-<p class="loading-text" *ngIf="loading">Loading proposal...</p>
+@if (loading) {
+  <p class="loading-text">Loading proposal...</p>
+}
 
-<div class="vote-dialog-backdrop" *ngIf="showVoteDialog" (click)="closeVoteDialog()">
-  <div
-    class="vote-dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="vote-dialog-title"
-    aria-describedby="vote-dialog-note"
-    [appAccessibleDialog]="showVoteDialog"
-    [appAccessibleDialogEscape]="closeVoteDialog"
-    (click)="$event.stopPropagation()">
-    <h2 id="vote-dialog-title">Cast your vote</h2>
-    <p class="vote-note" id="vote-dialog-note">Votes are anonymous to other crew members.</p>
-    <label class="vote-option">
-      <input type="radio" name="vote" value="approve" [(ngModel)]="selectedVote" />
-      Approve
-    </label>
-    <label class="vote-option">
-      <input type="radio" name="vote" value="disapprove" [(ngModel)]="selectedVote" />
-      Disapprove
-    </label>
-    <div class="vote-actions">
-      <button type="button" class="action-btn secondary" (click)="closeVoteDialog()">Cancel</button>
-      <button type="button" class="action-btn primary" [disabled]="!selectedVote" (click)="submitVote()">Submit</button>
+@if (showVoteDialog) {
+  <div class="vote-dialog-backdrop" (click)="closeVoteDialog()">
+    <div
+      class="vote-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vote-dialog-title"
+      aria-describedby="vote-dialog-note"
+      [appAccessibleDialog]="showVoteDialog"
+      [appAccessibleDialogEscape]="closeVoteDialog"
+      (click)="$event.stopPropagation()">
+      <h2 id="vote-dialog-title">Cast your vote</h2>
+      <p class="vote-note" id="vote-dialog-note">Votes are anonymous to other crew members.</p>
+      <label class="vote-option">
+        <input type="radio" name="vote" value="approve" [(ngModel)]="selectedVote" />
+        Approve
+      </label>
+      <label class="vote-option">
+        <input type="radio" name="vote" value="disapprove" [(ngModel)]="selectedVote" />
+        Disapprove
+      </label>
+      <div class="vote-actions">
+        <button type="button" class="action-btn secondary" (click)="closeVoteDialog()">Cancel</button>
+        <button type="button" class="action-btn primary" [disabled]="!selectedVote" (click)="submitVote()">Submit</button>
+      </div>
     </div>
   </div>
-</div>
+}
 
 <app-kick-reason-dialog
   [visible]="showKickReasonDialog"

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -42,17 +42,15 @@ function profileLocationValidator(group: AbstractControl): ValidationErrors | nu
 }
 
 @Component({
-  selector: 'app-profile-account',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-profile-account',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     CharCounterComponent,
     CountrySelectComponent
-  ],
-  templateUrl: './profile-account.component.html',
-  styleUrls: ['../profile-panel.css']
+],
+    templateUrl: './profile-account.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfileAccountComponent implements OnInit {
   form!: FormGroup;

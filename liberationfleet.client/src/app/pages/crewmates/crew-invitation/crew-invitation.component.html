@@ -4,54 +4,65 @@
   [secondaryButton]="secondaryButton">
   <div class="form-container">
     <div class="form-card">
-      <p class="state-text" *ngIf="loading">Loading invitation...</p>
-      <p class="state-text error" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
+      @if (loading) {
+        <p class="state-text">Loading invitation...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
 
-      <ng-container *ngIf="!loading && invitation && !errorMessage">
-        <ng-container *ngIf="step === 'invite'">
+      @if (!loading && invitation && !errorMessage) {
+        @if (step === 'invite') {
           <p class="intro-text">
             <strong>{{ invitation.inviterUsername }}</strong> invited you to join
             <strong>{{ invitation.crewName }}</strong>.
           </p>
-          <p class="intro-text" *ngIf="invitation.status !== 'Pending'">
-            This invitation is {{ invitation.status.toLowerCase() }}.
-          </p>
-        </ng-container>
-
-        <ng-container *ngIf="step === 'rules'">
+          @if (invitation.status !== 'Pending') {
+            <p class="intro-text">
+              This invitation is {{ invitation.status.toLowerCase() }}.
+            </p>
+          }
+        }
+        @if (step === 'rules') {
           <p class="intro-text">Accept each public rule below before requesting to join this crew.</p>
-
-          <p class="search-status" *ngIf="loadingRules">Loading rules...</p>
-          <p class="state-text" *ngIf="!loadingRules && publicRules.length === 0">
-            This crew has no public rules. You can request to join without accepting any rules.
-          </p>
-
-          <ul class="rules-list" *ngIf="!loadingRules && publicRules.length > 0">
-            <li class="rule-card" *ngFor="let rule of publicRules">
-              <h2 class="rule-title">{{ rule.title }}</h2>
-              <p class="rule-description">{{ rule.description }}</p>
-              <label class="accept-option">
-                <input
-                  type="checkbox"
-                  [checked]="isRuleAccepted(rule.id)"
-                  (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
-                Accept
-              </label>
-            </li>
-          </ul>
-        </ng-container>
-      </ng-container>
+          @if (loadingRules) {
+            <p class="search-status">Loading rules...</p>
+          }
+          @if (!loadingRules && publicRules.length === 0) {
+            <p class="state-text">
+              This crew has no public rules. You can request to join without accepting any rules.
+            </p>
+          }
+          @if (!loadingRules && publicRules.length > 0) {
+            <ul class="rules-list">
+              @for (rule of publicRules; track rule) {
+                <li class="rule-card">
+                  <h2 class="rule-title">{{ rule.title }}</h2>
+                  <p class="rule-description">{{ rule.description }}</p>
+                  <label class="accept-option">
+                    <input
+                      type="checkbox"
+                      [checked]="isRuleAccepted(rule.id)"
+                      (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
+                      Accept
+                    </label>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      </div>
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>
 
-<app-confirm-dialog
-  [visible]="showDeclineDialog"
-  title="Decline invitation?"
-  message="You will not join this crew from this invitation. You can be invited again later."
-  confirmLabel="Decline"
-  cancelLabel="Cancel"
-  (confirmed)="onConfirmDecline()"
-  (cancelled)="onCancelDecline()"
-  (dismissed)="onCancelDecline()">
-</app-confirm-dialog>
+  <app-confirm-dialog
+    [visible]="showDeclineDialog"
+    title="Decline invitation?"
+    message="You will not join this crew from this invitation. You can be invited again later."
+    confirmLabel="Decline"
+    cancelLabel="Cancel"
+    (confirmed)="onConfirmDecline()"
+    (cancelled)="onCancelDecline()"
+    (dismissed)="onCancelDecline()">
+  </app-confirm-dialog>

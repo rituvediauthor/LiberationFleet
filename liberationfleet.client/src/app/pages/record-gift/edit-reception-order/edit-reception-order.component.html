@@ -10,204 +10,227 @@
         Active cycles are unlocked for gifts; frozen cycles wait until unlocked.
       </p>
 
-      <p *ngIf="loading" class="status-text">Loading…</p>
-      <p *ngIf="!loading && errorMessage" class="error-text">{{ errorMessage }}</p>
-      <p *ngIf="!loading && !errorMessage && orderValidationMessage" class="error-text">
-        {{ orderValidationMessage }}
-      </p>
+      @if (loading) {
+        <p class="status-text">Loading…</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="error-text">{{ errorMessage }}</p>
+      }
+      @if (!loading && !errorMessage && orderValidationMessage) {
+        <p class="error-text">
+          {{ orderValidationMessage }}
+        </p>
+      }
 
-      <ng-container *ngIf="!loading && !errorMessage">
+      @if (!loading && !errorMessage) {
         <section class="editor-section">
           <div class="section-header">
             <h2>Survival thresholds</h2>
             <button type="button" class="add-btn" (click)="addThreshold()">Add threshold</button>
           </div>
-          <p class="section-hint" *ngIf="thresholds.length === 0">No active survival thresholds.</p>
-
-          <div
-            class="editor-row"
-            *ngFor="let row of thresholds; let i = index; trackBy: trackThreshold">
-            <div class="row-grid">
-              <div class="form-group">
-                <label [attr.for]="'th-owner-' + i">Owner</label>
-                <select
-                  [id]="'th-owner-' + i"
-                  class="form-input"
-                  [(ngModel)]="row.userId"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="onThresholdOwnerChange(row)"
-                  [disabled]="!!row.id">
-                  <option *ngFor="let member of members" [ngValue]="member.userId">
-                    {{ member.username }}
-                  </option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label [attr.for]="'th-month-' + i">Month (MM/YYYY)</label>
-                <input
-                  [id]="'th-month-' + i"
-                  type="text"
-                  inputmode="numeric"
-                  placeholder="MM/YYYY"
-                  class="form-input"
-                  [ngModel]="row.monthLabel"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="onThresholdMonthLabelChange(row, $event)"
-                  autocomplete="off">
-              </div>
-              <div class="form-group">
-                <label [attr.for]="'th-needed-' + i">Amount needed ($)</label>
-                <input
-                  [id]="'th-needed-' + i"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="form-input"
-                  [(ngModel)]="row.amountNeeded"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="onThresholdAmountNeededChange(row)">
-              </div>
-              <div class="form-group">
-                <label [attr.for]="'th-remaining-' + i">Amount remaining ($)</label>
-                <input
-                  [id]="'th-remaining-' + i"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="form-input"
-                  [(ngModel)]="row.amountRemaining"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="onOrderDraftChange()">
-              </div>
-              <div class="form-group order-group">
-                <label [attr.for]="'th-order-' + i">Order</label>
-                <div class="order-controls">
-                  <input
-                    [id]="'th-order-' + i"
-                    type="number"
-                    min="1"
-                    [attr.max]="thresholds.length"
-                    step="1"
+          @if (thresholds.length === 0) {
+            <p class="section-hint">No active survival thresholds.</p>
+          }
+          @for (row of thresholds; track trackThreshold(i, row); let i = $index) {
+            <div
+              class="editor-row"
+              >
+              <div class="row-grid">
+                <div class="form-group">
+                  <label [attr.for]="'th-owner-' + i">Owner</label>
+                  <select
+                    [id]="'th-owner-' + i"
                     class="form-input"
-                    [class.input-invalid]="isThresholdOrderInvalid(row)"
-                    [(ngModel)]="row.orderDraft"
+                    [(ngModel)]="row.userId"
+                    [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="onThresholdOwnerChange(row)"
+                    [disabled]="!!row.id">
+                    @for (member of members; track member) {
+                      <option [ngValue]="member.userId">
+                        {{ member.username }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label [attr.for]="'th-month-' + i">Month (MM/YYYY)</label>
+                  <input
+                    [id]="'th-month-' + i"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="MM/YYYY"
+                    class="form-input"
+                    [ngModel]="row.monthLabel"
+                    [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="onThresholdMonthLabelChange(row, $event)"
+                    autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label [attr.for]="'th-needed-' + i">Amount needed ($)</label>
+                  <input
+                    [id]="'th-needed-' + i"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="form-input"
+                    [(ngModel)]="row.amountNeeded"
+                    [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="onThresholdAmountNeededChange(row)">
+                </div>
+                <div class="form-group">
+                  <label [attr.for]="'th-remaining-' + i">Amount remaining ($)</label>
+                  <input
+                    [id]="'th-remaining-' + i"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="form-input"
+                    [(ngModel)]="row.amountRemaining"
                     [ngModelOptions]="{standalone: true}"
                     (ngModelChange)="onOrderDraftChange()">
-                  <button type="button" class="move-btn" (click)="moveThreshold(i, -1)" [disabled]="!canNudgeThreshold(row, -1)" aria-label="Decrease order">↑</button>
-                  <button type="button" class="move-btn" (click)="moveThreshold(i, 1)" [disabled]="!canNudgeThreshold(row, 1)" aria-label="Increase order">↓</button>
+                </div>
+                <div class="form-group order-group">
+                  <label [attr.for]="'th-order-' + i">Order</label>
+                  <div class="order-controls">
+                    <input
+                      [id]="'th-order-' + i"
+                      type="number"
+                      min="1"
+                      [attr.max]="thresholds.length"
+                      step="1"
+                      class="form-input"
+                      [class.input-invalid]="isThresholdOrderInvalid(row)"
+                      [(ngModel)]="row.orderDraft"
+                      [ngModelOptions]="{standalone: true}"
+                      (ngModelChange)="onOrderDraftChange()">
+                    <button type="button" class="move-btn" (click)="moveThreshold(i, -1)" [disabled]="!canNudgeThreshold(row, -1)" aria-label="Decrease order">↑</button>
+                    <button type="button" class="move-btn" (click)="moveThreshold(i, 1)" [disabled]="!canNudgeThreshold(row, 1)" aria-label="Increase order">↓</button>
+                  </div>
                 </div>
               </div>
+              <button type="button" class="remove-btn" (click)="removeThreshold(i)">Remove</button>
             </div>
-            <button type="button" class="remove-btn" (click)="removeThreshold(i)">Remove</button>
-          </div>
+          }
         </section>
-
         <section class="editor-section">
           <div class="section-header">
             <h2>Season cycles</h2>
             <button type="button" class="add-btn" (click)="addCycle()">Add cycle</button>
           </div>
-          <p class="section-hint" *ngIf="cycles.length === 0">No cycles for the active season.</p>
-
-          <div
-            class="editor-row"
-            *ngFor="let row of cycles; let i = index; trackBy: trackCycle">
-            <div class="row-badges" *ngIf="row.isEmergencyCycle || row.isPaybackCycle || row.cycleCompleted">
-              <span class="badge" *ngIf="row.isEmergencyCycle">Emergency</span>
-              <span class="badge" *ngIf="row.isPaybackCycle">Payback</span>
-              <span class="badge" *ngIf="row.cycleCompleted">Completed</span>
-            </div>
-            <div class="row-grid">
-              <div class="form-group">
-                <label [attr.for]="'cy-owner-' + i">Owner</label>
-                <select
-                  [id]="'cy-owner-' + i"
-                  class="form-input"
-                  [(ngModel)]="row.userId"
-                  [ngModelOptions]="{standalone: true}"
-                  (ngModelChange)="onCycleOwnerChange(row)"
-                  [disabled]="!!row.id">
-                  <option *ngFor="let member of members" [ngValue]="member.userId">
-                    {{ member.username }}
-                  </option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label [attr.for]="'cy-amount-' + i">Amount ($)</label>
-                <input
-                  [id]="'cy-amount-' + i"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="form-input"
-                  [(ngModel)]="row.amount"
-                  [ngModelOptions]="{standalone: true}">
-              </div>
-              <div class="form-group">
-                <label [attr.for]="'cy-remaining-' + i">Amount remaining ($)</label>
-                <input
-                  [id]="'cy-remaining-' + i"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  class="form-input"
-                  [(ngModel)]="row.amountRemaining"
-                  [ngModelOptions]="{standalone: true}">
-              </div>
-              <div class="form-group order-group">
-                <label [attr.for]="'cy-order-' + i">Order</label>
-                <div class="order-controls">
-                  <input
-                    [id]="'cy-order-' + i"
-                    type="number"
-                    min="1"
-                    [attr.max]="cycles.length"
-                    step="1"
+          @if (cycles.length === 0) {
+            <p class="section-hint">No cycles for the active season.</p>
+          }
+          @for (row of cycles; track trackCycle(i, row); let i = $index) {
+            <div
+              class="editor-row"
+              >
+              @if (row.isEmergencyCycle || row.isPaybackCycle || row.cycleCompleted) {
+                <div class="row-badges">
+                  @if (row.isEmergencyCycle) {
+                    <span class="badge">Emergency</span>
+                  }
+                  @if (row.isPaybackCycle) {
+                    <span class="badge">Payback</span>
+                  }
+                  @if (row.cycleCompleted) {
+                    <span class="badge">Completed</span>
+                  }
+                </div>
+              }
+              <div class="row-grid">
+                <div class="form-group">
+                  <label [attr.for]="'cy-owner-' + i">Owner</label>
+                  <select
+                    [id]="'cy-owner-' + i"
                     class="form-input"
-                    [class.input-invalid]="isCycleOrderInvalid(row)"
-                    [(ngModel)]="row.orderDraft"
+                    [(ngModel)]="row.userId"
                     [ngModelOptions]="{standalone: true}"
-                    (ngModelChange)="onOrderDraftChange()">
-                  <button type="button" class="move-btn" (click)="moveCycle(i, -1)" [disabled]="!canNudgeCycle(row, -1)" aria-label="Decrease order">↑</button>
-                  <button type="button" class="move-btn" (click)="moveCycle(i, 1)" [disabled]="!canNudgeCycle(row, 1)" aria-label="Increase order">↓</button>
+                    (ngModelChange)="onCycleOwnerChange(row)"
+                    [disabled]="!!row.id">
+                    @for (member of members; track member) {
+                      <option [ngValue]="member.userId">
+                        {{ member.username }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label [attr.for]="'cy-amount-' + i">Amount ($)</label>
+                  <input
+                    [id]="'cy-amount-' + i"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="form-input"
+                    [(ngModel)]="row.amount"
+                    [ngModelOptions]="{standalone: true}">
+                </div>
+                <div class="form-group">
+                  <label [attr.for]="'cy-remaining-' + i">Amount remaining ($)</label>
+                  <input
+                    [id]="'cy-remaining-' + i"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    class="form-input"
+                    [(ngModel)]="row.amountRemaining"
+                    [ngModelOptions]="{standalone: true}">
+                </div>
+                <div class="form-group order-group">
+                  <label [attr.for]="'cy-order-' + i">Order</label>
+                  <div class="order-controls">
+                    <input
+                      [id]="'cy-order-' + i"
+                      type="number"
+                      min="1"
+                      [attr.max]="cycles.length"
+                      step="1"
+                      class="form-input"
+                      [class.input-invalid]="isCycleOrderInvalid(row)"
+                      [(ngModel)]="row.orderDraft"
+                      [ngModelOptions]="{standalone: true}"
+                      (ngModelChange)="onOrderDraftChange()">
+                    <button type="button" class="move-btn" (click)="moveCycle(i, -1)" [disabled]="!canNudgeCycle(row, -1)" aria-label="Decrease order">↑</button>
+                    <button type="button" class="move-btn" (click)="moveCycle(i, 1)" [disabled]="!canNudgeCycle(row, 1)" aria-label="Increase order">↓</button>
+                  </div>
                 </div>
               </div>
+              <div class="toggle-row">
+                <label class="checkbox-row">
+                  <input
+                    type="checkbox"
+                    [checked]="row.isActive"
+                    (change)="onCycleActiveChange(row, $any($event.target).checked)"
+                    [disabled]="row.cycleCompleted">
+                  <span>Active</span>
+                </label>
+                <label class="checkbox-row">
+                  <input
+                    type="checkbox"
+                    [checked]="row.isFrozen"
+                    (change)="onCycleActiveChange(row, !$any($event.target).checked)"
+                    [disabled]="row.cycleCompleted">
+                  <span>Frozen</span>
+                </label>
+                <label class="checkbox-row">
+                  <input
+                    type="checkbox"
+                    [checked]="row.cycleCompleted"
+                    (change)="onCycleCompletedChange(row, $any($event.target).checked)">
+                  <span>Completed</span>
+                </label>
+              </div>
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeCycle(i)"
+                [disabled]="row.isEmergencyCycle || row.isPaybackCycle || (row.id && row.canRemove === false)">
+                Remove
+              </button>
             </div>
-            <div class="toggle-row">
-              <label class="checkbox-row">
-                <input
-                  type="checkbox"
-                  [checked]="row.isActive"
-                  (change)="onCycleActiveChange(row, $any($event.target).checked)"
-                  [disabled]="row.cycleCompleted">
-                <span>Active</span>
-              </label>
-              <label class="checkbox-row">
-                <input
-                  type="checkbox"
-                  [checked]="row.isFrozen"
-                  (change)="onCycleActiveChange(row, !$any($event.target).checked)"
-                  [disabled]="row.cycleCompleted">
-                <span>Frozen</span>
-              </label>
-              <label class="checkbox-row">
-                <input
-                  type="checkbox"
-                  [checked]="row.cycleCompleted"
-                  (change)="onCycleCompletedChange(row, $any($event.target).checked)">
-                <span>Completed</span>
-              </label>
-            </div>
-            <button
-              type="button"
-              class="remove-btn"
-              (click)="removeCycle(i)"
-              [disabled]="row.isEmergencyCycle || row.isPaybackCycle || (row.id && row.canRemove === false)">
-              Remove
-            </button>
-          </div>
+          }
         </section>
-      </ng-container>
+      }
     </div>
   </div>
 </app-page-layout>

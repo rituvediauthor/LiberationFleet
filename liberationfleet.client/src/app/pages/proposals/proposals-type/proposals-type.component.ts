@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
@@ -8,11 +8,10 @@ import { ContentBadgeComponent } from '../../../components/content-badge/content
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
-  selector: 'app-proposals-type',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ContentBadgeComponent],
-  templateUrl: './proposals-type.component.html',
-  styleUrl: './proposals-type.component.css'
+    selector: 'app-proposals-type',
+    imports: [PageLayoutComponent, ContentBadgeComponent],
+    templateUrl: './proposals-type.component.html',
+    styleUrl: './proposals-type.component.css'
 })
 export class ProposalsTypeComponent implements OnInit, OnDestroy {
   backButton!: ActionBarButton;

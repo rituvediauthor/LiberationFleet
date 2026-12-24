@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ForumEventPanelComponent } from './forum-event-panel.component';
 import { ForumEventService } from '../../services/forum-event.service';
 import { ToastService } from '../toast/toast.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('ForumEventPanelComponent', () => {
   let fixture: ComponentFixture<ForumEventPanelComponent>;
@@ -19,13 +20,15 @@ describe('ForumEventPanelComponent', () => {
     toast = jasmine.createSpyObj<ToastService>('ToastService', ['success', 'error']);
 
     await TestBed.configureTestingModule({
-      imports: [ForumEventPanelComponent, HttpClientTestingModule],
-      providers: [
+    imports: [ForumEventPanelComponent],
+    providers: [
         provideRouter([]),
         { provide: ForumEventService, useValue: forumEvents },
-        { provide: ToastService, useValue: toast }
-      ]
-    }).compileComponents();
+        { provide: ToastService, useValue: toast },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+}).compileComponents();
 
     fixture = TestBed.createComponent(ForumEventPanelComponent);
     component = fixture.componentInstance;

@@ -1,244 +1,289 @@
 <ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
 <div class="chat-text-page">
-  <app-location-header *ngIf="locationHeaderView" [info]="locationHeaderView"></app-location-header>
+  @if (locationHeaderView) {
+    <app-location-header [info]="locationHeaderView"></app-location-header>
+  }
 
   <div class="message-scroll" #messageScroll [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body chat-channel-body">
-    <p class="state-text" *ngIf="loading">Loading messages...</p>
-    <p class="state-text error" *ngIf="!loading && loadError">{{ loadError }}</p>
-    <p class="state-text" *ngIf="loadingOlder">Loading older messages...</p>
+      @if (loading) {
+        <p class="state-text">Loading messages...</p>
+      }
+      @if (!loading && loadError) {
+        <p class="state-text error">{{ loadError }}</p>
+      }
+      @if (loadingOlder) {
+        <p class="state-text">Loading older messages...</p>
+      }
 
-    <div class="message-list" *ngIf="contentRevealed && !loading && !loadError">
-      <article
-        #messageItem
-        class="message-bubble"
-        *ngFor="let message of messages; trackBy: trackByMessageId"
-        [lfNotificationTarget]="message.id"
-        [lfNotificationPrefix]="notifyPrefix"
-        [lfHighlightId]="highlightId"
-        [class.own]="isOwnMessage(message)"
-        [class.removed]="isRemovedByModerator(message)"
-        [class.pending-send]="message.sendStatus === 'sending'"
-        [class.failed-send]="message.sendStatus === 'failed'"
-        [class.media-primary]="!isRemovedByModerator(message) && !message.body && (message.resolvedAttachments?.length ?? 0) > 0">
-        <div class="message-header">
-          <p class="message-meta">
-            <app-author-identity
-              [anonymous]="isAnonymousAuthor(message)"
-              [userId]="message.authorUserId"
-              [username]="displayAuthor(message)"
-              [avatarResourceId]="message.authorAvatarResourceId"
-              [crewId]="crewId || null"
-              [fleetId]="fleetId || null"
-              [linkScope]="isFleetScope ? 'fleet' : 'crew'"
-              [nameAsStrong]="true"
-              size="sm">
-            </app-author-identity>
-            <span>·</span>
-            <span>{{ message.createdAt | date:'short' }}</span>
-          </p>
-          <div class="message-actions" *ngIf="message.id > 0">
+      @if (contentRevealed && !loading && !loadError) {
+        <div class="message-list">
+          @for (message of messages; track trackByMessageId($index, message)) {
+            <article
+              #messageItem
+              class="message-bubble"
+              [lfNotificationTarget]="message.id"
+              [lfNotificationPrefix]="notifyPrefix"
+              [lfHighlightId]="highlightId"
+              [class.own]="isOwnMessage(message)"
+              [class.removed]="isRemovedByModerator(message)"
+              [class.pending-send]="message.sendStatus === 'sending'"
+              [class.failed-send]="message.sendStatus === 'failed'"
+              [class.media-primary]="!isRemovedByModerator(message) && !message.body && (message.resolvedAttachments?.length ?? 0) > 0">
+              <div class="message-header">
+                <p class="message-meta">
+                  <app-author-identity
+                    [anonymous]="isAnonymousAuthor(message)"
+                    [userId]="message.authorUserId"
+                    [username]="displayAuthor(message)"
+                    [avatarResourceId]="message.authorAvatarResourceId"
+                    [crewId]="crewId || null"
+                    [fleetId]="fleetId || null"
+                    [linkScope]="isFleetScope ? 'fleet' : 'crew'"
+                    [nameAsStrong]="true"
+                    size="sm">
+                  </app-author-identity>
+                  <span>·</span>
+                  <span>{{ message.createdAt | date:'short' }}</span>
+                </p>
+                @if (message.id > 0) {
+                  <div class="message-actions">
+                    <button
+                      type="button"
+                      class="kebab-btn"
+                      aria-label="Message options"
+                      [attr.aria-expanded]="openMessageMenuId === message.id"
+                      aria-haspopup="menu"
+                      (click)="toggleMessageMenu(message.id, $event)">
+                      <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                    </button>
+                    @if (openMessageMenuId === message.id) {
+                      <div
+                        class="message-menu"
+                        role="menu"
+                        (click)="$event.stopPropagation()"
+                        (keydown.escape)="closeMenus()">
+                        @if (canEditMessage(message)) {
+                          <button type="button" role="menuitem" (click)="startEditMessage(message, $event)">Edit</button>
+                        }
+                        @if (canDeleteOwnMessage(message)) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="danger-item"
+                            (click)="deleteOwnMessage(message, $event)">
+                            Delete
+                          </button>
+                        }
+                        @if (canReportMessage(message)) {
+                          <button type="button" role="menuitem" (click)="openReportMessage(message, $event)">Report</button>
+                        }
+                        @if (canBlockMessageAuthor(message)) {
+                          <button type="button" role="menuitem" (click)="openReportMessage(message, $event, 'block')">Block user</button>
+                        }
+                        @if (canRemoveAsModerator(message)) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="danger-item"
+                            (click)="removeAsModerator(message, $event)">
+                            Remove
+                          </button>
+                        }
+                        @if (canViewRemoved(message)) {
+                          <button type="button" role="menuitem" (click)="openViewRemoved(message, $event)">View</button>
+                        }
+                        @if (canRestoreMessage(message)) {
+                          <button type="button" role="menuitem" (click)="restoreMessage(message, $event)">Restore</button>
+                        }
+                        @if (canKickAnonymous(message)) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="danger-item"
+                            (click)="openKickFromMessage(message, $event)">
+                            Kick from crew
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+              @if (isRemovedByModerator(message)) {
+                <p class="removed-notice">Post removed by a moderator</p>
+              }
+              @if (!isRemovedByModerator(message) && message.body) {
+                <p class="message-body"><app-mention-text [text]="message.body" /></p>
+              }
+              @if (!isRemovedByModerator(message)) {
+                <app-proposal-attachment-display
+                  [attachments]="message.resolvedAttachments ?? []"
+                  [compact]="true">
+                </app-proposal-attachment-display>
+              }
+              @if (message.id > 0 && !isRemovedByModerator(message)) {
+                <div class="message-engagement">
+                  <button
+                    type="button"
+                    class="message-like-btn"
+                    [class.liked]="message.likedByCurrentUser"
+                    [attr.aria-pressed]="!!message.likedByCurrentUser"
+                    [attr.aria-label]="message.likedByCurrentUser ? 'Unlike message' : 'Like message'"
+                    (click)="toggleMessageLike(message, $event)">
+                    <i
+                      class="fa-heart like-heart"
+                      [class.fa-solid]="!!message.likedByCurrentUser"
+                      [class.fa-regular]="!message.likedByCurrentUser"
+                    aria-hidden="true"></i>
+                    <span
+                      class="like-count"
+                    [class.is-empty]="!(message.likeCount)">{{ message.likeCount || 0 }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="view-likes-link"
+                    [class.is-empty]="!(message.likeCount)"
+                    [disabled]="!(message.likeCount)"
+                    (click)="openMessageLikers(message, $event)">
+                    View
+                  </button>
+                </div>
+              }
+              @if (message.sendStatus === 'failed') {
+                <div class="message-send-status">
+                  <p class="message-send-error">Couldn't send</p>
+                  <div class="message-send-actions">
+                    <button type="button" class="link-btn" (click)="retryFailedMessage(message, $event)">Retry</button>
+                    <button type="button" class="link-btn" (click)="dismissFailedMessage(message, $event)">Dismiss</button>
+                  </div>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (contentRevealed) {
+    <div class="chat-action-bar" [appComposerFooterPad]="messageScroll">
+      @if (typingLabel) {
+        <p class="typing-indicator" aria-live="polite">{{ typingLabel }}</p>
+      }
+      <div class="chat-action-bar-inner">
+        <button
+          type="button"
+          class="back-btn"
+          (click)="onBackAction()"
+          [attr.aria-label]="composerExpanded ? 'Minimize writing area' : 'Go back'">
+          <i
+            class="fa-solid"
+            [class.fa-angle-down]="composerExpanded"
+            [class.fa-angle-left]="!composerExpanded"
+          aria-hidden="true"></i>
+        </button>
+        <div class="composer" [class.expanded]="composerExpanded">
+          <div class="composer-input-row">
+            <textarea
+              class="message-input"
+              [class.expanded]="composerExpanded"
+              [class.anonymous-active]="composeAnonymously"
+              [(ngModel)]="messageText"
+              (ngModelChange)="onMessageInput()"
+              appMentionAutocomplete
+              [(mentionedUserIds)]="mentionedUserIds"
+              (focus)="onComposerFocus()"
+              (blur)="onComposerBlur()"
+              [placeholder]="editingMessageId ? 'Edit message...' : 'Message...'"
+              [attr.aria-label]="editingMessageId ? 'Edit message' : 'Message'"
+              [attr.maxlength]="messageMaxLength"
+            rows="1"></textarea>
+            @if (!composerExpanded) {
+              <button
+                type="button"
+                class="anonymous-mode-btn"
+                [class.active]="composeAnonymously"
+                (mousedown)="$event.preventDefault()"
+                (click)="toggleComposeAnonymously()"
+                [attr.aria-pressed]="composeAnonymously"
+                [attr.aria-label]="composeAnonymously ? 'Disable anonymous posting' : 'Enable anonymous posting'"
+                [title]="composeAnonymously ? 'Anonymous posting on' : 'Post anonymously'">
+                <i class="fa-solid fa-user-secret" aria-hidden="true"></i>
+              </button>
+            }
+            @if (composerExpanded) {
+              <div class="composer-actions-col">
+                <button
+                  type="button"
+                  class="composer-send-btn"
+                  [disabled]="!canSend()"
+                  (click)="sendMessage()"
+                  [attr.aria-label]="editingMessageId ? 'Save' : 'Send'">
+                  <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                </button>
+              </div>
+            }
+          </div>
+          <div class="composer-tools" [class.collapsed-tools]="!composerExpanded">
+            <!-- Keep picker mounted while collapsed so iOS file-dialog focus cannot destroy it mid-select. -->
+            @if (canAttachFiles) {
+              <app-proposal-attachment-picker
+                class="message-attachment-picker"
+                [class.collapsed]="!composerExpanded"
+                [attachments]="messageAttachments"
+                [cryptoScope]="fleetId > 0 ? { fleetId: fleetId } : (crewId > 0 ? { crewId: crewId } : null)"
+                (fileDialogOpenChange)="onFileDialogOpenChange($event)"
+                (attachmentsChange)="onAttachmentsChange()">
+              </app-proposal-attachment-picker>
+            }
+            <app-char-counter
+              [current]="messageText.length"
+              [max]="messageMaxLength">
+            </app-char-counter>
+            @if (editingMessageId) {
+              <button
+                type="button"
+                class="composer-cancel-btn"
+                [disabled]="sending"
+                (click)="cancelEditMessage()">
+                Cancel
+              </button>
+            }
+            @if (!canAttachFiles) {
+              <app-attach-permission-note
+                class="composer-permission-note"
+                [scope]="fleetId > 0 ? 'fleet' : 'crew'"
+                (reasonOpenChange)="onAttachReasonOpenChange($event)">
+              </app-attach-permission-note>
+            }
             <button
               type="button"
-              class="kebab-btn"
-              aria-label="Message options"
-              [attr.aria-expanded]="openMessageMenuId === message.id"
-              aria-haspopup="menu"
-              (click)="toggleMessageMenu(message.id, $event)">
-              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+              class="anonymous-mode-btn"
+              [class.active]="composeAnonymously"
+              (mousedown)="$event.preventDefault()"
+              (click)="toggleComposeAnonymously()"
+              [attr.aria-pressed]="composeAnonymously"
+              [attr.aria-label]="composeAnonymously ? 'Disable anonymous posting' : 'Enable anonymous posting'"
+              [title]="composeAnonymously ? 'Anonymous posting on' : 'Post anonymously'">
+              <i class="fa-solid fa-user-secret" aria-hidden="true"></i>
             </button>
-            <div
-              class="message-menu"
-              role="menu"
-              *ngIf="openMessageMenuId === message.id"
-              (click)="$event.stopPropagation()"
-              (keydown.escape)="closeMenus()">
-              <button type="button" role="menuitem" *ngIf="canEditMessage(message)" (click)="startEditMessage(message, $event)">Edit</button>
-              <button
-                type="button"
-                role="menuitem"
-                class="danger-item"
-                *ngIf="canDeleteOwnMessage(message)"
-                (click)="deleteOwnMessage(message, $event)">
-                Delete
-              </button>
-              <button type="button" role="menuitem" *ngIf="canReportMessage(message)" (click)="openReportMessage(message, $event)">Report</button>
-              <button type="button" role="menuitem" *ngIf="canBlockMessageAuthor(message)" (click)="openReportMessage(message, $event, 'block')">Block user</button>
-              <button
-                type="button"
-                role="menuitem"
-                class="danger-item"
-                *ngIf="canRemoveAsModerator(message)"
-                (click)="removeAsModerator(message, $event)">
-                Remove
-              </button>
-              <button type="button" role="menuitem" *ngIf="canViewRemoved(message)" (click)="openViewRemoved(message, $event)">View</button>
-              <button type="button" role="menuitem" *ngIf="canRestoreMessage(message)" (click)="restoreMessage(message, $event)">Restore</button>
-              <button
-                type="button"
-                role="menuitem"
-                class="danger-item"
-                *ngIf="canKickAnonymous(message)"
-                (click)="openKickFromMessage(message, $event)">
-                Kick from crew
-              </button>
+          </div>
+          @if (composerExpanded && keptEditAttachments.length > 0) {
+            <div class="kept-attachments">
+              @for (attachment of keptEditAttachments; track attachment; let i = $index) {
+                <div class="kept-attachment">
+                  <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : (attachment.type === 'image' ? 'Image' : 'Attachment')) }}</span>
+                  <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
+                </div>
+              }
             </div>
-          </div>
-        </div>
-        <p class="removed-notice" *ngIf="isRemovedByModerator(message)">Post removed by a moderator</p>
-        <p class="message-body" *ngIf="!isRemovedByModerator(message) && message.body"><app-mention-text [text]="message.body" /></p>
-        <app-proposal-attachment-display
-          *ngIf="!isRemovedByModerator(message)"
-          [attachments]="message.resolvedAttachments ?? []"
-          [compact]="true">
-        </app-proposal-attachment-display>
-        <div class="message-engagement" *ngIf="message.id > 0 && !isRemovedByModerator(message)">
-          <button
-            type="button"
-            class="message-like-btn"
-            [class.liked]="message.likedByCurrentUser"
-            [attr.aria-pressed]="!!message.likedByCurrentUser"
-            [attr.aria-label]="message.likedByCurrentUser ? 'Unlike message' : 'Like message'"
-            (click)="toggleMessageLike(message, $event)">
-            <i
-              class="fa-heart like-heart"
-              [class.fa-solid]="!!message.likedByCurrentUser"
-              [class.fa-regular]="!message.likedByCurrentUser"
-              aria-hidden="true"></i>
-            <span
-              class="like-count"
-              [class.is-empty]="!(message.likeCount)">{{ message.likeCount || 0 }}</span>
-          </button>
-          <button
-            type="button"
-            class="view-likes-link"
-            [class.is-empty]="!(message.likeCount)"
-            [disabled]="!(message.likeCount)"
-            (click)="openMessageLikers(message, $event)">
-            View
-          </button>
-        </div>
-        <div class="message-send-status" *ngIf="message.sendStatus === 'failed'">
-          <p class="message-send-error">Couldn't send</p>
-          <div class="message-send-actions">
-            <button type="button" class="link-btn" (click)="retryFailedMessage(message, $event)">Retry</button>
-            <button type="button" class="link-btn" (click)="dismissFailedMessage(message, $event)">Dismiss</button>
-          </div>
-        </div>
-      </article>
-    </div>
-    </div>
-  </div>
-
-  <div class="chat-action-bar" *ngIf="contentRevealed" [appComposerFooterPad]="messageScroll">
-    <p class="typing-indicator" *ngIf="typingLabel" aria-live="polite">{{ typingLabel }}</p>
-    <div class="chat-action-bar-inner">
-    <button
-      type="button"
-      class="back-btn"
-      (click)="onBackAction()"
-      [attr.aria-label]="composerExpanded ? 'Minimize writing area' : 'Go back'">
-      <i
-        class="fa-solid"
-        [class.fa-angle-down]="composerExpanded"
-        [class.fa-angle-left]="!composerExpanded"
-        aria-hidden="true"></i>
-    </button>
-
-    <div class="composer" [class.expanded]="composerExpanded">
-      <div class="composer-input-row">
-        <textarea
-          class="message-input"
-          [class.expanded]="composerExpanded"
-          [class.anonymous-active]="composeAnonymously"
-          [(ngModel)]="messageText"
-          (ngModelChange)="onMessageInput()"
-          appMentionAutocomplete
-          [(mentionedUserIds)]="mentionedUserIds"
-          (focus)="onComposerFocus()"
-          (blur)="onComposerBlur()"
-          [placeholder]="editingMessageId ? 'Edit message...' : 'Message...'"
-          [attr.aria-label]="editingMessageId ? 'Edit message' : 'Message'"
-          [attr.maxlength]="messageMaxLength"
-          rows="1"></textarea>
-
-        <button
-          type="button"
-          class="anonymous-mode-btn"
-          *ngIf="!composerExpanded"
-          [class.active]="composeAnonymously"
-          (mousedown)="$event.preventDefault()"
-          (click)="toggleComposeAnonymously()"
-          [attr.aria-pressed]="composeAnonymously"
-          [attr.aria-label]="composeAnonymously ? 'Disable anonymous posting' : 'Enable anonymous posting'"
-          [title]="composeAnonymously ? 'Anonymous posting on' : 'Post anonymously'">
-          <i class="fa-solid fa-user-secret" aria-hidden="true"></i>
-        </button>
-
-        <div class="composer-actions-col" *ngIf="composerExpanded">
-          <button
-            type="button"
-            class="composer-send-btn"
-            [disabled]="!canSend()"
-            (click)="sendMessage()"
-            [attr.aria-label]="editingMessageId ? 'Save' : 'Send'">
-            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-          </button>
+          }
         </div>
       </div>
-
-      <div class="composer-tools" [class.collapsed-tools]="!composerExpanded">
-      <!-- Keep picker mounted while collapsed so iOS file-dialog focus cannot destroy it mid-select. -->
-      <app-proposal-attachment-picker
-        class="message-attachment-picker"
-        *ngIf="canAttachFiles"
-        [class.collapsed]="!composerExpanded"
-        [attachments]="messageAttachments"
-        [cryptoScope]="fleetId > 0 ? { fleetId: fleetId } : (crewId > 0 ? { crewId: crewId } : null)"
-        (fileDialogOpenChange)="onFileDialogOpenChange($event)"
-        (attachmentsChange)="onAttachmentsChange()">
-      </app-proposal-attachment-picker>
-      <app-char-counter
-        [current]="messageText.length"
-        [max]="messageMaxLength">
-      </app-char-counter>
-      <button
-        type="button"
-        class="composer-cancel-btn"
-        *ngIf="editingMessageId"
-        [disabled]="sending"
-        (click)="cancelEditMessage()">
-        Cancel
-      </button>
-      <app-attach-permission-note
-        *ngIf="!canAttachFiles"
-        class="composer-permission-note"
-        [scope]="fleetId > 0 ? 'fleet' : 'crew'"
-        (reasonOpenChange)="onAttachReasonOpenChange($event)">
-      </app-attach-permission-note>
-        <button
-          type="button"
-          class="anonymous-mode-btn"
-          [class.active]="composeAnonymously"
-          (mousedown)="$event.preventDefault()"
-          (click)="toggleComposeAnonymously()"
-          [attr.aria-pressed]="composeAnonymously"
-          [attr.aria-label]="composeAnonymously ? 'Disable anonymous posting' : 'Enable anonymous posting'"
-          [title]="composeAnonymously ? 'Anonymous posting on' : 'Post anonymously'">
-          <i class="fa-solid fa-user-secret" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <div class="kept-attachments" *ngIf="composerExpanded && keptEditAttachments.length > 0">
-        <div class="kept-attachment" *ngFor="let attachment of keptEditAttachments; let i = index">
-          <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : (attachment.type === 'image' ? 'Image' : 'Attachment')) }}</span>
-          <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
-        </div>
-      </div>
+      <div class="lf-safe-bottom" aria-hidden="true"></div>
     </div>
-    </div>
-    <div class="lf-safe-bottom" aria-hidden="true"></div>
-  </div>
+  }
 </div>
 
 <app-adult-content-gate
@@ -281,42 +326,48 @@
   (close)="closeLikersDialog()">
 </app-content-likers-dialog>
 
-<div class="chat-anonymous-reminder-backdrop" *ngIf="viewingRemovedMessage" (click)="onViewRemovedBackdrop($event)">
-  <div
-    class="chat-anonymous-reminder-card"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="removed-message-title"
-    [appAccessibleDialog]="!!viewingRemovedMessage"
-    [appAccessibleDialogEscape]="closeViewRemovedBound"
-    (click)="$event.stopPropagation()">
-    <h2 id="removed-message-title" class="dialog-title">Removed message</h2>
-    <p class="dialog-message" *ngIf="viewingRemovedMessage.body"><app-mention-text [text]="viewingRemovedMessage.body" /></p>
-    <app-proposal-attachment-display
-      [attachments]="viewingRemovedMessage.resolvedAttachments ?? []"
-      [compact]="true">
-    </app-proposal-attachment-display>
-    <button type="button" class="dialog-button" (click)="closeViewRemoved()">Close</button>
+@if (viewingRemovedMessage) {
+  <div class="chat-anonymous-reminder-backdrop" (click)="onViewRemovedBackdrop($event)">
+    <div
+      class="chat-anonymous-reminder-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="removed-message-title"
+      [appAccessibleDialog]="!!viewingRemovedMessage"
+      [appAccessibleDialogEscape]="closeViewRemovedBound"
+      (click)="$event.stopPropagation()">
+      <h2 id="removed-message-title" class="dialog-title">Removed message</h2>
+      @if (viewingRemovedMessage.body) {
+        <p class="dialog-message"><app-mention-text [text]="viewingRemovedMessage.body" /></p>
+      }
+      <app-proposal-attachment-display
+        [attachments]="viewingRemovedMessage.resolvedAttachments ?? []"
+        [compact]="true">
+      </app-proposal-attachment-display>
+      <button type="button" class="dialog-button" (click)="closeViewRemoved()">Close</button>
+    </div>
   </div>
-</div>
+}
 
-<div class="chat-anonymous-reminder-backdrop" *ngIf="showAnonymousReminderDialog" (click)="onAnonymousReminderBackdrop($event)">
-  <div
-    class="chat-anonymous-reminder-card"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="anonymous-reminder-title"
-    [appAccessibleDialog]="showAnonymousReminderDialog"
-    [appAccessibleDialogEscape]="dismissAnonymousReminderBound"
-    (click)="$event.stopPropagation()">
-    <h2 id="anonymous-reminder-title" class="dialog-title">Anonymous posting</h2>
-    <p class="dialog-message">
-      Your messages will appear as Anonymous. Crewmates will not see your name, but they can still propose to kick you from the crew for what you post.
-    </p>
-    <label class="remember-toggle">
-      <input type="checkbox" [(ngModel)]="dontRemindAnonymousMode" />
-      Don’t remind me
-    </label>
-    <button type="button" class="dialog-button" (click)="confirmAnonymousReminder()">Okay</button>
+@if (showAnonymousReminderDialog) {
+  <div class="chat-anonymous-reminder-backdrop" (click)="onAnonymousReminderBackdrop($event)">
+    <div
+      class="chat-anonymous-reminder-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="anonymous-reminder-title"
+      [appAccessibleDialog]="showAnonymousReminderDialog"
+      [appAccessibleDialogEscape]="dismissAnonymousReminderBound"
+      (click)="$event.stopPropagation()">
+      <h2 id="anonymous-reminder-title" class="dialog-title">Anonymous posting</h2>
+      <p class="dialog-message">
+        Your messages will appear as Anonymous. Crewmates will not see your name, but they can still propose to kick you from the crew for what you post.
+      </p>
+      <label class="remember-toggle">
+        <input type="checkbox" [(ngModel)]="dontRemindAnonymousMode" />
+        Don’t remind me
+      </label>
+      <button type="button" class="dialog-button" (click)="confirmAnonymousReminder()">Okay</button>
+    </div>
   </div>
-</div>
+}

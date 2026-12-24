@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
@@ -12,11 +12,10 @@ import { NotificationContentService } from '../../../services/notification-conte
 type InviteStep = 'invite' | 'rules';
 
 @Component({
-  selector: 'app-crew-invitation',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ConfirmDialogComponent],
-  templateUrl: './crew-invitation.component.html',
-  styleUrl: './crew-invitation.component.css'
+    selector: 'app-crew-invitation',
+    imports: [PageLayoutComponent, ConfirmDialogComponent],
+    templateUrl: './crew-invitation.component.html',
+    styleUrl: './crew-invitation.component.css'
 })
 export class CrewInvitationComponent implements OnInit {
   invitation: CrewInvitation | null = null;

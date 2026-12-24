@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -19,18 +19,16 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { EMERGENCY_LEVEL_HINT } from '../../../constants/emergency-level';
 
 @Component({
-  selector: 'app-add-non-crewmate',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-add-non-crewmate',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     IdentityGroupsEditorComponent,
     CharCounterComponent
-  ],
-  templateUrl: './add-non-crewmate.component.html',
-  styleUrl: './add-non-crewmate.component.css'
+],
+    templateUrl: './add-non-crewmate.component.html',
+    styleUrl: './add-non-crewmate.component.css'
 })
 export class AddNonCrewmateComponent implements OnInit {
   form!: FormGroup;

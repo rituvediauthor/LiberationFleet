@@ -1,5 +1,5 @@
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NavigationService } from '../../../services/navigation.service';
@@ -14,11 +14,10 @@ import { CrewMembershipStatus } from '../../../models/crew.model';
 import { FleetStatus } from '../../../models/fleet.model';
 
 @Component({
-  selector: 'app-arrange-chat-channels',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './arrange-chat-channels.component.html',
-  styleUrl: './arrange-chat-channels.component.css'
+    selector: 'app-arrange-chat-channels',
+    imports: [PageLayoutComponent],
+    templateUrl: './arrange-chat-channels.component.html',
+    styleUrl: './arrange-chat-channels.component.css'
 })
 export class ArrangeChatChannelsComponent implements OnInit, OnDestroy {
   rooms: ChatRoomListItem[] = [];

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { catchError, startWith, switchMap } from 'rxjs/operators';
@@ -14,11 +14,10 @@ import { CrewFindPanelComponent } from './crew-find-panel.component';
 const MEMBERSHIP_POLL_MS = 4000;
 
 @Component({
-  selector: 'app-crew-find',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, HubLoadingComponent, CrewFindPanelComponent],
-  templateUrl: './crew-find.component.html',
-  styleUrl: './crew-find.component.css'
+    selector: 'app-crew-find',
+    imports: [PageLayoutComponent, HubLoadingComponent, CrewFindPanelComponent],
+    templateUrl: './crew-find.component.html',
+    styleUrl: './crew-find.component.css'
 })
 export class CrewFindComponent implements OnInit, OnDestroy {
   membership: CrewMembershipStatus | null = null;

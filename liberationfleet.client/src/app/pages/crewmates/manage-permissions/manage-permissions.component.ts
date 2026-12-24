@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,11 +10,10 @@ import { CrewmateProfile } from '../../../models/crewmate.model';
 import { forkJoin, of } from 'rxjs';
 
 @Component({
-  selector: 'app-manage-permissions',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './manage-permissions.component.html',
-  styleUrl: './manage-permissions.component.css'
+    selector: 'app-manage-permissions',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './manage-permissions.component.html',
+    styleUrl: './manage-permissions.component.css'
 })
 export class ManagePermissionsComponent implements OnInit {
   profile: CrewmateProfile | null = null;

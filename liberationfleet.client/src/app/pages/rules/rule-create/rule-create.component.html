@@ -12,38 +12,42 @@
           [maxlength]="titleMaxLength"
           [attr.aria-invalid]="isInvalid('title')"
           [attr.aria-describedby]="isInvalid('title') ? 'title-error' : null" />
-        <app-char-counter [current]="form.get('title')?.value?.length || 0" [max]="titleMaxLength"></app-char-counter>
-        <span id="title-error" class="error-text" role="alert" *ngIf="isInvalid('title')">
-          Title is required
-        </span>
-      </div>
+          <app-char-counter [current]="form.get('title')?.value?.length || 0" [max]="titleMaxLength"></app-char-counter>
+          @if (isInvalid('title')) {
+            <span id="title-error" class="error-text" role="alert">
+              Title is required
+            </span>
+          }
+        </div>
 
-      <div class="form-group">
-        <label for="description">Description</label>
-        <textarea
-          id="description"
-          class="form-input textarea"
-          rows="8"
-          formControlName="description"
-          placeholder="Describe the rule"
-          [maxlength]="descriptionMaxLength"
-          [attr.aria-invalid]="isInvalid('description')"
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            class="form-input textarea"
+            rows="8"
+            formControlName="description"
+            placeholder="Describe the rule"
+            [maxlength]="descriptionMaxLength"
+            [attr.aria-invalid]="isInvalid('description')"
           [attr.aria-describedby]="isInvalid('description') ? 'description-error' : null"></textarea>
-        <app-char-counter [current]="form.get('description')?.value?.length || 0" [max]="descriptionMaxLength"></app-char-counter>
-        <span id="description-error" class="error-text" role="alert" *ngIf="isInvalid('description')">
-          Description is required
-        </span>
-      </div>
+          <app-char-counter [current]="form.get('description')?.value?.length || 0" [max]="descriptionMaxLength"></app-char-counter>
+          @if (isInvalid('description')) {
+            <span id="description-error" class="error-text" role="alert">
+              Description is required
+            </span>
+          }
+        </div>
 
-      <div class="form-group public-option">
-        <label class="checkbox-option">
-          <input type="checkbox" formControlName="isPublic" />
-          Public
-        </label>
-        <p class="hint-text">
-          This rule will not be encrypted if public. Users looking to join this crew will see this rule and have to agree to it before they can request to join.
-        </p>
-      </div>
-    </form>
-  </div>
-</app-page-layout>
+        <div class="form-group public-option">
+          <label class="checkbox-option">
+            <input type="checkbox" formControlName="isPublic" />
+            Public
+          </label>
+          <p class="hint-text">
+            This rule will not be encrypted if public. Users looking to join this crew will see this rule and have to agree to it before they can request to join.
+          </p>
+        </div>
+      </form>
+    </div>
+  </app-page-layout>

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
@@ -19,11 +19,10 @@ import {
 } from '../../utils/donation-nav.util';
 
 @Component({
-  selector: 'app-donate',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './donate.component.html',
-  styleUrl: './donate.component.css'
+    selector: 'app-donate',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './donate.component.html',
+    styleUrl: './donate.component.css'
 })
 export class DonateComponent implements OnInit {
   backButton!: ActionBarButton;

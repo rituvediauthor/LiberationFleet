@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -10,11 +10,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { describeLoadError } from '../../utils/http-error.util';
 
 @Component({
-  selector: 'app-sign-in',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, RouterLink],
-  templateUrl: './sign-in.component.html',
-  styleUrl: './sign-in.component.css'
+    selector: 'app-sign-in',
+    imports: [ReactiveFormsModule, PageLayoutComponent, RouterLink],
+    templateUrl: './sign-in.component.html',
+    styleUrl: './sign-in.component.css'
 })
 export class SignInComponent {
   @ViewChild('passwordInput') passwordInput?: ElementRef<HTMLInputElement>;

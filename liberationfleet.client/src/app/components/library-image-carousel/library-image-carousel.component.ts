@@ -7,20 +7,19 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 import { enterMediaDetailZoom, exitMediaDetailZoom } from '../../utils/media-viewport-zoom';
 
 @Component({
-  selector: 'app-library-image-carousel',
-  standalone: true,
-  imports: [CommonModule, AccessibleDialogDirective],
-  templateUrl: './library-image-carousel.component.html',
-  styleUrl: './library-image-carousel.component.css',
-  host: {
-    '[class.variant-card]': 'variant === "card"',
-    '[class.variant-inline]': 'variant === "inline"'
-  }
+    selector: 'app-library-image-carousel',
+    imports: [AccessibleDialogDirective],
+    templateUrl: './library-image-carousel.component.html',
+    styleUrl: './library-image-carousel.component.css',
+    host: {
+        '[class.variant-card]': 'variant === "card"',
+        '[class.variant-inline]': 'variant === "inline"'
+    }
 })
 export class LibraryImageCarouselComponent implements OnDestroy {
   @Input() images: string[] = [];

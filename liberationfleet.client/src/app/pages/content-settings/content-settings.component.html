@@ -2,38 +2,48 @@
   <div class="content-settings-page">
     <p id="content-settings-heading" class="intro">Choose how 18+ chats and posts are shown.</p>
 
-    <p *ngIf="loading" class="state-text">Loading preferences...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && adultContentLockedOnIos" class="state-text ios-lock-note">
-      Adult content can only be enabled on the web at liberationfleet.org.
-    </p>
+    @if (loading) {
+      <p class="state-text">Loading preferences...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && adultContentLockedOnIos) {
+      <p class="state-text ios-lock-note">
+        Adult content can only be enabled on the web at liberationfleet.org.
+      </p>
+    }
 
-    <div
-      class="preference-list"
-      role="radiogroup"
-      aria-labelledby="content-settings-heading"
-      *ngIf="!loading">
-      <label class="preference-row" *ngFor="let option of options" [class.disabled]="isOptionDisabled(option.value)">
-        <input
-          type="radio"
-          name="adultContentPreference"
-          [value]="option.value"
-          [disabled]="isOptionDisabled(option.value)"
-          [checked]="selectedPreference === option.value"
-          (change)="onPreferenceChange(option.value)">
-        <span class="preference-copy">
-          <span class="preference-label">{{ option.label }}</span>
-          <span class="preference-description">{{ option.description }}</span>
-        </span>
-      </label>
+    @if (!loading) {
+      <div
+        class="preference-list"
+        role="radiogroup"
+        aria-labelledby="content-settings-heading"
+        >
+        @for (option of options; track option) {
+          <label class="preference-row" [class.disabled]="isOptionDisabled(option.value)">
+            <input
+              type="radio"
+              name="adultContentPreference"
+              [value]="option.value"
+              [disabled]="isOptionDisabled(option.value)"
+              [checked]="selectedPreference === option.value"
+              (change)="onPreferenceChange(option.value)">
+              <span class="preference-copy">
+                <span class="preference-label">{{ option.label }}</span>
+                <span class="preference-description">{{ option.description }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      }
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>
 
-<app-settings-password-dialog
-  [visible]="showPasswordDialog"
-  [errorMessage]="passwordDialogError"
-  [verifying]="passwordDialogVerifying"
-  (confirmed)="onPasswordDialogConfirmed($event)"
-  (dismissed)="onPasswordDialogDismissed()">
-</app-settings-password-dialog>
+  <app-settings-password-dialog
+    [visible]="showPasswordDialog"
+    [errorMessage]="passwordDialogError"
+    [verifying]="passwordDialogVerifying"
+    (confirmed)="onPasswordDialogConfirmed($event)"
+    (dismissed)="onPasswordDialogDismissed()">
+  </app-settings-password-dialog>

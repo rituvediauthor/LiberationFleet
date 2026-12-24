@@ -10,7 +10,7 @@ import {
   ViewChild,
   ViewChildren
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FleetService } from '../../services/fleet.service';
@@ -43,11 +43,10 @@ import { Observable, map } from 'rxjs';
 export type GiftLogScope = 'crew' | 'fleet';
 
 @Component({
-  selector: 'app-gift-log',
-  standalone: true,
-  imports: [CommonModule, FormsModule, LocationHeaderComponent, NotificationTargetDirective, ForumEngagementBarComponent, ContentLikersDialogComponent],
-  templateUrl: './gift-log.component.html',
-  styleUrl: './gift-log.component.css'
+    selector: 'app-gift-log',
+    imports: [FormsModule, LocationHeaderComponent, NotificationTargetDirective, ForumEngagementBarComponent, ContentLikersDialogComponent],
+    templateUrl: './gift-log.component.html',
+    styleUrl: './gift-log.component.css'
 })
 export class GiftLogComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('logContainer') logContainer?: ElementRef<HTMLDivElement>;

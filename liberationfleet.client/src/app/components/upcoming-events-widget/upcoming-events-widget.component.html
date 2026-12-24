@@ -1,50 +1,61 @@
-<section *ngIf="events.length > 0" class="events-widget" aria-label="Upcoming events">
-  <div class="events-header">
-    <span class="events-label">
-      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-      Upcoming events
-    </span>
-    <span *ngIf="hasCarouselControls" class="events-position">{{ activeIndex + 1 }} / {{ events.length }}</span>
-  </div>
-
-  <div
-    #viewport
-    class="carousel-viewport"
-    (touchstart)="onTouchStart($event)"
-    (touchmove)="onTouchMove($event)"
-    (touchend)="onTouchEnd()"
-    (touchcancel)="onTouchEnd()">
-    <div class="carousel-track" [class.dragging]="carousel.isDragging" [style.transform]="trackTransform">
-      <div
-        *ngFor="let item of events; let i = index; trackBy: trackById"
-        class="carousel-slide"
-        role="button"
-        [attr.tabindex]="i === activeIndex ? 0 : -1"
-        [attr.aria-label]="'Open event ' + (item.title || '')"
-        (click)="onOpen(item)"
-        (keydown)="onKeydown($event, item)">
-        <p class="event-when">{{ formatStart(item) }}</p>
-        <h2 class="event-title">{{ item.title }}</h2>
-        <p class="event-meta">
-          <span>{{ attendeeLabel(item) }}</span>
-          <span *ngIf="item.isAttending" class="event-going">
-            <i class="fa-solid fa-check" aria-hidden="true"></i>
-            You're going
-          </span>
-        </p>
+@if (events.length > 0) {
+  <section class="events-widget" aria-label="Upcoming events">
+    <div class="events-header">
+      <span class="events-label">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        Upcoming events
+      </span>
+      @if (hasCarouselControls) {
+        <span class="events-position">{{ activeIndex + 1 }} / {{ events.length }}</span>
+      }
+    </div>
+    <div
+      #viewport
+      class="carousel-viewport"
+      (touchstart)="onTouchStart($event)"
+      (touchmove)="onTouchMove($event)"
+      (touchend)="onTouchEnd()"
+      (touchcancel)="onTouchEnd()">
+      <div class="carousel-track" [class.dragging]="carousel.isDragging" [style.transform]="trackTransform">
+        @for (item of events; track trackById(i, item); let i = $index) {
+          <div
+            class="carousel-slide"
+            role="button"
+            [attr.tabindex]="i === activeIndex ? 0 : -1"
+            [attr.aria-label]="'Open event ' + (item.title || '')"
+            (click)="onOpen(item)"
+            (keydown)="onKeydown($event, item)">
+            <p class="event-when">{{ formatStart(item) }}</p>
+            <h2 class="event-title">{{ item.title }}</h2>
+            <p class="event-meta">
+              <span>{{ attendeeLabel(item) }}</span>
+              @if (item.isAttending) {
+                <span class="event-going">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  You're going
+                </span>
+              }
+            </p>
+          </div>
+        }
       </div>
     </div>
-  </div>
-
-  <div *ngIf="hasCarouselControls" class="carousel-meta">
-    <div class="carousel-nav" *ngIf="showDesktopArrows">
-      <button type="button" class="carousel-button" aria-label="Previous event" (click)="showPrevious($event)">
-        <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="carousel-button" aria-label="Next event" (click)="showNext($event)">
-        <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
-      </button>
-    </div>
-    <div *ngIf="useSwipe" class="swipe-hint" aria-hidden="true">Swipe &gt;&gt;</div>
-  </div>
-</section>
+    @if (hasCarouselControls) {
+      <div class="carousel-meta">
+        @if (showDesktopArrows) {
+          <div class="carousel-nav">
+            <button type="button" class="carousel-button" aria-label="Previous event" (click)="showPrevious($event)">
+              <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="carousel-button" aria-label="Next event" (click)="showNext($event)">
+              <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+        @if (useSwipe) {
+          <div class="swipe-hint" aria-hidden="true">Swipe &gt;&gt;</div>
+        }
+      </div>
+    }
+  </section>
+}

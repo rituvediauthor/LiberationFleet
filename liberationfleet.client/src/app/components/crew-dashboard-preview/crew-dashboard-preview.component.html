@@ -3,149 +3,189 @@
     <ng-content></ng-content>
   </div>
 
-  <div *ngIf="loading && !preview" class="preview-skeleton" aria-hidden="true">
-    <div class="skeleton-line skeleton-meta"></div>
-    <div class="skeleton-line skeleton-title"></div>
-    <div class="skeleton-block"></div>
-    <div class="skeleton-line skeleton-body"></div>
-    <div class="skeleton-line skeleton-body short"></div>
-  </div>
+  @if (loading && !preview) {
+    <div class="preview-skeleton" aria-hidden="true">
+      <div class="skeleton-line skeleton-meta"></div>
+      <div class="skeleton-line skeleton-title"></div>
+      <div class="skeleton-block"></div>
+      <div class="skeleton-line skeleton-body"></div>
+      <div class="skeleton-line skeleton-body short"></div>
+    </div>
+  }
 
-  <div
-    *ngIf="preview"
-    #viewport
-    class="carousel-viewport"
-    (touchstart)="onTouchStart($event)"
-    (touchmove)="onTouchMove($event)"
-    (touchend)="onTouchEnd()"
-    (touchcancel)="onTouchEnd()">
+  @if (preview) {
     <div
-      class="carousel-track"
-      [class.dragging]="carousel.isDragging"
-      [style.transform]="trackTransform">
+      #viewport
+      class="carousel-viewport"
+      (touchstart)="onTouchStart($event)"
+      (touchmove)="onTouchMove($event)"
+      (touchend)="onTouchEnd()"
+      (touchcancel)="onTouchEnd()">
       <div
-        class="carousel-slide"
-        *ngFor="let item of items; let i = index"
-        role="button"
-        tabindex="0"
-        [attr.aria-label]="'Open preview ' + (i + 1)"
-        [attr.aria-hidden]="i !== activeIndex"
-        (click)="onOpen($event, item)"
-        (keydown)="onKeydown($event)">
-        <article *ngIf="forumPreview" class="preview-forum dash-preview">
-          <p class="meta">
-            <app-author-identity
-              [userId]="asForum(item).authorUserId"
-              [username]="asForum(item).authorUsername"
-              [avatarResourceId]="asForum(item).authorAvatarResourceId"
-              [crewId]="crewId"
-              [fleetId]="fleetId"
-              [linkScope]="linkScope"
-              size="sm">
-            </app-author-identity>
-            <span class="dot">·</span>
-            <span>{{ formatTime(asForum(item).lastActivityAt) }}</span>
-          </p>
-          <h2 class="title">{{ asForum(item).title }}</h2>
-          <img *ngIf="asForum(item).thumbnailUrl" class="thumb" [src]="asForum(item).thumbnailUrl" alt="" />
-          <p *ngIf="asForum(item).body" class="body">{{ asForum(item).body }}</p>
-        </article>
-
-        <article *ngIf="chatPreview" class="preview-chat dash-preview">
-          <p class="meta">
-            <app-author-identity
-              [anonymous]="!!asChat(item).isAnonymous"
-              [userId]="asChat(item).authorUserId"
-              [username]="asChat(item).authorUsername"
-              [avatarResourceId]="asChat(item).authorAvatarResourceId"
-              [crewId]="crewId"
-              [fleetId]="fleetId"
-              [linkScope]="linkScope"
-              [nameAsStrong]="true"
-              size="sm">
-            </app-author-identity>
-            <span class="dot">·</span>
-            <span>{{ formatTime(asChat(item).createdAt) }}</span>
-          </p>
-          <p class="body">{{ asChat(item).body }}</p>
-          <p *ngIf="asChat(item).hasAttachments && asChat(item).body !== 'Attachment'" class="attach-hint">Has attachment</p>
-        </article>
-
-        <article *ngIf="giftPreview" class="preview-gift dash-preview">
-          <p class="body">{{ asGift(item).message }}</p>
-          <div class="gift-meta" *ngIf="asGift(item).categoryLabel || asGift(item).unverified">
-            <span *ngIf="asGift(item).categoryLabel" class="badge">{{ asGift(item).categoryLabel }}</span>
-            <span *ngIf="asGift(item).unverified" class="badge warn">Unverified</span>
+        class="carousel-track"
+        [class.dragging]="carousel.isDragging"
+        [style.transform]="trackTransform">
+        @for (item of items; track item; let i = $index) {
+          <div
+            class="carousel-slide"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Open preview ' + (i + 1)"
+            [attr.aria-hidden]="i !== activeIndex"
+            (click)="onOpen($event, item)"
+            (keydown)="onKeydown($event)">
+            @if (forumPreview) {
+              <article class="preview-forum dash-preview">
+                <p class="meta">
+                  <app-author-identity
+                    [userId]="asForum(item).authorUserId"
+                    [username]="asForum(item).authorUsername"
+                    [avatarResourceId]="asForum(item).authorAvatarResourceId"
+                    [crewId]="crewId"
+                    [fleetId]="fleetId"
+                    [linkScope]="linkScope"
+                    size="sm">
+                  </app-author-identity>
+                  <span class="dot">·</span>
+                  <span>{{ formatTime(asForum(item).lastActivityAt) }}</span>
+                </p>
+                <h2 class="title">{{ asForum(item).title }}</h2>
+                @if (asForum(item).thumbnailUrl) {
+                  <img class="thumb" [src]="asForum(item).thumbnailUrl" alt="" />
+                }
+                @if (asForum(item).body) {
+                  <p class="body">{{ asForum(item).body }}</p>
+                }
+              </article>
+            }
+            @if (chatPreview) {
+              <article class="preview-chat dash-preview">
+                <p class="meta">
+                  <app-author-identity
+                    [anonymous]="!!asChat(item).isAnonymous"
+                    [userId]="asChat(item).authorUserId"
+                    [username]="asChat(item).authorUsername"
+                    [avatarResourceId]="asChat(item).authorAvatarResourceId"
+                    [crewId]="crewId"
+                    [fleetId]="fleetId"
+                    [linkScope]="linkScope"
+                    [nameAsStrong]="true"
+                    size="sm">
+                  </app-author-identity>
+                  <span class="dot">·</span>
+                  <span>{{ formatTime(asChat(item).createdAt) }}</span>
+                </p>
+                <p class="body">{{ asChat(item).body }}</p>
+                @if (asChat(item).hasAttachments && asChat(item).body !== 'Attachment') {
+                  <p class="attach-hint">Has attachment</p>
+                }
+              </article>
+            }
+            @if (giftPreview) {
+              <article class="preview-gift dash-preview">
+                <p class="body">{{ asGift(item).message }}</p>
+                @if (asGift(item).categoryLabel || asGift(item).unverified) {
+                  <div class="gift-meta">
+                    @if (asGift(item).categoryLabel) {
+                      <span class="badge">{{ asGift(item).categoryLabel }}</span>
+                    }
+                    @if (asGift(item).unverified) {
+                      <span class="badge warn">Unverified</span>
+                    }
+                  </div>
+                }
+                <time class="time">{{ formatTime(asGift(item).timestamp) }}</time>
+              </article>
+            }
+            @if (aidPreview) {
+              <article class="preview-aid dash-preview">
+                <p class="meta">{{ asAid(item).username }}</p>
+                <h2 class="title aid-headline">{{ asAid(item).headline }}</h2>
+                <span class="badge">{{ asAid(item).typeLabel }}</span>
+              </article>
+            }
+            @if (monsterPreview) {
+              <article class="preview-monster dash-preview">
+                @if (asMonster(item).combatantDisplayName) {
+                  <p class="meta">
+                    {{ asMonster(item).combatantDisplayName }}
+                  </p>
+                }
+                <h2 class="title">
+                  {{ asMonster(item).monsterKind === 'TreasureMap' ? 'Voyaging to' : 'Fighting' }} {{ asMonster(item).name }}.
+                </h2>
+                <app-monster-meter
+                  [needed]="asMonster(item).amountNeeded"
+                  [remaining]="asMonster(item).amountRemaining"
+                  [kind]="asMonster(item).monsterKind"
+                  [announce]="true">
+                </app-monster-meter>
+                @if (monsterLootLine(asMonster(item)); as loot) {
+                  <p class="monster-loot-line">{{ loot }}</p>
+                }
+              </article>
+            }
+            @if (libraryPreview) {
+              @if (asLibraryUnit(item); as unit) {
+                <app-library-item-card
+                  class="dash-preview preview-unit"
+                  [item]="unit.unit"
+                  [showFavorite]="true"
+                  variant="preview">
+                </app-library-item-card>
+              }
+              @if (asLibraryQuest(item); as quest) {
+                <article class="preview-quest dash-preview">
+                  <p class="meta">{{ quest.task.creatorUsername }}</p>
+                  <h2 class="title">{{ quest.task.title }}</h2>
+                  @if (quest.dueLabel) {
+                    <p class="due">{{ quest.dueLabel }}</p>
+                  }
+                  <p class="value">{{ questValueNote(quest.task.value) }}</p>
+                </article>
+              }
+              @if (asLibraryRequest(item); as req) {
+                <article class="preview-request dash-preview">
+                  <p class="meta">{{ req.request.requesterUsername }}</p>
+                  <h2 class="title">{{ req.request.title }}</h2>
+                  @if (req.startLabel) {
+                    <p class="due">Starts {{ req.startLabel }}</p>
+                  }
+                  @if (req.request.purposePreview) {
+                    <p class="body">{{ req.request.purposePreview }}</p>
+                  }
+                </article>
+              }
+            }
           </div>
-          <time class="time">{{ formatTime(asGift(item).timestamp) }}</time>
-        </article>
-
-        <article *ngIf="aidPreview" class="preview-aid dash-preview">
-          <p class="meta">{{ asAid(item).username }}</p>
-          <h2 class="title aid-headline">{{ asAid(item).headline }}</h2>
-          <span class="badge">{{ asAid(item).typeLabel }}</span>
-        </article>
-
-        <article *ngIf="monsterPreview" class="preview-monster dash-preview">
-          <p class="meta" *ngIf="asMonster(item).combatantDisplayName">
-            {{ asMonster(item).combatantDisplayName }}
-          </p>
-          <h2 class="title">
-            {{ asMonster(item).monsterKind === 'TreasureMap' ? 'Voyaging to' : 'Fighting' }} {{ asMonster(item).name }}.
-          </h2>
-          <app-monster-meter
-            [needed]="asMonster(item).amountNeeded"
-            [remaining]="asMonster(item).amountRemaining"
-            [kind]="asMonster(item).monsterKind"
-            [announce]="true">
-          </app-monster-meter>
-          <p class="monster-loot-line" *ngIf="monsterLootLine(asMonster(item)) as loot">{{ loot }}</p>
-        </article>
-
-        <ng-container *ngIf="libraryPreview">
-          <app-library-item-card
-            *ngIf="asLibraryUnit(item) as unit"
-            class="dash-preview preview-unit"
-            [item]="unit.unit"
-            [showFavorite]="true"
-            variant="preview">
-          </app-library-item-card>
-
-          <article *ngIf="asLibraryQuest(item) as quest" class="preview-quest dash-preview">
-            <p class="meta">{{ quest.task.creatorUsername }}</p>
-            <h2 class="title">{{ quest.task.title }}</h2>
-            <p *ngIf="quest.dueLabel" class="due">{{ quest.dueLabel }}</p>
-            <p class="value">{{ questValueNote(quest.task.value) }}</p>
-          </article>
-
-          <article *ngIf="asLibraryRequest(item) as req" class="preview-request dash-preview">
-            <p class="meta">{{ req.request.requesterUsername }}</p>
-            <h2 class="title">{{ req.request.title }}</h2>
-            <p *ngIf="req.startLabel" class="due">Starts {{ req.startLabel }}</p>
-            <p *ngIf="req.request.purposePreview" class="body">{{ req.request.purposePreview }}</p>
-          </article>
-        </ng-container>
+        }
       </div>
     </div>
-  </div>
+  }
 
-  <div *ngIf="preview && hasCarouselControls" class="carousel-meta">
-    <div class="carousel-nav" *ngIf="showDesktopArrows">
-      <button
-        type="button"
-        class="carousel-button"
-        aria-label="Previous preview"
-        (click)="showPrevious($event)">
-        <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="carousel-button"
-        aria-label="Next preview"
-        (click)="showNext($event)">
-        <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
-      </button>
+  @if (preview && hasCarouselControls) {
+    <div class="carousel-meta">
+      @if (showDesktopArrows) {
+        <div class="carousel-nav">
+          <button
+            type="button"
+            class="carousel-button"
+            aria-label="Previous preview"
+            (click)="showPrevious($event)">
+            <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="carousel-button"
+            aria-label="Next preview"
+            (click)="showNext($event)">
+            <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+      @if (useSwipe) {
+        <div class="swipe-hint" aria-hidden="true">Swipe &gt;&gt;</div>
+      }
     </div>
-    <div *ngIf="useSwipe" class="swipe-hint" aria-hidden="true">Swipe &gt;&gt;</div>
-  </div>
+  }
 </div>

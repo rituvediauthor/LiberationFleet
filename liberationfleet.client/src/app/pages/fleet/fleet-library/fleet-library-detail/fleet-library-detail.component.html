@@ -1,60 +1,82 @@
 <app-page-layout [backButton]="backButton" [primaryButton]="showAdultGate ? null : primaryActionButton">
   <div class="unit-detail-page">
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <ng-container *ngIf="!loading && detail && !showAdultGate">
-      <div class="unit-detail-hero" *ngIf="carouselImages.length > 0">
-        <app-library-image-carousel
-          [images]="carouselImages"
-          [title]="detail.title">
-        </app-library-image-carousel>
-      </div>
-
+    @if (!loading && detail && !showAdultGate) {
+      @if (carouselImages.length > 0) {
+        <div class="unit-detail-hero">
+          <app-library-image-carousel
+            [images]="carouselImages"
+            [title]="detail.title">
+          </app-library-image-carousel>
+        </div>
+      }
       <div class="unit-detail-body">
         <header class="detail-header">
           <div class="detail-title-row">
-            <h1 class="detail-title">{{ detail.title }}<span *ngIf="detail.isAdultContent" class="adult-badge">18+</span></h1>
+            <h1 class="detail-title">{{ detail.title }}@if (detail.isAdultContent) {
+              <span class="adult-badge">18+</span>
+            }</h1>
             <app-library-favorite-button [unitId]="detail.unitId" placement="inline"></app-library-favorite-button>
           </div>
-          <p class="detail-holder" *ngIf="detail.crewName">Crew: {{ detail.crewName }}</p>
+          @if (detail.crewName) {
+            <p class="detail-holder">Crew: {{ detail.crewName }}</p>
+          }
           <p class="detail-holder">{{ holderLabel }}: {{ detail.holderUsername }}</p>
-          <div class="status-tags" *ngIf="detail.isOutOfStock">
-            <p class="out-of-stock-tag">Out of stock</p>
-          </div>
-          <div class="category-tags" *ngIf="detail.categories.length > 0">
-            <span class="category-tag" *ngFor="let category of detail.categories">{{ category }}</span>
-          </div>
+          @if (detail.isOutOfStock) {
+            <div class="status-tags">
+              <p class="out-of-stock-tag">Out of stock</p>
+            </div>
+          }
+          @if (detail.categories.length > 0) {
+            <div class="category-tags">
+              @for (category of detail.categories; track category) {
+                <span class="category-tag">{{ category }}</span>
+              }
+            </div>
+          }
         </header>
-
-        <section class="detail-description-block" *ngIf="detail.descriptionPreview">
-          <h2 class="section-title">Description</h2>
-          <p class="detail-description">{{ detail.descriptionPreview }}</p>
-        </section>
-
-        <section
-          class="detail-facts"
-          aria-label="Offering details"
-          *ngIf="detail.quantityNotApplicable || detail.visibility || (!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null)">
-          <div class="fact-row" *ngIf="detail.quantityNotApplicable">
-            <span class="fact-label">Stock</span>
-            <span class="fact-value">N/A (varies)</span>
-          </div>
-          <div class="fact-row" *ngIf="!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null">
-            <span class="fact-label">Available</span>
-            <span class="fact-value">{{ detail.remainingStock }}</span>
-          </div>
-          <div class="fact-row" *ngIf="detail.visibility">
-            <span class="fact-label">Visibility</span>
-            <span class="fact-value">{{ detail.visibility === 'FleetWide' ? 'Fleet-wide' : 'Crew only' }}</span>
-          </div>
-        </section>
-
+        @if (detail.descriptionPreview) {
+          <section class="detail-description-block">
+            <h2 class="section-title">Description</h2>
+            <p class="detail-description"><app-mention-text [text]="detail.descriptionPreview" [mentions]="false" /></p>
+          </section>
+        }
+        @if (detail.quantityNotApplicable || detail.visibility || (!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null)) {
+          <section
+            class="detail-facts"
+            aria-label="Offering details"
+            >
+            @if (detail.quantityNotApplicable) {
+              <div class="fact-row">
+                <span class="fact-label">Stock</span>
+                <span class="fact-value">N/A (varies)</span>
+              </div>
+            }
+            @if (!detail.quantityNotApplicable && !detail.isOutOfStock && detail.remainingStock != null) {
+              <div class="fact-row">
+                <span class="fact-label">Available</span>
+                <span class="fact-value">{{ detail.remainingStock }}</span>
+              </div>
+            }
+            @if (detail.visibility) {
+              <div class="fact-row">
+                <span class="fact-label">Visibility</span>
+                <span class="fact-value">{{ detail.visibility === 'FleetWide' ? 'Fleet-wide' : 'Crew only' }}</span>
+              </div>
+            }
+          </section>
+        }
         <button type="button" class="secondary-link" (click)="openFullDetail()">
           Open full library detail
         </button>
       </div>
-    </ng-container>
+    }
   </div>
 </app-page-layout>
 

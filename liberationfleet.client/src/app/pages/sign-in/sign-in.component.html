@@ -3,106 +3,110 @@
     <div class="form-card">
       <h1>{{ mfaStep ? 'Check your email' : 'Sign In' }}</h1>
 
-      <form *ngIf="!mfaStep" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <div class="form-group">
-          <label for="username">Username or Email</label>
-          <input
-            id="username"
-            type="text"
-            formControlName="usernameOrEmail"
-            class="form-input"
-            autocomplete="username"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            placeholder="Enter your username or email"
-            (keydown.enter)="onUsernameEnter($event)"
-            [attr.aria-invalid]="isInvalid('usernameOrEmail')"
-            [attr.aria-describedby]="isInvalid('usernameOrEmail') ? 'username-error' : null">
-          <span
-            id="username-error"
-            class="error-text"
-            role="alert"
-            *ngIf="isInvalid('usernameOrEmail') && form.get('usernameOrEmail')?.hasError('required')">
-            Username or email is required
-          </span>
-        </div>
+      @if (!mfaStep) {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-group">
+            <label for="username">Username or Email</label>
+            <input
+              id="username"
+              type="text"
+              formControlName="usernameOrEmail"
+              class="form-input"
+              autocomplete="username"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Enter your username or email"
+              (keydown.enter)="onUsernameEnter($event)"
+              [attr.aria-invalid]="isInvalid('usernameOrEmail')"
+              [attr.aria-describedby]="isInvalid('usernameOrEmail') ? 'username-error' : null">
+              @if (isInvalid('usernameOrEmail') && form.get('usernameOrEmail')?.hasError('required')) {
+                <span
+                  id="username-error"
+                  class="error-text"
+                  role="alert"
+                  >
+                  Username or email is required
+                </span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input
+                #passwordInput
+                id="password"
+                type="password"
+                formControlName="password"
+                class="form-input"
+                autocomplete="current-password"
+                spellcheck="false"
+                placeholder="Enter your password"
+                [attr.aria-invalid]="isInvalid('password')"
+                [attr.aria-describedby]="isInvalid('password') ? 'password-error' : null">
+                @if (isInvalid('password') && form.get('password')?.hasError('required')) {
+                  <span
+                    id="password-error"
+                    class="error-text"
+                    role="alert"
+                    >
+                    Password is required
+                  </span>
+                }
+              </div>
+              <div class="checkbox-group">
+                <input
+                  id="rememberMe"
+                  type="checkbox"
+                  formControlName="rememberMe">
+                  <label for="rememberMe" class="checkbox-label">
+                    Remember me
+                  </label>
+                </div>
+                <div class="links-section">
+                  <a routerLink="/sign-up" class="link">Sign Up</a>
+                  <a routerLink="/forgot-password" class="link">Forgot Password?</a>
+                </div>
+                <p class="recovery-note" id="sign-in-recovery-note">
+                  After signing in, you will be prompted for your 12-word recovery key to decrypt crew content.
+                  This is separate from your login password.
+                </p>
+              </form>
+            }
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            #passwordInput
-            id="password"
-            type="password"
-            formControlName="password"
-            class="form-input"
-            autocomplete="current-password"
-            spellcheck="false"
-            placeholder="Enter your password"
-            [attr.aria-invalid]="isInvalid('password')"
-            [attr.aria-describedby]="isInvalid('password') ? 'password-error' : null">
-          <span
-            id="password-error"
-            class="error-text"
-            role="alert"
-            *ngIf="isInvalid('password') && form.get('password')?.hasError('required')">
-            Password is required
-          </span>
-        </div>
-
-        <div class="checkbox-group">
-          <input
-            id="rememberMe"
-            type="checkbox"
-            formControlName="rememberMe">
-          <label for="rememberMe" class="checkbox-label">
-            Remember me
-          </label>
-        </div>
-
-        <div class="links-section">
-          <a routerLink="/sign-up" class="link">Sign Up</a>
-          <a routerLink="/forgot-password" class="link">Forgot Password?</a>
-        </div>
-
-        <p class="recovery-note" id="sign-in-recovery-note">
-          After signing in, you will be prompted for your 12-word recovery key to decrypt crew content.
-          This is separate from your login password.
-        </p>
-      </form>
-
-      <form *ngIf="mfaStep" [formGroup]="mfaForm" (ngSubmit)="onVerifyMfa()" novalidate>
-        <p class="recovery-note">{{ mfaHint || 'Enter the 6-digit code we emailed you.' }}</p>
-
-        <div class="form-group">
-          <label for="mfaCode">Verification code</label>
-          <input
-            #mfaCodeInput
-            id="mfaCode"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            formControlName="code"
-            class="form-input"
-            placeholder="6-digit code"
-            [attr.aria-invalid]="isMfaInvalid('code')"
-            [attr.aria-describedby]="isMfaInvalid('code') ? 'mfa-code-error' : null">
-          <span
-            id="mfa-code-error"
-            class="error-text"
-            role="alert"
-            *ngIf="isMfaInvalid('code')">
-            Enter the 6-digit code from your email
-          </span>
-        </div>
-
-        <div class="links-section">
-          <button type="button" class="link-button" (click)="resendMfaCode()" [disabled]="isLoading">
-            Resend code
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</app-page-layout>
+            @if (mfaStep) {
+              <form [formGroup]="mfaForm" (ngSubmit)="onVerifyMfa()" novalidate>
+                <p class="recovery-note">{{ mfaHint || 'Enter the 6-digit code we emailed you.' }}</p>
+                <div class="form-group">
+                  <label for="mfaCode">Verification code</label>
+                  <input
+                    #mfaCodeInput
+                    id="mfaCode"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    formControlName="code"
+                    class="form-input"
+                    placeholder="6-digit code"
+                    [attr.aria-invalid]="isMfaInvalid('code')"
+                    [attr.aria-describedby]="isMfaInvalid('code') ? 'mfa-code-error' : null">
+                    @if (isMfaInvalid('code')) {
+                      <span
+                        id="mfa-code-error"
+                        class="error-text"
+                        role="alert"
+                        >
+                        Enter the 6-digit code from your email
+                      </span>
+                    }
+                  </div>
+                  <div class="links-section">
+                    <button type="button" class="link-button" (click)="resendMfaCode()" [disabled]="isLoading">
+                      Resend code
+                    </button>
+                  </div>
+                </form>
+              }
+            </div>
+          </div>
+        </app-page-layout>

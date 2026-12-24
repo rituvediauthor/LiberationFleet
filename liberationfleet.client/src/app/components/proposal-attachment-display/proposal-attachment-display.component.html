@@ -1,97 +1,119 @@
-<div class="attachment-grid" [class.compact]="compact" *ngIf="attachments.length > 0">
-  <ng-container *ngIf="compact; else stackedAttachments">
-    <div class="inline-image-block" *ngIf="imageUrls.length > 0">
-      <app-library-image-carousel
-        #imageCarousel
-        [images]="imageUrls"
-        variant="inline"
-        [title]="imageAttachments[0].fileName || 'Attachment'">
-      </app-library-image-carousel>
-      <button
-        type="button"
-        class="delete-attachment-btn"
-        *ngIf="canDelete"
-        (click)="deleteActiveImage()">
-        Delete image
-      </button>
-    </div>
-
-    <p class="attachment-fallback" *ngFor="let attachment of unresolvedImageAttachments">
-      Image
-    </p>
-
-    <figure class="attachment-item" *ngFor="let attachment of nonImageAttachments">
-      <div class="media-shell" *ngIf="attachment.type === 'video' && safeDataUrl(attachment) as videoUrl">
-        <video
-          [src]="videoUrl"
-          [poster]="safePosterUrl(attachment) || null"
-          [attr.aria-label]="attachment.fileName || 'Video attachment'"
-          controls
-          playsinline
-          webkit-playsinline
-          preload="metadata"
-          (webkitbeginfullscreen)="onVideoFullscreenEnter()"
-          (webkitendfullscreen)="onVideoFullscreenExit()"
-          (fullscreenchange)="onVideoFullscreenChange($event)"></video>
-      </div>
-      <div class="media-shell" *ngIf="attachment.type === 'audio' && safeDataUrl(attachment) as audioUrl">
-        <audio
-          [src]="audioUrl"
-          [attr.aria-label]="attachment.fileName || 'Audio attachment'"
-          controls
-          preload="metadata"
-          (error)="onAudioError(attachment, $event)"></audio>
-      </div>
-      <p class="attachment-fallback" *ngIf="!safeDataUrl(attachment)">
-        {{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : 'Attachment') }}
-      </p>
-      <button
-        type="button"
-        class="delete-attachment-btn"
-        *ngIf="canDelete"
-        (click)="deleteAttachment(attachment)">
-        Delete
-      </button>
-    </figure>
-  </ng-container>
-
-  <ng-template #stackedAttachments>
-    <figure class="attachment-item" *ngFor="let attachment of attachments">
-      <img
-        *ngIf="attachment.type === 'image' && safeDataUrl(attachment) as imageUrl"
-        [src]="imageUrl"
-        [alt]="attachment.fileName || 'Image attachment'" />
-      <div class="media-shell" *ngIf="attachment.type === 'video' && safeDataUrl(attachment) as videoUrl">
-        <video
-          [src]="videoUrl"
-          [poster]="safePosterUrl(attachment) || null"
-          [attr.aria-label]="attachment.fileName || 'Video attachment'"
-          controls
-          playsinline
-          webkit-playsinline
-          preload="metadata"
-          (webkitbeginfullscreen)="onVideoFullscreenEnter()"
-          (webkitendfullscreen)="onVideoFullscreenExit()"
-          (fullscreenchange)="onVideoFullscreenChange($event)"></video>
-      </div>
-      <div class="media-shell" *ngIf="attachment.type === 'audio' && safeDataUrl(attachment) as audioUrl">
-        <audio
-          [src]="audioUrl"
-          [attr.aria-label]="attachment.fileName || 'Audio attachment'"
-          controls
-          preload="metadata"
-          (error)="onAudioError(attachment, $event)"></audio>
-      </div>
-      <p class="attachment-fallback" *ngIf="!safeDataUrl(attachment)">
-        {{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : (attachment.type === 'audio' ? 'Audio' : 'Attachment')) }}
-      </p>
-      <button
-        type="button"
-        class="delete-attachment-btn"
-        *ngIf="canDelete"
-        (click)="deleteAttachment(attachment)">
-        Delete
-      </button>
-    </figure>
-  </ng-template>
-</div>
+@if (attachments.length > 0) {
+  <div class="attachment-grid" [class.compact]="compact">
+    @if (compact) {
+      @if (imageUrls.length > 0) {
+        <div class="inline-image-block">
+          <app-library-image-carousel
+            #imageCarousel
+            [images]="imageUrls"
+            variant="inline"
+            [title]="imageAttachments[0].fileName || 'Attachment'">
+          </app-library-image-carousel>
+          @if (canDelete) {
+            <button
+              type="button"
+              class="delete-attachment-btn"
+              (click)="deleteActiveImage()">
+              Delete image
+            </button>
+          }
+        </div>
+      }
+      @for (attachment of unresolvedImageAttachments; track attachment) {
+        <p class="attachment-fallback">
+          Image
+        </p>
+      }
+      @for (attachment of nonImageAttachments; track attachment) {
+        <figure class="attachment-item">
+          @if (attachment.type === 'video' && safeDataUrl(attachment); as videoUrl) {
+            <div class="media-shell">
+              <video
+                [src]="videoUrl"
+                [poster]="safePosterUrl(attachment) || null"
+                [attr.aria-label]="attachment.fileName || 'Video attachment'"
+                controls
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+                (webkitbeginfullscreen)="onVideoFullscreenEnter()"
+                (webkitendfullscreen)="onVideoFullscreenExit()"
+              (fullscreenchange)="onVideoFullscreenChange($event)"></video>
+            </div>
+          }
+          @if (attachment.type === 'audio' && safeDataUrl(attachment); as audioUrl) {
+            <div class="media-shell">
+              <audio
+                [src]="audioUrl"
+                [attr.aria-label]="attachment.fileName || 'Audio attachment'"
+                controls
+                preload="metadata"
+              (error)="onAudioError(attachment, $event)"></audio>
+            </div>
+          }
+          @if (!safeDataUrl(attachment)) {
+            <p class="attachment-fallback">
+              {{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : 'Attachment') }}
+            </p>
+          }
+          @if (canDelete) {
+            <button
+              type="button"
+              class="delete-attachment-btn"
+              (click)="deleteAttachment(attachment)">
+              Delete
+            </button>
+          }
+        </figure>
+      }
+    } @else {
+      @for (attachment of attachments; track attachment) {
+        <figure class="attachment-item">
+          @if (attachment.type === 'image' && safeDataUrl(attachment); as imageUrl) {
+            <img
+              [src]="imageUrl"
+              [alt]="attachment.fileName || 'Image attachment'" />
+          }
+          @if (attachment.type === 'video' && safeDataUrl(attachment); as videoUrl) {
+            <div class="media-shell">
+              <video
+                [src]="videoUrl"
+                [poster]="safePosterUrl(attachment) || null"
+                [attr.aria-label]="attachment.fileName || 'Video attachment'"
+                controls
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+                (webkitbeginfullscreen)="onVideoFullscreenEnter()"
+                (webkitendfullscreen)="onVideoFullscreenExit()"
+              (fullscreenchange)="onVideoFullscreenChange($event)"></video>
+            </div>
+          }
+          @if (attachment.type === 'audio' && safeDataUrl(attachment); as audioUrl) {
+            <div class="media-shell">
+              <audio
+                [src]="audioUrl"
+                [attr.aria-label]="attachment.fileName || 'Audio attachment'"
+                controls
+                preload="metadata"
+              (error)="onAudioError(attachment, $event)"></audio>
+            </div>
+          }
+          @if (!safeDataUrl(attachment)) {
+            <p class="attachment-fallback">
+              {{ attachment.type === 'video' ? 'Video' : (attachment.type === 'image' ? 'Image' : (attachment.type === 'audio' ? 'Audio' : 'Attachment')) }}
+            </p>
+          }
+          @if (canDelete) {
+            <button
+              type="button"
+              class="delete-attachment-btn"
+              (click)="deleteAttachment(attachment)">
+              Delete
+            </button>
+          }
+        </figure>
+      }
+    }
+  </div>
+}

@@ -59,33 +59,32 @@ import { ForumEventPanelComponent } from '../../../../components/forum-event-pan
 import { eventStartError, fromDateTimeLocalValue, toDateTimeLocalValue } from '../../../../utils/forum-event.util';
 
 @Component({
-  selector: 'app-fleet-forum-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    CharCounterComponent,
-    LibraryImageCarouselComponent,
-    AdultContentGateComponent,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    ReportContentDialogComponent,
-    AuthorIdentityComponent,
-    ForumEngagementBarComponent,
-    ForumCommentLikeComponent,
-    ContentLikersDialogComponent,
-    LocationHeaderComponent,
-    NotificationTargetDirective,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective,
-    EventScheduleFieldComponent,
-    ForumEventPanelComponent
-  ],
-  templateUrl: './fleet-forum-detail.component.html',
-  styleUrl: './fleet-forum-detail.component.css'
+    selector: 'app-fleet-forum-detail',
+    imports: [
+        CommonModule,
+        FormsModule,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        CharCounterComponent,
+        LibraryImageCarouselComponent,
+        AdultContentGateComponent,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        ReportContentDialogComponent,
+        AuthorIdentityComponent,
+        ForumEngagementBarComponent,
+        ForumCommentLikeComponent,
+        ContentLikersDialogComponent,
+        LocationHeaderComponent,
+        NotificationTargetDirective,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective,
+        EventScheduleFieldComponent,
+        ForumEventPanelComponent
+    ],
+    templateUrl: './fleet-forum-detail.component.html',
+    styleUrls: ['../../../../styles/content-thread.css', './fleet-forum-detail.component.css']
 })
 export class FleetForumDetailComponent implements OnInit, OnDestroy {
   @ViewChild('detailScroll') detailScroll?: ElementRef<HTMLElement>;

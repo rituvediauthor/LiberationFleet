@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -16,11 +16,10 @@ import { questValueCardNote } from '../library-task-copy';
 export type QuestBoardTab = 'deadline' | 'no-deadline';
 
 @Component({
-  selector: 'app-library-task-board',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './library-task-board.component.html',
-  styleUrl: './library-task-board.component.css'
+    selector: 'app-library-task-board',
+    imports: [PageLayoutComponent],
+    templateUrl: './library-task-board.component.html',
+    styleUrl: './library-task-board.component.css'
 })
 export class LibraryTaskBoardComponent implements OnInit {
   backButton!: ActionBarButton;

@@ -7,7 +7,7 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../../components/page-layout/page-layout.component';
 import { ContentBadgeComponent } from '../../../../components/content-badge/content-badge.component';
@@ -46,10 +46,8 @@ import { AuthService } from '../../../../services/auth.service';
 import { getUserIdFromToken } from '../../../../utils/jwt.util';
 
 @Component({
-  selector: 'app-fleet-forum-list',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-fleet-forum-list',
+    imports: [
     PageLayoutComponent,
     AdultContentGateComponent,
     ContentBadgeComponent,
@@ -61,9 +59,9 @@ import { getUserIdFromToken } from '../../../../utils/jwt.util';
     MuteDurationDialogComponent,
     OutsideMenuCloseDirective,
     ReportContentDialogComponent
-  ],
-  templateUrl: './fleet-forum-list.component.html',
-  styleUrl: './fleet-forum-list.component.css'
+],
+    templateUrl: './fleet-forum-list.component.html',
+    styleUrl: './fleet-forum-list.component.css'
 })
 export class FleetForumListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;

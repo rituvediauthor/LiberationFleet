@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -16,11 +16,10 @@ import { CharCounterComponent } from '../../../components/char-counter/char-coun
 import { TextFieldLimits } from '../../../utils/text-field-limits';
 
 @Component({
-  selector: 'app-chat-create',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
-  templateUrl: './chat-create.component.html',
-  styleUrl: './chat-create.component.css'
+    selector: 'app-chat-create',
+    imports: [ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
+    templateUrl: './chat-create.component.html',
+    styleUrl: './chat-create.component.css'
 })
 export class ChatCreateComponent implements OnInit {
   form: FormGroup;

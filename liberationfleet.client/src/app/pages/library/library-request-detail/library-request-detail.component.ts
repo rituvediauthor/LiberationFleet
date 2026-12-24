@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { isControlInvalidForA11y } from '../../../utils/a11y-form.util';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,11 +19,10 @@ import { NotificationContentService } from '../../../services/notification-conte
 import { extractHttpErrorMessage } from '../../../utils/http-error.util';
 
 @Component({
-  selector: 'app-library-request-detail',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, LibraryItemCardComponent, CharCounterComponent],
-  templateUrl: './library-request-detail.component.html',
-  styleUrl: './library-request-detail.component.css'
+    selector: 'app-library-request-detail',
+    imports: [ReactiveFormsModule, PageLayoutComponent, LibraryItemCardComponent, CharCounterComponent],
+    templateUrl: './library-request-detail.component.html',
+    styleUrl: './library-request-detail.component.css'
 })
 export class LibraryRequestDetailComponent implements OnInit {
   readonly purposeMaxLength = TextFieldLimits.shortPurpose;

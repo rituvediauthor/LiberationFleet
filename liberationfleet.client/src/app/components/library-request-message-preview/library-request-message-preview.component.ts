@@ -12,18 +12,17 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { LibraryRequestMessage } from '../../models/library.model';
 import { formatDashboardTimestamp } from '../../utils/dashboard-preview.util';
 import { preferSwipeCarousel } from '../../utils/haptic.util';
 import { PreviewCarouselController } from '../../utils/preview-carousel.controller';
 
 @Component({
-  selector: 'app-library-request-message-preview',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './library-request-message-preview.component.html',
-  styleUrl: './library-request-message-preview.component.css'
+    selector: 'app-library-request-message-preview',
+    imports: [],
+    templateUrl: './library-request-message-preview.component.html',
+    styleUrl: './library-request-message-preview.component.css'
 })
 export class LibraryRequestMessagePreviewComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() messages: LibraryRequestMessage[] = [];

@@ -30,75 +30,86 @@
         [maxlength]="usernameMaxLength"
         placeholder="Search friends by username"
         aria-label="Search friends by username" />
-    </div>
-
-    <p *ngIf="loading" class="state-text">Loading friends...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && friends.length === 0" class="state-text">No friends found.</p>
-
-    <div class="friend-list" *ngIf="!loading && friends.length > 0">
-      <div class="friend-card" *ngFor="let friend of friends" [class.menu-open]="openMenuUserId === friend.userId">
-        <button type="button" class="friend-open" (click)="openFriend(friend)">
-          <div class="friend-main">
-            <p class="friend-name">
-              <app-user-avatar
-                [resourceId]="friend.avatarResourceId"
-                [crewId]="null"
-                [fallbackInitial]="friend.username"
-                size="sm"
-                [alt]="friend.username + ' avatar'">
-              </app-user-avatar>
-              {{ friend.username }}
-              <span *ngIf="friend.isMuted" class="muted-badge">Muted</span>
-              <app-content-badge [count]="friendUnread(friend)"></app-content-badge>
-            </p>
-            <p class="friend-activity">{{ formatActivity(friend) }}</p>
-          </div>
-          <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-        </button>
-
-        <div class="friend-actions">
-          <button
-            type="button"
-            class="kebab-btn"
-            aria-label="Friend options"
-            [attr.aria-expanded]="openMenuUserId === friend.userId"
-            aria-haspopup="menu"
-            (click)="toggleMenu(friend.userId, $event)">
-            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-          </button>
-
-          <div
-            class="friend-menu"
-            role="menu"
-            *ngIf="openMenuUserId === friend.userId"
-            (click)="$event.stopPropagation()"
-            (keydown.escape)="closeMenus()">
-            <button type="button" role="menuitem" (click)="muteFriend(friend, $event)">
-              Mute
-            </button>
-            <button type="button" role="menuitem" (click)="unfriend(friend, $event)">Unfriend</button>
-            <button type="button" role="menuitem" (click)="blockFriend(friend, $event)">Block user</button>
-          </div>
-        </div>
       </div>
+
+      @if (loading) {
+        <p class="state-text">Loading friends...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
+      @if (!loading && !errorMessage && friends.length === 0) {
+        <p class="state-text">No friends found.</p>
+      }
+
+      @if (!loading && friends.length > 0) {
+        <div class="friend-list">
+          @for (friend of friends; track friend) {
+            <div class="friend-card" [class.menu-open]="openMenuUserId === friend.userId">
+              <button type="button" class="friend-open" (click)="openFriend(friend)">
+                <div class="friend-main">
+                  <p class="friend-name">
+                    <app-user-avatar
+                      [resourceId]="friend.avatarResourceId"
+                      [crewId]="null"
+                      [fallbackInitial]="friend.username"
+                      size="sm"
+                      [alt]="friend.username + ' avatar'">
+                    </app-user-avatar>
+                    {{ friend.username }}
+                    @if (friend.isMuted) {
+                      <span class="muted-badge">Muted</span>
+                    }
+                    <app-content-badge [count]="friendUnread(friend)"></app-content-badge>
+                  </p>
+                  <p class="friend-activity">{{ formatActivity(friend) }}</p>
+                </div>
+                <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+              </button>
+              <div class="friend-actions">
+                <button
+                  type="button"
+                  class="kebab-btn"
+                  aria-label="Friend options"
+                  [attr.aria-expanded]="openMenuUserId === friend.userId"
+                  aria-haspopup="menu"
+                  (click)="toggleMenu(friend.userId, $event)">
+                  <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                </button>
+                @if (openMenuUserId === friend.userId) {
+                  <div
+                    class="friend-menu"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                    (keydown.escape)="closeMenus()">
+                    <button type="button" role="menuitem" (click)="muteFriend(friend, $event)">
+                      Mute
+                    </button>
+                    <button type="button" role="menuitem" (click)="unfriend(friend, $event)">Unfriend</button>
+                    <button type="button" role="menuitem" (click)="blockFriend(friend, $event)">Block user</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
-  </div>
-</app-nav-layout>
+  </app-nav-layout>
 
-<app-report-content-dialog
-  [visible]="showBlockDialog"
-  mode="block"
-  targetType="UserProfile"
-  [targetResourceId]="blockTarget?.userId ?? null"
-  [evidenceAuthorUsername]="blockTarget?.username || ''"
-  (dismissed)="onCancelBlock()"
-  (submitted)="onBlockSubmitted()">
-</app-report-content-dialog>
+  <app-report-content-dialog
+    [visible]="showBlockDialog"
+    mode="block"
+    targetType="UserProfile"
+    [targetResourceId]="blockTarget?.userId ?? null"
+    [evidenceAuthorUsername]="blockTarget?.username || ''"
+    (dismissed)="onCancelBlock()"
+    (submitted)="onBlockSubmitted()">
+  </app-report-content-dialog>
 
-<app-mute-duration-dialog
-  [visible]="muteTarget !== null"
-  (durationChosen)="onMuteDuration($event)"
-  (cancelMute)="onCancelMute()"
-  (dismissed)="dismissMuteDialog()">
-</app-mute-duration-dialog>
+  <app-mute-duration-dialog
+    [visible]="muteTarget !== null"
+    (durationChosen)="onMuteDuration($event)"
+    (cancelMute)="onCancelMute()"
+    (dismissed)="dismissMuteDialog()">
+  </app-mute-duration-dialog>

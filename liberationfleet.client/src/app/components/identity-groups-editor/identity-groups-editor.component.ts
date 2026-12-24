@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   IDENTITY_GROUP_OPTIONS,
   IdentityGroupOption,
@@ -7,11 +7,10 @@ import {
 } from '../../utils/identity-groups.util';
 
 @Component({
-  selector: 'app-identity-groups-editor',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './identity-groups-editor.component.html',
-  styleUrl: './identity-groups-editor.component.css'
+    selector: 'app-identity-groups-editor',
+    imports: [],
+    templateUrl: './identity-groups-editor.component.html',
+    styleUrl: './identity-groups-editor.component.css'
 })
 export class IdentityGroupsEditorComponent {
   @Input() selected: string[] = [];

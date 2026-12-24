@@ -61,33 +61,32 @@ import { ForumEventPanelComponent } from '../../../components/forum-event-panel/
 import { eventStartError, fromDateTimeLocalValue, toDateTimeLocalValue } from '../../../utils/forum-event.util';
 
 @Component({
-  selector: 'app-discussion-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    CharCounterComponent,
-    LibraryImageCarouselComponent,
-    AdultContentGateComponent,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    ReportContentDialogComponent,
-    AuthorIdentityComponent,
-    ForumEngagementBarComponent,
-    ForumCommentLikeComponent,
-    ContentLikersDialogComponent,
-    LocationHeaderComponent,
-    NotificationTargetDirective,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective,
-    EventScheduleFieldComponent,
-    ForumEventPanelComponent
-  ],
-  templateUrl: './discussion-detail.component.html',
-  styleUrl: './discussion-detail.component.css'
+    selector: 'app-discussion-detail',
+    imports: [
+        CommonModule,
+        FormsModule,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        CharCounterComponent,
+        LibraryImageCarouselComponent,
+        AdultContentGateComponent,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        ReportContentDialogComponent,
+        AuthorIdentityComponent,
+        ForumEngagementBarComponent,
+        ForumCommentLikeComponent,
+        ContentLikersDialogComponent,
+        LocationHeaderComponent,
+        NotificationTargetDirective,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective,
+        EventScheduleFieldComponent,
+        ForumEventPanelComponent
+    ],
+    templateUrl: './discussion-detail.component.html',
+    styleUrls: ['../../../styles/content-thread.css', './discussion-detail.component.css']
 })
 export class DiscussionDetailComponent implements OnInit, OnDestroy {
   @ViewChild('detailScroll') detailScroll?: ElementRef<HTMLElement>;

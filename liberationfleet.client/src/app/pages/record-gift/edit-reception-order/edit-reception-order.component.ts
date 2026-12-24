@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -20,11 +20,10 @@ import {
 type OrderRow = { receptionOrder: number; orderDraft?: string | number | null };
 
 @Component({
-  selector: 'app-edit-reception-order',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './edit-reception-order.component.html',
-  styleUrl: './edit-reception-order.component.css'
+    selector: 'app-edit-reception-order',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './edit-reception-order.component.html',
+    styleUrl: './edit-reception-order.component.css'
 })
 export class EditReceptionOrderComponent implements OnInit {
   backButton!: ActionBarButton;

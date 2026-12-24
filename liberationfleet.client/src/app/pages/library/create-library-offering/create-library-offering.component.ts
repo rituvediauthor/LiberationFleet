@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -32,10 +32,8 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment.util';
 
 @Component({
-  selector: 'app-create-library-offering',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-create-library-offering',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     ProposalAttachmentPickerComponent,
@@ -45,9 +43,9 @@ import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment
     LibraryTierAudienceDialogComponent,
     CountrySelectComponent,
     ZipCodeListEditorComponent
-  ],
-  templateUrl: './create-library-offering.component.html',
-  styleUrl: './create-library-offering.component.css'
+],
+    templateUrl: './create-library-offering.component.html',
+    styleUrl: './create-library-offering.component.css'
 })
 export class CreateLibraryOfferingComponent implements OnInit, OnDestroy {
   form!: FormGroup;

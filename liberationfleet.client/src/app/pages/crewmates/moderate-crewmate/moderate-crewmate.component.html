@@ -1,19 +1,21 @@
 <div class="moderation-panel">
-  <section class="section" *ngIf="!profile.isPlaceholderMember">
-    <h2>Safety</h2>
-    <p class="hint-text">
-      Blocking hides all posts, comments, messages, and custom proposals between you and this user, and sends your reason to the Liberation Fleet moderation team.
-      Use Report for illegal or abusive content — a snapshot may be retained for safety review.
-    </p>
-    <div class="section-actions">
-      <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="openReport()">
-        Report user
-      </button>
-      <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="onBlockToggle()">
-        {{ isBlocked ? 'Unblock user' : 'Block user' }}
-      </button>
-    </div>
-  </section>
+  @if (!profile.isPlaceholderMember) {
+    <section class="section">
+      <h2>Safety</h2>
+      <p class="hint-text">
+        Blocking hides all posts, comments, messages, and custom proposals between you and this user, and sends your reason to the Liberation Fleet moderation team.
+        Use Report for illegal or abusive content — a snapshot may be retained for safety review.
+      </p>
+      <div class="section-actions">
+        <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="openReport()">
+          Report user
+        </button>
+        <button type="button" class="secondary-btn" [disabled]="actionLoading" (click)="onBlockToggle()">
+          {{ isBlocked ? 'Unblock user' : 'Block user' }}
+        </button>
+      </div>
+    </section>
+  }
 
   <section class="section">
     <h2>Removal</h2>
@@ -21,22 +23,24 @@
       Season kicks and crew kicks create proposals for the crew to vote on.
     </p>
     <div class="section-actions">
-      <button
-        type="button"
-        class="danger-btn"
-        *ngIf="profile.isInSeason"
-        [disabled]="actionLoading"
-        (click)="onKickCrewmateFromSeason()">
-        Kick from season
-      </button>
-      <button
-        type="button"
-        class="danger-btn"
-        *ngIf="!profile.isPlaceholderMember"
-        [disabled]="actionLoading"
-        (click)="onKickCrewmate()">
-        Kick crewmate
-      </button>
+      @if (profile.isInSeason) {
+        <button
+          type="button"
+          class="danger-btn"
+          [disabled]="actionLoading"
+          (click)="onKickCrewmateFromSeason()">
+          Kick from season
+        </button>
+      }
+      @if (!profile.isPlaceholderMember) {
+        <button
+          type="button"
+          class="danger-btn"
+          [disabled]="actionLoading"
+          (click)="onKickCrewmate()">
+          Kick crewmate
+        </button>
+      }
     </div>
   </section>
 </div>

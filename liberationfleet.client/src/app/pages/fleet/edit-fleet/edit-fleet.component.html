@@ -1,57 +1,60 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton">
   <div class="fleet-settings-hub">
-    <p *ngIf="loading" class="state-text">Loading fleet settings...</p>
-    <p *ngIf="!loading && loadError" class="state-text error">{{ loadError }}</p>
+    @if (loading) {
+      <p class="state-text">Loading fleet settings...</p>
+    }
+    @if (!loading && loadError) {
+      <p class="state-text error">{{ loadError }}</p>
+    }
 
-    <div class="profile-card" *ngIf="!loading && fleet">
-      <app-entity-id-card
-        kind="fleet"
-        [name]="fleet.name || 'Fleet'"
-        [imageResourceId]="fleet.imageResourceId"
-        [imagePreviewUrl]="imagePreviewUrl"
-        [memberCount]="fleet.memberCount ?? 0"
-        [crewCount]="fleet.crewCount ?? 0"
-        [givingSeasonContributions]="givingSeasonContributions"
-        [libraryOfThingsContributions]="libraryOfThingsContributions"
-        [totalContributions]="totalContributions"
-        [emergencyMemberCount]="fleet.emergencyMemberCount ?? fleet.memberCount ?? 0"
-        [emergencyLevelSum]="fleet.emergencyLevelSum ?? 0"
-        [showImageEdit]="true"
-        [entityId]="fleet.id"
-        [imageSetByUserId]="fleet.imageSetByUserId"
-        (imageEdit)="goTo('general')">
-      </app-entity-id-card>
-
-      <nav class="settings-menu" aria-label="Fleet settings">
-        <button type="button" class="menu-link" (click)="goTo('general')">
-          <i class="fa-solid fa-sliders menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">General</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('library')">
-          <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Library of Things</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('administrative')">
-          <i class="fa-solid fa-gears menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Administrative</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button
-          *ngIf="isOrganizer"
-          type="button"
-          class="menu-link danger-link"
-          (click)="onLeaveFleet()">
-          <i class="fa-solid fa-right-from-bracket menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Leave Fleet</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-      </nav>
-    </div>
+    @if (!loading && fleet) {
+      <div class="profile-card">
+        <app-entity-id-card
+          kind="fleet"
+          [name]="fleet.name || 'Fleet'"
+          [imageResourceId]="fleet.imageResourceId"
+          [imagePreviewUrl]="imagePreviewUrl"
+          [memberCount]="fleet.memberCount ?? 0"
+          [crewCount]="fleet.crewCount ?? 0"
+          [givingSeasonContributions]="givingSeasonContributions"
+          [libraryOfThingsContributions]="libraryOfThingsContributions"
+          [totalContributions]="totalContributions"
+          [emergencyMemberCount]="fleet.emergencyMemberCount ?? fleet.memberCount ?? 0"
+          [emergencyLevelSum]="fleet.emergencyLevelSum ?? 0"
+          [showImageEdit]="true"
+          [entityId]="fleet.id"
+          [imageSetByUserId]="fleet.imageSetByUserId"
+          (imageEdit)="goTo('general')">
+        </app-entity-id-card>
+        <nav class="settings-menu" aria-label="Fleet settings">
+          <button type="button" class="menu-link" (click)="goTo('general')">
+            <i class="fa-solid fa-sliders menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">General</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('library')">
+            <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Library of Things</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('administrative')">
+            <i class="fa-solid fa-gears menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Administrative</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          @if (isOrganizer) {
+            <button
+              type="button"
+              class="menu-link danger-link"
+              (click)="onLeaveFleet()">
+              <i class="fa-solid fa-right-from-bracket menu-icon" aria-hidden="true"></i>
+              <span class="menu-label">Leave Fleet</span>
+              <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+            </button>
+          }
+        </nav>
+      </div>
+    }
   </div>
 </app-page-layout>
 

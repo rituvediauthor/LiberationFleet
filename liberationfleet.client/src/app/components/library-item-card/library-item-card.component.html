@@ -1,27 +1,43 @@
 <div class="library-item-card" [class.library-item-card--preview]="variant === 'preview'">
-  <app-library-favorite-button
-    *ngIf="showFavorite"
-    [unitId]="item.unitId"
-    placement="overlay">
-  </app-library-favorite-button>
-  <div class="card-thumb" *ngIf="item.thumbnailUrl; else placeholderThumb">
-    <img [src]="item.thumbnailUrl" [alt]="item.title" [class.adult-thumb-blur]="blurThumbnail" />
-  </div>
-  <ng-template #placeholderThumb>
+  @if (showFavorite) {
+    <app-library-favorite-button
+      [unitId]="item.unitId"
+      placement="overlay">
+    </app-library-favorite-button>
+  }
+  @if (item.thumbnailUrl) {
+    <div class="card-thumb">
+      <img [src]="item.thumbnailUrl" [alt]="item.title" [class.adult-thumb-blur]="blurThumbnail" />
+    </div>
+  } @else {
     <div class="card-thumb placeholder" aria-hidden="true"></div>
-  </ng-template>
+  }
 
   <div class="card-body">
-    <p class="card-meta" *ngIf="item.crewName">Crew: {{ item.crewName }}</p>
+    @if (item.crewName) {
+      <p class="card-meta">Crew: {{ item.crewName }}</p>
+    }
     <p class="card-meta">{{ holderLabel }}: {{ item.holderUsername }}</p>
-    <p class="card-stock out-of-stock" *ngIf="item.isOutOfStock">Out of stock</p>
-    <p class="card-stock" *ngIf="!item.isOutOfStock && item.remainingStock != null">{{ item.remainingStock }} available</p>
-    <p class="card-stock available-now" *ngIf="showAvailableNow">Available now</p>
-    <p class="card-stock next-available" *ngIf="showNextAvailable">
-      Next available {{ item.nextAvailableDate | date:'mediumDate' }}
-    </p>
-    <p class="card-stock units-link" *ngIf="showUnitCount">{{ item.offeringUnitCount }} unit{{ item.offeringUnitCount === 1 ? '' : 's' }}</p>
-    <h2 class="card-title">{{ item.title }}<span *ngIf="item.isAdultContent" class="adult-badge">18+</span></h2>
+    @if (item.isOutOfStock) {
+      <p class="card-stock out-of-stock">Out of stock</p>
+    }
+    @if (!item.isOutOfStock && item.remainingStock != null) {
+      <p class="card-stock">{{ item.remainingStock }} available</p>
+    }
+    @if (showAvailableNow) {
+      <p class="card-stock available-now">Available now</p>
+    }
+    @if (showNextAvailable) {
+      <p class="card-stock next-available">
+        Next available {{ item.nextAvailableDate | date:'mediumDate' }}
+      </p>
+    }
+    @if (showUnitCount) {
+      <p class="card-stock units-link">{{ item.offeringUnitCount }} unit{{ item.offeringUnitCount === 1 ? '' : 's' }}</p>
+    }
+    <h2 class="card-title">{{ item.title }}@if (item.isAdultContent) {
+      <span class="adult-badge">18+</span>
+    }</h2>
     <p class="card-preview">{{ item.descriptionPreview }}</p>
     <ng-content></ng-content>
   </div>

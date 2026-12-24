@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -10,11 +10,10 @@ import { NotificationContentService } from '../../../services/notification-conte
 import { FleetJoinRequestListItem } from '../../../models/fleet.model';
 
 @Component({
-  selector: 'app-fleet-join-requests',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './fleet-join-requests.component.html',
-  styleUrl: './fleet-join-requests.component.css'
+    selector: 'app-fleet-join-requests',
+    imports: [PageLayoutComponent],
+    templateUrl: './fleet-join-requests.component.html',
+    styleUrl: './fleet-join-requests.component.css'
 })
 export class FleetJoinRequestsComponent implements OnInit {
   backButton: ActionBarButton;

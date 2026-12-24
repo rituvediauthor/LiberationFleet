@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -10,11 +10,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { NotificationPreference } from '../../models/notification.model';
 
 @Component({
-  selector: 'app-notification-settings',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, SettingsPasswordDialogComponent],
-  templateUrl: './notification-settings.component.html',
-  styleUrl: './notification-settings.component.css'
+    selector: 'app-notification-settings',
+    imports: [PageLayoutComponent, SettingsPasswordDialogComponent],
+    templateUrl: './notification-settings.component.html',
+    styleUrl: './notification-settings.component.css'
 })
 export class NotificationSettingsComponent implements OnInit {
   preferences: NotificationPreference[] = [];

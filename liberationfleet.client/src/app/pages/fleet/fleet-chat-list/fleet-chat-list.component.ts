@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -22,11 +22,10 @@ import { CONNECTIVITY_ERROR_MESSAGE, describeLoadError, isConnectivityError, isR
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
 
 @Component({
-  selector: 'app-fleet-chat-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, AdultContentGateComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective],
-  templateUrl: './fleet-chat-list.component.html',
-  styleUrl: './fleet-chat-list.component.css'
+    selector: 'app-fleet-chat-list',
+    imports: [PageLayoutComponent, AdultContentGateComponent, ContentBadgeComponent, MuteDurationDialogComponent, OutsideMenuCloseDirective],
+    templateUrl: './fleet-chat-list.component.html',
+    styleUrl: './fleet-chat-list.component.css'
 })
 export class FleetChatListComponent implements OnInit, OnDestroy {
   rooms: ChatRoomListItem[] = [];

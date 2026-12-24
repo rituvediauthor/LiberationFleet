@@ -88,9 +88,13 @@ public class CrewmatesController : ControllerBase
     }
 
     [HttpGet("search")]
-    public async Task<IActionResult> SearchForMention([FromQuery] string q)
+    public async Task<IActionResult> SearchForMention(
+        [FromQuery] string? q,
+        [FromQuery] string? scope = null,
+        [FromQuery] int limit = 3)
     {
-        var result = await _mediator.Send(new SearchCrewmatesForMentionQuery(q));
+        var fleetScope = string.Equals(scope, "fleet", StringComparison.OrdinalIgnoreCase);
+        var result = await _mediator.Send(new SearchCrewmatesForMentionQuery(q ?? string.Empty, fleetScope, limit));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 

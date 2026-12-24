@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -16,11 +16,10 @@ import { getActivityRoute } from '../../utils/activity-navigation.util';
 import { EncryptionReloadHandle } from '../../services/encryption-content.service';
 
 @Component({
-  selector: 'app-activity-center',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './activity-center.component.html',
-  styleUrl: './activity-center.component.css'
+    selector: 'app-activity-center',
+    imports: [PageLayoutComponent],
+    templateUrl: './activity-center.component.html',
+    styleUrl: './activity-center.component.css'
 })
 export class ActivityCenterComponent implements OnInit, OnDestroy {
   readonly filterOptions = ACTIVITY_FILTER_OPTIONS;

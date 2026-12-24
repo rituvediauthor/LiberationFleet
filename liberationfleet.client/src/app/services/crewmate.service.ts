@@ -16,7 +16,7 @@ import {
   CrewmateProfileResponse,
   mapFriendshipState
 } from '../models/crewmate.model';
-import { MentionSearchResponse } from '../utils/mention.util';
+import { MentionScope, MentionSearchResponse } from '../utils/mention.util';
 import { GiftLogResponse } from '../models/gift.model';
 
 @Injectable({
@@ -37,9 +37,9 @@ export class CrewmateService {
     );
   }
 
-  searchForMention(query: string): Observable<MentionSearchResponse> {
+  searchForMention(query: string, scope: MentionScope = 'crew', limit = 3): Observable<MentionSearchResponse> {
     return this.http.get<MentionSearchResponse>(`${this.apiUrl}/search`, {
-      params: { q: query }
+      params: { q: query, scope, limit }
     });
   }
 

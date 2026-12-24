@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
@@ -9,11 +9,10 @@ import { ThemeService } from '../../services/theme.service';
 import { APP_THEMES, AppThemeId } from '../../models/theme.model';
 
 @Component({
-  selector: 'app-theme-settings',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './theme-settings.component.html',
-  styleUrl: './theme-settings.component.css'
+    selector: 'app-theme-settings',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './theme-settings.component.html',
+    styleUrl: './theme-settings.component.css'
 })
 export class ThemeSettingsComponent implements OnInit {
   readonly themes = APP_THEMES;

@@ -1,11 +1,10 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-char-counter',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-char-counter',
+    imports: [],
+    template: `
     <span
       class="char-counter"
       [class.over-limit]="current > max"
@@ -13,7 +12,7 @@ import { CommonModule } from '@angular/common';
       {{ current || 0 }} / {{ max }}
     </span>
   `,
-  styles: [`
+    styles: [`
     .char-counter {
       display: block;
       margin-top: 0.25rem;

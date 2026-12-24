@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
@@ -36,11 +36,10 @@ interface EntryFormValue {
 }
 
 @Component({
-  selector: 'app-record-gift',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageLayoutComponent, ConfirmDialogComponent, CopyTextButtonComponent],
-  templateUrl: './record-gift.component.html',
-  styleUrl: './record-gift.component.css'
+    selector: 'app-record-gift',
+    imports: [FormsModule, ReactiveFormsModule, PageLayoutComponent, ConfirmDialogComponent, CopyTextButtonComponent],
+    templateUrl: './record-gift.component.html',
+    styleUrl: './record-gift.component.css'
 })
 export class RecordGiftComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;

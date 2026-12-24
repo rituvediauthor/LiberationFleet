@@ -1,57 +1,63 @@
-<div
-  class="report-dialog-backdrop"
-  *ngIf="visible"
-  (click)="onBackdropClick($event)">
+@if (visible) {
   <div
-    class="report-dialog-card"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="report-dialog-title"
-    [appAccessibleDialog]="visible"
-    [appAccessibleDialogEscape]="onEscape">
-    <h2 id="report-dialog-title">{{ isBlockMode ? 'Block user' : 'Report content' }}</h2>
-    <p class="hint" *ngIf="isBlockMode">
-      You won't see their posts, comments, messages, or custom proposals, and they won't see yours.
-      Tell us why you're blocking them. Your reason is sent to the Liberation Fleet moderation team for review.
-    </p>
-    <p class="hint" *ngIf="!isBlockMode">
-      Reports of child sexual exploitation are prioritized for legally required safety handling.
-      A one-time decrypted snapshot of this item may be retained for review.
-    </p>
-
-    <label class="field">
-      <span>Reason</span>
-      <select [(ngModel)]="reason">
-        <option value="" disabled>Select a reason</option>
-        <option *ngFor="let option of reasons" [value]="option.value">{{ option.label }}</option>
-      </select>
-    </label>
-
-    <label class="field confirm-field" *ngIf="isCsam">
-      <input type="checkbox" [(ngModel)]="involvesMinorConfirmed" />
-      <span>I understand this report concerns sexual exploitation involving a minor and will be treated as a serious legal safety matter.</span>
-    </label>
-
-    <label class="field">
-      <span>Optional details</span>
-      <textarea
-        rows="3"
-        [maxlength]="noteMaxLength"
-        [(ngModel)]="note"
+    class="report-dialog-backdrop"
+    (click)="onBackdropClick($event)">
+    <div
+      class="report-dialog-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-dialog-title"
+      [appAccessibleDialog]="visible"
+      [appAccessibleDialogEscape]="onEscape">
+      <h2 id="report-dialog-title">{{ isBlockMode ? 'Block user' : 'Report content' }}</h2>
+      @if (isBlockMode) {
+        <p class="hint">
+          You won't see their posts, comments, messages, or custom proposals, and they won't see yours.
+          Tell us why you're blocking them. Your reason is sent to the Liberation Fleet moderation team for review.
+        </p>
+      }
+      @if (!isBlockMode) {
+        <p class="hint">
+          Reports of child sexual exploitation are prioritized for legally required safety handling.
+          A one-time decrypted snapshot of this item may be retained for review.
+        </p>
+      }
+      <label class="field">
+        <span>Reason</span>
+        <select [(ngModel)]="reason">
+          <option value="" disabled>Select a reason</option>
+          @for (option of reasons; track option) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+      @if (isCsam) {
+        <label class="field confirm-field">
+          <input type="checkbox" [(ngModel)]="involvesMinorConfirmed" />
+          <span>I understand this report concerns sexual exploitation involving a minor and will be treated as a serious legal safety matter.</span>
+        </label>
+      }
+      <label class="field">
+        <span>Optional details</span>
+        <textarea
+          rows="3"
+          [maxlength]="noteMaxLength"
+          [(ngModel)]="note"
         placeholder="Add context (optional)"></textarea>
-      <app-char-counter [current]="note.length || 0" [max]="noteMaxLength"></app-char-counter>
-    </label>
-
-    <label class="field confirm-field" *ngIf="!isBlockMode && allowBlock">
-      <input type="checkbox" [(ngModel)]="alsoBlockAuthor" />
-      <span>Also block this user</span>
-    </label>
-
-    <div class="actions">
-      <button type="button" class="btn secondary" [disabled]="submitting" (click)="close()">Cancel</button>
-      <button type="button" class="btn primary" [disabled]="!canSubmit" (click)="submit()">
-        {{ submitting ? 'Submitting…' : (isBlockMode ? 'Block and report' : 'Submit report') }}
-      </button>
+        <app-char-counter [current]="note.length || 0" [max]="noteMaxLength"></app-char-counter>
+      </label>
+      @if (!isBlockMode && allowBlock) {
+        <label class="field confirm-field">
+          <input type="checkbox" [(ngModel)]="alsoBlockAuthor" />
+          <span>Also block this user</span>
+        </label>
+      }
+      <div class="actions">
+        <button type="button" class="btn secondary" [disabled]="submitting" (click)="close()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="!canSubmit" (click)="submit()">
+          {{ submitting ? 'Submitting…' : (isBlockMode ? 'Block and report' : 'Submit report') }}
+        </button>
+      </div>
     </div>
   </div>
-</div>
+}

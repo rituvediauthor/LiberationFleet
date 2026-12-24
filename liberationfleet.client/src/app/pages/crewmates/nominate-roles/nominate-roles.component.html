@@ -1,54 +1,64 @@
 <app-page-layout [backButton]="backButton" [primaryButton]="primaryButton">
   <div class="nominate-roles-page">
-    <p *ngIf="loading" class="state-text">Loading roles...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading roles...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <div *ngIf="!loading && !errorMessage">
-      <p class="page-subtitle">Select one or more roles to nominate this crewmate for. The crew will vote on the proposal.</p>
-
-      <p *ngIf="roles.length === 0" class="empty-text">This crewmate already holds every elected role.</p>
-
-      <div class="role-cards" *ngIf="roles.length > 0">
-        <button
-          type="button"
-          class="role-card"
-          *ngFor="let role of roles"
-          [class.selected]="isSelected(role.role)"
-          (click)="toggleRole(role.role)">
-          <span class="role-name">{{ role.displayName }}</span>
-          <p class="role-description">{{ role.description }}</p>
-        </button>
-      </div>
-
-      <div class="term-dates" *ngIf="requiresRepresentativeTerm">
-        <h2 class="term-title">Representative term</h2>
-        <p class="term-hint">
-          Choose a future start date and an end date. The role applies only during that span,
-          and the representative receives mutual aid ahead of cycles (except survival thresholds).
-        </p>
-        <div class="term-grid">
-          <div class="form-group">
-            <label for="termStartDate">Start date</label>
-            <input
-              id="termStartDate"
-              type="date"
-              class="form-input"
-              [min]="minTermStartDate"
-              [(ngModel)]="termStartDate"
-              (ngModelChange)="onTermDatesChanged()">
+    @if (!loading && !errorMessage) {
+      <div>
+        <p class="page-subtitle">Select one or more roles to nominate this crewmate for. The crew will vote on the proposal.</p>
+        @if (roles.length === 0) {
+          <p class="empty-text">This crewmate already holds every elected role.</p>
+        }
+        @if (roles.length > 0) {
+          <div class="role-cards">
+            @for (role of roles; track role) {
+              <button
+                type="button"
+                class="role-card"
+                [class.selected]="isSelected(role.role)"
+                (click)="toggleRole(role.role)">
+                <span class="role-name">{{ role.displayName }}</span>
+                <p class="role-description">{{ role.description }}</p>
+              </button>
+            }
           </div>
-          <div class="form-group">
-            <label for="termEndDate">End date</label>
-            <input
-              id="termEndDate"
-              type="date"
-              class="form-input"
-              [min]="termStartDate || minTermStartDate"
-              [(ngModel)]="termEndDate"
-              (ngModelChange)="onTermDatesChanged()">
+        }
+        @if (requiresRepresentativeTerm) {
+          <div class="term-dates">
+            <h2 class="term-title">Representative term</h2>
+            <p class="term-hint">
+              Choose a future start date and an end date. The role applies only during that span,
+              and the representative receives mutual aid ahead of cycles (except survival thresholds).
+            </p>
+            <div class="term-grid">
+              <div class="form-group">
+                <label for="termStartDate">Start date</label>
+                <input
+                  id="termStartDate"
+                  type="date"
+                  class="form-input"
+                  [min]="minTermStartDate"
+                  [(ngModel)]="termStartDate"
+                  (ngModelChange)="onTermDatesChanged()">
+                </div>
+                <div class="form-group">
+                  <label for="termEndDate">End date</label>
+                  <input
+                    id="termEndDate"
+                    type="date"
+                    class="form-input"
+                    [min]="termStartDate || minTermStartDate"
+                    [(ngModel)]="termEndDate"
+                    (ngModelChange)="onTermDatesChanged()">
+                  </div>
+                </div>
+              </div>
+            }
           </div>
-        </div>
+        }
       </div>
-    </div>
-  </div>
-</app-page-layout>
+    </app-page-layout>

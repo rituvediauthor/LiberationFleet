@@ -6,50 +6,55 @@
   <div class="library-hub-page">
     <p class="page-subtitle">
       {{ scope === 'fleet'
-        ? 'Manage crew requests while browsing fleet Library of Things'
-        : 'Share goods and services as crew contributions through the Library of Things' }}
+      ? 'Manage crew requests while browsing fleet Library of Things'
+      : 'Share goods and services as crew contributions through the Library of Things' }}
     </p>
 
-    <p *ngIf="fleetStatusLoading" class="state-text">Loading...</p>
-    <p *ngIf="!fleetStatusLoading && fleetErrorMessage" class="state-text error">{{ fleetErrorMessage }}</p>
+    @if (fleetStatusLoading) {
+      <p class="state-text">Loading...</p>
+    }
+    @if (!fleetStatusLoading && fleetErrorMessage) {
+      <p class="state-text error">{{ fleetErrorMessage }}</p>
+    }
 
-    <nav
-      class="section-menu"
-      aria-label="Request sections"
-      *ngIf="scope === 'crew' || (!fleetStatusLoading && fleetLibraryEnabled)">
-      <app-crew-dashboard-preview
-        [preview]="customersPreview"
-        [loading]="customersLoading"
-        [crewId]="crewId || null"
-        [fleetId]="fleetId"
-        [linkScope]="scope"
-        (open)="openPreview($event)">
-        <button type="button" class="menu-link" (click)="openCustomers()">
-          <span class="menu-icon-wrap">
-            <i class="fa-solid fa-hand-holding-heart menu-icon" aria-hidden="true"></i>
-            <app-content-badge [count]="sectionBadgeCount('library-section:requests')"></app-content-badge>
-          </span>
-          <span class="menu-label">Customers</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-      </app-crew-dashboard-preview>
-
-      <app-crew-dashboard-preview
-        [preview]="myRequestsPreview"
-        [loading]="myRequestsLoading"
-        [crewId]="crewId || null"
-        [fleetId]="fleetId"
-        [linkScope]="scope"
-        (open)="openPreview($event)">
-        <button type="button" class="menu-link" (click)="openMyRequests()">
-          <span class="menu-icon-wrap">
-            <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
-            <app-content-badge [count]="sectionBadgeCount('library-section:requests-mine')"></app-content-badge>
-          </span>
-          <span class="menu-label">My Requests</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-      </app-crew-dashboard-preview>
-    </nav>
+    @if (scope === 'crew' || (!fleetStatusLoading && fleetLibraryEnabled)) {
+      <nav
+        class="section-menu"
+        aria-label="Request sections"
+        >
+        <app-crew-dashboard-preview
+          [preview]="customersPreview"
+          [loading]="customersLoading"
+          [crewId]="crewId || null"
+          [fleetId]="fleetId"
+          [linkScope]="scope"
+          (open)="openPreview($event)">
+          <button type="button" class="menu-link" (click)="openCustomers()">
+            <span class="menu-icon-wrap">
+              <i class="fa-solid fa-hand-holding-heart menu-icon" aria-hidden="true"></i>
+              <app-content-badge [count]="sectionBadgeCount('library-section:requests')"></app-content-badge>
+            </span>
+            <span class="menu-label">Customers</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        </app-crew-dashboard-preview>
+        <app-crew-dashboard-preview
+          [preview]="myRequestsPreview"
+          [loading]="myRequestsLoading"
+          [crewId]="crewId || null"
+          [fleetId]="fleetId"
+          [linkScope]="scope"
+          (open)="openPreview($event)">
+          <button type="button" class="menu-link" (click)="openMyRequests()">
+            <span class="menu-icon-wrap">
+              <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
+              <app-content-badge [count]="sectionBadgeCount('library-section:requests-mine')"></app-content-badge>
+            </span>
+            <span class="menu-label">My Requests</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+        </app-crew-dashboard-preview>
+      </nav>
+    }
   </div>
 </app-page-layout>

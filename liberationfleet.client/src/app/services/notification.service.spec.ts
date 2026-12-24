@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { NotificationService } from './notification.service';
 import { AppIconBadgeService } from './app-icon-badge.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('NotificationService', () => {
   let service: NotificationService;
@@ -13,12 +14,14 @@ describe('NotificationService', () => {
     iconBadge.setCount.and.returnValue(Promise.resolve());
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         NotificationService,
-        { provide: AppIconBadgeService, useValue: iconBadge }
-      ]
-    });
+        { provide: AppIconBadgeService, useValue: iconBadge },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
 
     service = TestBed.inject(NotificationService);
     httpMock = TestBed.inject(HttpTestingController);

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -8,11 +8,10 @@ import { ToastService } from '../toast/toast.component';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-crypto-unlock-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
-  templateUrl: './crypto-unlock-dialog.component.html',
-  styleUrl: './crypto-unlock-dialog.component.css'
+    selector: 'app-crypto-unlock-dialog',
+    imports: [FormsModule, AccessibleDialogDirective],
+    templateUrl: './crypto-unlock-dialog.component.html',
+    styleUrl: './crypto-unlock-dialog.component.css'
 })
 export class CryptoUnlockDialogComponent implements OnChanges {
   @Input() visible = false;

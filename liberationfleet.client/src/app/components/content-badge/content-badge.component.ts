@@ -1,15 +1,16 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { formatBadgeCount } from '../../utils/notification-area.util';
 
 @Component({
-  selector: 'app-content-badge',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <span *ngIf="label" class="content-badge" [attr.aria-label]="ariaLabel">{{ label }}</span>
-  `,
-  styles: [`
+    selector: 'app-content-badge',
+    imports: [],
+    template: `
+    @if (label) {
+      <span class="content-badge" [attr.aria-label]="ariaLabel">{{ label }}</span>
+    }
+    `,
+    styles: [`
     .content-badge {
       position: absolute;
       top: -7px;

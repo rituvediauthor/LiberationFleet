@@ -1,13 +1,12 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { BRAND_LOGO_ASSETS, BrandLogoVariant } from '../../constants/brand-assets';
 
 @Component({
-  selector: 'app-brand-logo',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './brand-logo.component.html',
-  styleUrl: './brand-logo.component.css'
+    selector: 'app-brand-logo',
+    imports: [],
+    templateUrl: './brand-logo.component.html',
+    styleUrl: './brand-logo.component.css'
 })
 export class BrandLogoComponent {
   @Input({ required: true }) variant!: BrandLogoVariant;

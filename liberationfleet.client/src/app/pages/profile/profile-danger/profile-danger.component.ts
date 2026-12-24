@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
@@ -11,11 +11,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { extractProfileErrorMessage } from '../../../utils/update-profile-request.util';
 
 @Component({
-  selector: 'app-profile-danger',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, DeleteAccountDialogComponent],
-  templateUrl: './profile-danger.component.html',
-  styleUrls: ['../profile-panel.css']
+    selector: 'app-profile-danger',
+    imports: [PageLayoutComponent, DeleteAccountDialogComponent],
+    templateUrl: './profile-danger.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfileDangerComponent implements OnInit {
   backButton!: ActionBarButton;

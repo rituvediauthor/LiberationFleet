@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
@@ -15,11 +15,10 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { NavigationService } from '../../../services/navigation.service';
 
 @Component({
-  selector: 'app-library-durable-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
-  templateUrl: './library-durable-list.component.html',
-  styleUrl: './library-durable-list.component.css'
+    selector: 'app-library-durable-list',
+    imports: [FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
+    templateUrl: './library-durable-list.component.html',
+    styleUrl: './library-durable-list.component.css'
 })
 export class LibraryDurableListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;

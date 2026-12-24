@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -13,11 +13,10 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { LibraryRequestListItem } from '../../../models/library.model';
 
 @Component({
-  selector: 'app-library-denied-requests',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryItemCardComponent, ConfirmDialogComponent],
-  templateUrl: './library-denied-requests.component.html',
-  styleUrl: './library-denied-requests.component.css'
+    selector: 'app-library-denied-requests',
+    imports: [PageLayoutComponent, LibraryItemCardComponent, ConfirmDialogComponent],
+    templateUrl: './library-denied-requests.component.html',
+    styleUrl: './library-denied-requests.component.css'
 })
 export class LibraryDeniedRequestsComponent implements OnInit {
   backButton!: ActionBarButton;

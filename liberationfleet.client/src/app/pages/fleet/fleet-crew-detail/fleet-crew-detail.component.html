@@ -3,88 +3,114 @@
   [primaryButton]="primaryButton"
   [secondaryButton]="secondaryButton">
   <div class="fleet-crew-detail-page">
-    <p *ngIf="loading" class="state-text">Loading crew...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading crew...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <div *ngIf="!loading && crew && joinStep === 'detail'">
-      <p class="page-subtitle">
-        <ng-container *ngIf="crew.isNoCrew; else normalSubtitle">
-          {{ crew.memberCount }} fleet members without a crew
-          <span *ngIf="crew.isOwnCrew"> · You are here</span>
-        </ng-container>
-        <ng-template #normalSubtitle>
-          {{ crew.memberCount }}<ng-container *ngIf="crew.maxSize">/{{ crew.maxSize }}</ng-container> members
-          <span *ngIf="crew.isOwnCrew"> · Your crew</span>
-        </ng-template>
-      </p>
-
-      <h2 class="section-title">{{ crew.isNoCrew ? 'Members' : 'Crewmates' }}</h2>
-      <p *ngIf="crew.crewmates.length === 0" class="state-text">
-        {{ crew.isNoCrew ? 'No one is currently without a crew.' : 'No crewmates listed.' }}
-      </p>
-
-      <div class="crewmate-list" *ngIf="crew.crewmates.length > 0">
-        <button
-          type="button"
-          class="crewmate-row"
-          *ngFor="let crewmate of crew.crewmates"
-          (click)="openCrewmate(crewmate)">
-          <app-user-avatar
-            class="crewmate-avatar"
-            [resourceId]="crewmate.avatarResourceId"
-            [fleetId]="fleetId || null"
-            [fallbackInitial]="crewmate.username"
-            size="sm"
-            [alt]="crewmate.username + ' avatar'">
-          </app-user-avatar>
-          <span class="crewmate-name">{{ crewmate.username }}</span>
-          <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-        </button>
+    @if (!loading && crew && joinStep === 'detail') {
+      <div>
+        <p class="page-subtitle">
+          @if (crew.isNoCrew) {
+            {{ crew.memberCount }} fleet members without a crew
+            @if (crew.isOwnCrew) {
+              <span> · You are here</span>
+            }
+          } @else {
+            {{ crew.memberCount }}@if (crew.maxSize) {
+            /{{ crew.maxSize }}
+            } members
+            @if (crew.isOwnCrew) {
+              <span> · Your crew</span>
+            }
+          }
+        </p>
+        <h2 class="section-title">{{ crew.isNoCrew ? 'Members' : 'Crewmates' }}</h2>
+        @if (crew.crewmates.length === 0) {
+          <p class="state-text">
+            {{ crew.isNoCrew ? 'No one is currently without a crew.' : 'No crewmates listed.' }}
+          </p>
+        }
+        @if (crew.crewmates.length > 0) {
+          <div class="crewmate-list">
+            @for (crewmate of crew.crewmates; track crewmate) {
+              <button
+                type="button"
+                class="crewmate-row"
+                (click)="openCrewmate(crewmate)">
+                <app-user-avatar
+                  class="crewmate-avatar"
+                  [resourceId]="crewmate.avatarResourceId"
+                  [fleetId]="fleetId || null"
+                  [fallbackInitial]="crewmate.username"
+                  size="sm"
+                  [alt]="crewmate.username + ' avatar'">
+                </app-user-avatar>
+                <span class="crewmate-name">{{ crewmate.username }}</span>
+                <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+        }
       </div>
+    }
+
+    @if (!loading && crew && joinStep === 'rules') {
+      <div class="join-rules">
+        <h2 class="section-title">Join {{ crew.crewName }}</h2>
+        <p class="intro-text">Accept each public rule below before requesting to join this crew.</p>
+        @if (isLoadingRules) {
+          <p class="search-status">Loading rules...</p>
+        }
+        @if (rulesError) {
+          <p class="state-text error">{{ rulesError }}</p>
+        }
+        @if (!isLoadingRules && publicRules.length === 0) {
+          <p class="state-text">
+            This crew has no public rules. You can request to join without accepting any rules.
+          </p>
+        }
+        @if (!isLoadingRules && publicRules.length > 0) {
+          <ul class="rules-list">
+            @for (rule of publicRules; track rule) {
+              <li class="rule-card">
+                <h3 class="rule-title">{{ rule.title }}</h3>
+                <p class="rule-description">{{ rule.description }}</p>
+                <label class="accept-option">
+                  <input
+                    type="checkbox"
+                    [checked]="isRuleAccepted(rule.id)"
+                    (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
+                    Accept
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
     </div>
+  </app-page-layout>
 
-    <div *ngIf="!loading && crew && joinStep === 'rules'" class="join-rules">
-      <h2 class="section-title">Join {{ crew.crewName }}</h2>
-      <p class="intro-text">Accept each public rule below before requesting to join this crew.</p>
-      <p class="search-status" *ngIf="isLoadingRules">Loading rules...</p>
-      <p class="state-text error" *ngIf="rulesError">{{ rulesError }}</p>
-      <p class="state-text" *ngIf="!isLoadingRules && publicRules.length === 0">
-        This crew has no public rules. You can request to join without accepting any rules.
-      </p>
-      <ul class="rules-list" *ngIf="!isLoadingRules && publicRules.length > 0">
-        <li class="rule-card" *ngFor="let rule of publicRules">
-          <h3 class="rule-title">{{ rule.title }}</h3>
-          <p class="rule-description">{{ rule.description }}</p>
-          <label class="accept-option">
-            <input
-              type="checkbox"
-              [checked]="isRuleAccepted(rule.id)"
-              (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
-            Accept
-          </label>
-        </li>
-      </ul>
-    </div>
-  </div>
-</app-page-layout>
+  <app-confirm-dialog
+    [visible]="showJoinConfirm"
+    title="Join crew?"
+    [message]="joinConfirmMessage"
+    confirmLabel="Continue"
+    cancelLabel="Cancel"
+    (confirmed)="onConfirmJoin()"
+    (cancelled)="onCancelJoinConfirm()"
+    (dismissed)="onCancelJoinConfirm()">
+  </app-confirm-dialog>
 
-<app-confirm-dialog
-  [visible]="showJoinConfirm"
-  title="Join crew?"
-  [message]="joinConfirmMessage"
-  confirmLabel="Continue"
-  cancelLabel="Cancel"
-  (confirmed)="onConfirmJoin()"
-  (cancelled)="onCancelJoinConfirm()"
-  (dismissed)="onCancelJoinConfirm()">
-</app-confirm-dialog>
-
-<app-kick-reason-dialog
-  [visible]="showKickDialog"
-  title="Kick crew from fleet?"
-  message="Provide a reason for removing this crew from the fleet."
-  confirmLabel="Submit kick proposal"
-  (confirmed)="onConfirmKick($event)"
-  (cancelled)="onCancelKick()"
-  (dismissed)="onCancelKick()">
-</app-kick-reason-dialog>
+  <app-kick-reason-dialog
+    [visible]="showKickDialog"
+    title="Kick crew from fleet?"
+    message="Provide a reason for removing this crew from the fleet."
+    confirmLabel="Submit kick proposal"
+    (confirmed)="onConfirmKick($event)"
+    (cancelled)="onCancelKick()"
+    (dismissed)="onCancelKick()">
+  </app-kick-reason-dialog>

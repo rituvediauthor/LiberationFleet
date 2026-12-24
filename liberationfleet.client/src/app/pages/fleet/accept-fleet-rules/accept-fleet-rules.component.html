@@ -9,37 +9,47 @@
         If you no longer want to remain in this fleet, use Leave fleet without accepting the rules.
       </p>
 
-      <p class="state-text" *ngIf="loading">Loading rules...</p>
-      <p class="state-text error" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
+      @if (loading) {
+        <p class="state-text">Loading rules...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
 
-      <p class="state-text" *ngIf="!loading && !errorMessage && publicRules.length === 0">
-        Public fleet rules could not be loaded. Try again, or leave if you no longer want to remain.
-      </p>
+      @if (!loading && !errorMessage && publicRules.length === 0) {
+        <p class="state-text">
+          Public fleet rules could not be loaded. Try again, or leave if you no longer want to remain.
+        </p>
+      }
 
-      <ul class="rules-list" *ngIf="!loading && publicRules.length > 0">
-        <li class="rule-card" *ngFor="let rule of publicRules">
-          <h2 class="rule-title">{{ rule.title }}</h2>
-          <p class="rule-description">{{ rule.description }}</p>
-          <label class="accept-option">
-            <input
-              type="checkbox"
-              [checked]="isRuleAccepted(rule.id)"
-              (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
-            Accept
-          </label>
-        </li>
-      </ul>
+      @if (!loading && publicRules.length > 0) {
+        <ul class="rules-list">
+          @for (rule of publicRules; track rule) {
+            <li class="rule-card">
+              <h2 class="rule-title">{{ rule.title }}</h2>
+              <p class="rule-description">{{ rule.description }}</p>
+              <label class="accept-option">
+                <input
+                  type="checkbox"
+                  [checked]="isRuleAccepted(rule.id)"
+                  (change)="toggleRuleAcceptance(rule.id, $any($event.target).checked)">
+                  Accept
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </div>
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>
 
-<app-confirm-dialog
-  [visible]="showLeaveDialog"
-  [title]="leaveDialogTitle"
-  [message]="leaveDialogMessage"
-  [confirmLabel]="leaveLabel"
-  cancelLabel="Cancel"
-  (confirmed)="onConfirmLeave()"
-  (cancelled)="onCancelLeave()"
-  (dismissed)="onCancelLeave()">
-</app-confirm-dialog>
+  <app-confirm-dialog
+    [visible]="showLeaveDialog"
+    [title]="leaveDialogTitle"
+    [message]="leaveDialogMessage"
+    [confirmLabel]="leaveLabel"
+    cancelLabel="Cancel"
+    (confirmed)="onConfirmLeave()"
+    (cancelled)="onCancelLeave()"
+    (dismissed)="onCancelLeave()">
+  </app-confirm-dialog>

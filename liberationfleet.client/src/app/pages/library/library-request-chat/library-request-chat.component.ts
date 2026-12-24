@@ -46,22 +46,21 @@ import {
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-library-request-chat',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    CharCounterComponent,
-    ComposerFooterPadDirective,
-    LocationHeaderComponent
-  ],
-  templateUrl: './library-request-chat.component.html',
-  styleUrl: './library-request-chat.component.css'
+    selector: 'app-library-request-chat',
+    imports: [
+        CommonModule,
+        FormsModule,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        CharCounterComponent,
+        ComposerFooterPadDirective,
+        LocationHeaderComponent
+    ],
+    templateUrl: './library-request-chat.component.html',
+    styleUrl: './library-request-chat.component.css'
 })
 export class LibraryRequestChatComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('messageScroll') messageScroll?: ElementRef<HTMLDivElement>;

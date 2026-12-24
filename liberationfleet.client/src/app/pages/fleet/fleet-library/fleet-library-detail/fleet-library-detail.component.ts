@@ -1,5 +1,6 @@
+import { MentionTextComponent } from '../../../../components/mention-text/mention-text.component';
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../../components/page-layout/page-layout.component';
@@ -18,11 +19,10 @@ import { AuthService } from '../../../../services/auth.service';
 import { getUserIdFromToken } from '../../../../utils/jwt.util';
 
 @Component({
-  selector: 'app-fleet-library-detail',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, LibraryImageCarouselComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent],
-  templateUrl: './fleet-library-detail.component.html',
-  styleUrl: './fleet-library-detail.component.css'
+    selector: 'app-fleet-library-detail',
+    imports: [PageLayoutComponent, LibraryImageCarouselComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent, MentionTextComponent],
+    templateUrl: './fleet-library-detail.component.html',
+    styleUrl: './fleet-library-detail.component.css'
 })
 export class FleetLibraryDetailComponent implements OnInit {
   backButton!: ActionBarButton;

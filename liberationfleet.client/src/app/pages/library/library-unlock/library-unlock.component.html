@@ -2,11 +2,13 @@
   <div class="library-unlock-page">
     <p class="page-message">{{ message }}</p>
 
-  <div class="actions">
-    <button type="button" class="action-btn primary" (click)="goPrimary()">{{ primaryLabel }}</button>
-    <button type="button" class="action-btn secondary" *ngIf="secondaryLabel" (click)="goSecondary()">
-      {{ secondaryLabel }}
-    </button>
+    <div class="actions">
+      <button type="button" class="action-btn primary" (click)="goPrimary()">{{ primaryLabel }}</button>
+      @if (secondaryLabel) {
+        <button type="button" class="action-btn secondary" (click)="goSecondary()">
+          {{ secondaryLabel }}
+        </button>
+      }
+    </div>
   </div>
-</div>
 </app-page-layout>

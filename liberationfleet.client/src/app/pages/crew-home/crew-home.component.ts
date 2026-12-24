@@ -7,7 +7,7 @@ import {
   OnDestroy,
   OnInit
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription, of, firstValueFrom } from 'rxjs';
@@ -56,10 +56,8 @@ const CYCLE_THANKYOU_DISMISS_PREFIX = 'lf-cycle-thankyou-dismissed:';
 type CrewPreviewKey = keyof CrewDashboardPreviews;
 
 @Component({
-  selector: 'app-crew-home',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-crew-home',
+    imports: [
     FormsModule,
     RouterLink,
     NavLayoutComponent,
@@ -74,9 +72,9 @@ type CrewPreviewKey = keyof CrewDashboardPreviews;
     CrewDashboardPreviewComponent,
     MuteDurationDialogComponent,
     CopyTextButtonComponent
-  ],
-  templateUrl: './crew-home.component.html',
-  styleUrl: './crew-home.component.css'
+],
+    templateUrl: './crew-home.component.html',
+    styleUrl: './crew-home.component.css'
 })
 export class CrewHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   membership: CrewMembershipStatus | null = null;

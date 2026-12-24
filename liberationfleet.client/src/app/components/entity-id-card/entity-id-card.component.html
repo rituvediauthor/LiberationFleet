@@ -6,40 +6,44 @@
   <div class="id-card-main">
     <div class="id-card-identity">
       <div class="id-card-avatar-wrap">
-        <img
-          *ngIf="imagePreviewUrl"
-          class="id-card-avatar-img"
-          [src]="imagePreviewUrl"
-          [alt]="name + ' image'">
-        <app-user-avatar
-          *ngIf="!imagePreviewUrl"
-          [resourceId]="imageResourceId"
-          [crewId]="crewId || null"
-          [fallbackInitial]="name"
-          size="lg"
-          [alt]="name + ' image'">
-        </app-user-avatar>
-        <button
-          *ngIf="showImageEdit"
-          type="button"
-          class="avatar-edit-btn"
-          [attr.aria-label]="kind === 'fleet' ? 'Edit fleet image' : 'Edit crew image'"
-          (click)="imageEdit.emit()">
-          <i class="fa-solid fa-pen" aria-hidden="true"></i>
-        </button>
+        @if (imagePreviewUrl) {
+          <img
+            class="id-card-avatar-img"
+            [src]="imagePreviewUrl"
+            [alt]="name + ' image'">
+        }
+        @if (!imagePreviewUrl) {
+          <app-user-avatar
+            [resourceId]="imageResourceId"
+            [crewId]="crewId || null"
+            [fallbackInitial]="name"
+            size="lg"
+            [alt]="name + ' image'">
+          </app-user-avatar>
+        }
+        @if (showImageEdit) {
+          <button
+            type="button"
+            class="avatar-edit-btn"
+            [attr.aria-label]="kind === 'fleet' ? 'Edit fleet image' : 'Edit crew image'"
+            (click)="imageEdit.emit()">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+          </button>
+        }
       </div>
 
       <div class="id-card-name-block">
         <h2 class="id-card-username">{{ name }}</h2>
       </div>
 
-      <app-id-card-menu
-        *ngIf="entityId"
-        [label]="'Options for ' + name"
-        [showBlock]="canBlockImageSetter"
-        (report)="openReport('report')"
-        (block)="openReport('block')">
-      </app-id-card-menu>
+      @if (entityId) {
+        <app-id-card-menu
+          [label]="'Options for ' + name"
+          [showBlock]="canBlockImageSetter"
+          (report)="openReport('report')"
+          (block)="openReport('block')">
+        </app-id-card-menu>
+      }
     </div>
 
     <dl class="id-card-fields">
@@ -59,11 +63,13 @@
         <dt>Total contribution value</dt>
         <dd>{{ totalDisplay }}</dd>
       </div>
-      <div class="id-card-field" *ngIf="kind === 'crew'">
-        <dt>Cross-crew giving</dt>
-        <dd>{{ crossCrewDisplay }}</dd>
-      </div>
-      <ng-container *ngIf="showMonsterStats">
+      @if (kind === 'crew') {
+        <div class="id-card-field">
+          <dt>Cross-crew giving</dt>
+          <dd>{{ crossCrewDisplay }}</dd>
+        </div>
+      }
+      @if (showMonsterStats) {
         <div class="id-card-field">
           <dt>Number of Monsters</dt>
           <dd>{{ monsterCount }}</dd>
@@ -80,7 +86,7 @@
           <dt>Liberated wealth</dt>
           <dd>{{ liberatedWealthDisplay }}</dd>
         </div>
-      </ng-container>
+      }
       <div class="id-card-field">
         <dt>Emergency level</dt>
         <dd>{{ emergencyDisplay }}</dd>
@@ -89,18 +95,19 @@
   </div>
 </article>
 
-<app-report-content-dialog
-  *ngIf="entityId"
-  [visible]="showReportDialog"
-  [mode]="reportMode"
-  [targetType]="kind === 'fleet' ? 'FleetProfile' : 'CrewProfile'"
-  [targetResourceId]="entityId"
-  [allowBlock]="canBlockImageSetter"
-  [crewId]="kind === 'crew' ? entityId : null"
-  [fleetId]="kind === 'fleet' ? entityId : null"
-  [evidenceTitle]="name"
-  [evidenceText]="(kind === 'fleet' ? 'Fleet' : 'Crew') + ' profile report for ' + name"
-  [evidenceMediaResourceIds]="imageResourceId ? [imageResourceId] : []"
-  (dismissed)="showReportDialog = false"
-  (submitted)="showReportDialog = false">
-</app-report-content-dialog>
+@if (entityId) {
+  <app-report-content-dialog
+    [visible]="showReportDialog"
+    [mode]="reportMode"
+    [targetType]="kind === 'fleet' ? 'FleetProfile' : 'CrewProfile'"
+    [targetResourceId]="entityId"
+    [allowBlock]="canBlockImageSetter"
+    [crewId]="kind === 'crew' ? entityId : null"
+    [fleetId]="kind === 'fleet' ? entityId : null"
+    [evidenceTitle]="name"
+    [evidenceText]="(kind === 'fleet' ? 'Fleet' : 'Crew') + ' profile report for ' + name"
+    [evidenceMediaResourceIds]="imageResourceId ? [imageResourceId] : []"
+    (dismissed)="showReportDialog = false"
+    (submitted)="showReportDialog = false">
+  </app-report-content-dialog>
+}

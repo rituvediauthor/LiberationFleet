@@ -1,12 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-crew-find-panel',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './crew-find-panel.component.html',
-  styleUrl: './crew-find-panel.component.css'
+    selector: 'app-crew-find-panel',
+    imports: [],
+    templateUrl: './crew-find-panel.component.html',
+    styleUrl: './crew-find-panel.component.css'
 })
 export class CrewFindPanelComponent {
   /** When true, copy reflects switching/joining from an existing crew. */

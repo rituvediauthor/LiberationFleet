@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ResolvedAttachment } from '../../models/proposal.model';
 import { EncryptedContentType } from '../../models/crypto.model';
 import { LibraryImageCarouselComponent } from '../library-image-carousel/library-image-carousel.component';
@@ -11,11 +11,10 @@ import { normalizeMediaMime, resolveBlobMime } from '../../utils/media-mime.util
 import { enterMediaDetailZoom, exitMediaDetailZoom } from '../../utils/media-viewport-zoom';
 
 @Component({
-  selector: 'app-proposal-attachment-display',
-  standalone: true,
-  imports: [CommonModule, LibraryImageCarouselComponent],
-  templateUrl: './proposal-attachment-display.component.html',
-  styleUrl: './proposal-attachment-display.component.css'
+    selector: 'app-proposal-attachment-display',
+    imports: [LibraryImageCarouselComponent],
+    templateUrl: './proposal-attachment-display.component.html',
+    styleUrl: './proposal-attachment-display.component.css'
 })
 export class ProposalAttachmentDisplayComponent implements OnDestroy {
   @Input() attachments: ResolvedAttachment[] = [];

@@ -1,56 +1,70 @@
 <app-page-layout [backButton]="backButton">
   <div class="requests-page">
-    <p *ngIf="loading" class="state-text">Loading requests...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && requests.length === 0" class="state-text">No pending requests.</p>
+    @if (loading) {
+      <p class="state-text">Loading requests...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && requests.length === 0) {
+      <p class="state-text">No pending requests.</p>
+    }
 
-    <section *ngIf="!loading && incomingRequests.length > 0" class="request-section">
-      <h2 class="section-title">Waiting for you</h2>
-      <div class="request-list">
-        <div class="request-card" *ngFor="let request of incomingRequests">
-          <div class="request-main">
-            <p class="request-name">
-              <app-user-avatar
-                [resourceId]="request.avatarResourceId"
-                [crewId]="null"
-                [fallbackInitial]="request.username"
-                size="sm"
-                [alt]="request.username + ' avatar'">
-              </app-user-avatar>
-              {{ request.username }}
-            </p>
-            <p class="request-activity">{{ formatActivity(request) }}</p>
-          </div>
-          <div class="request-actions">
-            <button type="button" class="action-btn primary" [disabled]="actionLoading" (click)="accept(request)">Accept</button>
-            <button type="button" class="action-btn" [disabled]="actionLoading" (click)="reject(request)">Reject</button>
-          </div>
+    @if (!loading && incomingRequests.length > 0) {
+      <section class="request-section">
+        <h2 class="section-title">Waiting for you</h2>
+        <div class="request-list">
+          @for (request of incomingRequests; track request) {
+            <div class="request-card">
+              <div class="request-main">
+                <p class="request-name">
+                  <app-user-avatar
+                    [resourceId]="request.avatarResourceId"
+                    [crewId]="null"
+                    [fallbackInitial]="request.username"
+                    size="sm"
+                    [alt]="request.username + ' avatar'">
+                  </app-user-avatar>
+                  {{ request.username }}
+                </p>
+                <p class="request-activity">{{ formatActivity(request) }}</p>
+              </div>
+              <div class="request-actions">
+                <button type="button" class="action-btn primary" [disabled]="actionLoading" (click)="accept(request)">Accept</button>
+                <button type="button" class="action-btn" [disabled]="actionLoading" (click)="reject(request)">Reject</button>
+              </div>
+            </div>
+          }
         </div>
-      </div>
-    </section>
+      </section>
+    }
 
-    <section *ngIf="!loading && outgoingRequests.length > 0" class="request-section">
-      <h2 class="section-title">Waiting for them</h2>
-      <div class="request-list">
-        <div class="request-card" *ngFor="let request of outgoingRequests">
-          <div class="request-main">
-            <p class="request-name">
-              <app-user-avatar
-                [resourceId]="request.avatarResourceId"
-                [crewId]="null"
-                [fallbackInitial]="request.username"
-                size="sm"
-                [alt]="request.username + ' avatar'">
-              </app-user-avatar>
-              {{ request.username }}
-            </p>
-            <p class="request-activity">{{ formatActivity(request) }}</p>
-          </div>
-          <div class="request-actions">
-            <button type="button" class="action-btn" [disabled]="actionLoading" (click)="cancel(request)">Cancel</button>
-          </div>
+    @if (!loading && outgoingRequests.length > 0) {
+      <section class="request-section">
+        <h2 class="section-title">Waiting for them</h2>
+        <div class="request-list">
+          @for (request of outgoingRequests; track request) {
+            <div class="request-card">
+              <div class="request-main">
+                <p class="request-name">
+                  <app-user-avatar
+                    [resourceId]="request.avatarResourceId"
+                    [crewId]="null"
+                    [fallbackInitial]="request.username"
+                    size="sm"
+                    [alt]="request.username + ' avatar'">
+                  </app-user-avatar>
+                  {{ request.username }}
+                </p>
+                <p class="request-activity">{{ formatActivity(request) }}</p>
+              </div>
+              <div class="request-actions">
+                <button type="button" class="action-btn" [disabled]="actionLoading" (click)="cancel(request)">Cancel</button>
+              </div>
+            </div>
+          }
         </div>
-      </div>
-    </section>
+      </section>
+    }
   </div>
 </app-page-layout>

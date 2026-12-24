@@ -1,160 +1,163 @@
 <app-page-layout [backButton]="backButton" [primaryButton]="saveButton">
-  <div class="form-container" *ngIf="isLoading">
-    <p class="status-text">Loading…</p>
-  </div>
-
-  <div class="form-container" *ngIf="!isLoading">
-    <div class="form-card">
-      <p class="intro-text">
-        To prepare for mutual aid, crewmates register payment platforms, enter an estimate of how much
-        they can contribute monthly (which may be $0), then mark ready. At least three must be ready
-        before someone can propose starting the season. More than three may ready up first; primed
-        crewmates (auto-join) are included when the season starts.
-      </p>
-      <p class="ready-count">{{ readyCount }} crewmate{{ readyCount === 1 ? '' : 's' }} ready (need 3+)</p>
-
-      <form [formGroup]="form">
-        <div class="form-group checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" formControlName="inNeedOfAid">
-            <span>In need of aid</span>
-          </label>
-          <span class="hint-text">
-            When on, you can receive survival-threshold and concentrated cycle aid.
-          </span>
-          <span class="hint-text warning-text" *ngIf="!canToggleInNeedOff">
-            Your monthly contribution average (3 mo, excluding Library of Things) must exceed ${{ inNeedToggleThreshold }} to toggle this setting off.
-          </span>
-        </div>
-
-        <div class="form-group checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" formControlName="needsSurvivalAid">
-            <span>Needs survival aid</span>
-          </label>
-          <span class="hint-text">
-            Survival aid is a small monthly gift to help cover basic needs. Turning this on can place you in the survival-threshold reception queue for your crew.
-          </span>
-        </div>
-
-        <section class="section">
-          <h2>Payment platforms</h2>
-          <p class="section-hint">Choose from platforms used by your crew, or add a custom platform.</p>
-          <app-payment-platform-editor
-            [platforms]="paymentPlatforms"
-            [platformOptions]="platformOptions"
-            (changed)="onPaymentPlatformChange()"
-            (add)="addPaymentPlatform()"
-            (remove)="removePaymentPlatform($event)">
-          </app-payment-platform-editor>
-        </section>
-
-        <div class="form-group">
-          <label for="estimate">Estimated monthly contribution ($)</label>
-          <input
-            id="estimate"
-            type="number"
-            formControlName="estimatedMonthlyContribution"
-            class="form-input"
-            min="0"
-            step="0.01"
-            [attr.aria-invalid]="isInvalid('estimatedMonthlyContribution')"
-            [attr.aria-describedby]="isInvalid('estimatedMonthlyContribution') ? 'estimate-error' : null">
-          <span id="estimate-error" class="error-text" role="alert" *ngIf="isInvalid('estimatedMonthlyContribution')">
-            Enter an estimate of $0 or more
-          </span>
-          <span class="hint-text">$0 is allowed if you do not expect to give cash this season.</span>
-        </div>
-
-        <div class="form-group">
-          <label for="emergencyLevel">Emergency level (0–3)</label>
-          <input
-            id="emergencyLevel"
-            type="number"
-            formControlName="emergencyLevel"
-            class="form-input"
-            min="0"
-            max="3"
-            step="1"
-            [attr.aria-invalid]="isInvalid('emergencyLevel')"
-            aria-describedby="emergencyLevel-hint">
-          <span class="hint-text" id="emergencyLevel-hint">{{ emergencyLevelHint }}</span>
-        </div>
-
-        <div class="form-group">
-          <label for="peopleRepresentedCount">Number of people represented</label>
-          <input
-            id="peopleRepresentedCount"
-            type="number"
-            formControlName="peopleRepresentedCount"
-            class="form-input"
-            min="1"
-            max="99"
-            step="1"
-            [attr.aria-invalid]="isInvalid('peopleRepresentedCount')">
-          <span class="hint-text">Including yourself and anyone you provide for. Affects priority score.</span>
-        </div>
-
-        <div class="form-group">
-          <label for="disabilityLevel">Level of disability (0–3)</label>
-          <input
-            id="disabilityLevel"
-            type="number"
-            formControlName="disabilityLevel"
-            class="form-input"
-            min="0"
-            max="3"
-            step="1"
-            [attr.aria-invalid]="isInvalid('disabilityLevel')">
-          <span class="hint-text">
-            0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
-            3 = reliance on service workers or animals for daily life. Affects priority score.
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label>Targeted minority groups</label>
-          <app-identity-groups-editor
-            [selected]="form.get('identityGroups')?.value || []"
-            [showHeading]="false"
-            (selectedChange)="onIdentityGroupsChange($event)">
-          </app-identity-groups-editor>
-        </div>
-
-        <hr class="season-ready-separator" aria-hidden="true" />
-
-        <div class="ready-checkbox-row">
-          <input
-            id="season-ready"
-            type="checkbox"
-            [(ngModel)]="seasonReady"
-            [ngModelOptions]="{standalone: true}"
-            [disabled]="seasonStarted || isSubmitting"
-            (ngModelChange)="onSeasonReadyChange()">
-          <label for="season-ready">Ready for the season</label>
-        </div>
-
-        <div class="start-season-actions" *ngIf="!seasonStarted">
-          <button
-            type="button"
-            class="start-season-btn"
-            *ngIf="canStartSeason"
-            [disabled]="isProposingStart || isSubmitting"
-            (click)="proposeStartSeason()">
-            {{ isProposingStart ? 'Submitting…' : 'Propose start season' }}
-          </button>
-          <p class="start-season-pending" *ngIf="hasPendingStartSeasonProposal">
-            A start-season proposal is awaiting crew approval.
-            <button
-              type="button"
-              class="link-btn"
-              *ngIf="pendingStartSeasonProposalId"
-              (click)="openPendingStartProposal()">
-              View proposal
-            </button>
-          </p>
-        </div>
-      </form>
+  @if (isLoading) {
+    <div class="form-container">
+      <p class="status-text">Loading…</p>
     </div>
-  </div>
-</app-page-layout>
+  }
+
+  @if (!isLoading) {
+    <div class="form-container">
+      <div class="form-card">
+        <p class="intro-text">
+          To prepare for mutual aid, crewmates register payment platforms, enter an estimate of how much
+          they can contribute monthly (which may be $0), then mark ready. At least three must be ready
+          before someone can propose starting the season. More than three may ready up first; primed
+          crewmates (auto-join) are included when the season starts.
+        </p>
+        <p class="ready-count">{{ readyCount }} crewmate{{ readyCount === 1 ? '' : 's' }} ready (need 3+)</p>
+        <form [formGroup]="form">
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="inNeedOfAid">
+              <span>In need of aid</span>
+            </label>
+            <span class="hint-text">
+              When on, you can receive survival-threshold and concentrated cycle aid.
+            </span>
+            @if (!canToggleInNeedOff) {
+              <span class="hint-text warning-text">
+                Your monthly contribution average (3 mo, excluding Library of Things) must exceed ${{ inNeedToggleThreshold }} to toggle this setting off.
+              </span>
+            }
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="needsSurvivalAid">
+              <span>Needs survival aid</span>
+            </label>
+            <span class="hint-text">
+              Survival aid is a small monthly gift to help cover basic needs. Turning this on can place you in the survival-threshold reception queue for your crew.
+            </span>
+          </div>
+          <section class="section">
+            <h2>Payment platforms</h2>
+            <p class="section-hint">Choose from platforms used by your crew, or add a custom platform.</p>
+            <app-payment-platform-editor
+              [platforms]="paymentPlatforms"
+              [platformOptions]="platformOptions"
+              (changed)="onPaymentPlatformChange()"
+              (add)="addPaymentPlatform()"
+              (remove)="removePaymentPlatform($event)">
+            </app-payment-platform-editor>
+          </section>
+          <div class="form-group">
+            <label for="estimate">Estimated monthly contribution ($)</label>
+            <input
+              id="estimate"
+              type="number"
+              formControlName="estimatedMonthlyContribution"
+              class="form-input"
+              min="0"
+              step="0.01"
+              [attr.aria-invalid]="isInvalid('estimatedMonthlyContribution')"
+              [attr.aria-describedby]="isInvalid('estimatedMonthlyContribution') ? 'estimate-error' : null">
+              @if (isInvalid('estimatedMonthlyContribution')) {
+                <span id="estimate-error" class="error-text" role="alert">
+                  Enter an estimate of $0 or more
+                </span>
+              }
+              <span class="hint-text">$0 is allowed if you do not expect to give cash this season.</span>
+            </div>
+            <div class="form-group">
+              <label for="emergencyLevel">Emergency level (0–3)</label>
+              <input
+                id="emergencyLevel"
+                type="number"
+                formControlName="emergencyLevel"
+                class="form-input"
+                min="0"
+                max="3"
+                step="1"
+                [attr.aria-invalid]="isInvalid('emergencyLevel')"
+                aria-describedby="emergencyLevel-hint">
+                <span class="hint-text" id="emergencyLevel-hint">{{ emergencyLevelHint }}</span>
+              </div>
+              <div class="form-group">
+                <label for="peopleRepresentedCount">Number of people represented</label>
+                <input
+                  id="peopleRepresentedCount"
+                  type="number"
+                  formControlName="peopleRepresentedCount"
+                  class="form-input"
+                  min="1"
+                  max="99"
+                  step="1"
+                  [attr.aria-invalid]="isInvalid('peopleRepresentedCount')">
+                  <span class="hint-text">Including yourself and anyone you provide for. Affects priority score.</span>
+                </div>
+                <div class="form-group">
+                  <label for="disabilityLevel">Level of disability (0–3)</label>
+                  <input
+                    id="disabilityLevel"
+                    type="number"
+                    formControlName="disabilityLevel"
+                    class="form-input"
+                    min="0"
+                    max="3"
+                    step="1"
+                    [attr.aria-invalid]="isInvalid('disabilityLevel')">
+                    <span class="hint-text">
+                      0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
+                      3 = reliance on service workers or animals for daily life. Affects priority score.
+                    </span>
+                  </div>
+                  <div class="form-group">
+                    <label>Targeted minority groups</label>
+                    <app-identity-groups-editor
+                      [selected]="form.get('identityGroups')?.value || []"
+                      [showHeading]="false"
+                      (selectedChange)="onIdentityGroupsChange($event)">
+                    </app-identity-groups-editor>
+                  </div>
+                  <hr class="season-ready-separator" aria-hidden="true" />
+                  <div class="ready-checkbox-row">
+                    <input
+                      id="season-ready"
+                      type="checkbox"
+                      [(ngModel)]="seasonReady"
+                      [ngModelOptions]="{standalone: true}"
+                      [disabled]="seasonStarted || isSubmitting"
+                      (ngModelChange)="onSeasonReadyChange()">
+                      <label for="season-ready">Ready for the season</label>
+                    </div>
+                    @if (!seasonStarted) {
+                      <div class="start-season-actions">
+                        @if (canStartSeason) {
+                          <button
+                            type="button"
+                            class="start-season-btn"
+                            [disabled]="isProposingStart || isSubmitting"
+                            (click)="proposeStartSeason()">
+                            {{ isProposingStart ? 'Submitting…' : 'Propose start season' }}
+                          </button>
+                        }
+                        @if (hasPendingStartSeasonProposal) {
+                          <p class="start-season-pending">
+                            A start-season proposal is awaiting crew approval.
+                            @if (pendingStartSeasonProposalId) {
+                              <button
+                                type="button"
+                                class="link-btn"
+                                (click)="openPendingStartProposal()">
+                                View proposal
+                              </button>
+                            }
+                          </p>
+                        }
+                      </div>
+                    }
+                  </form>
+                </div>
+              </div>
+            }
+          </app-page-layout>

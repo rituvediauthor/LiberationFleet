@@ -1,6 +1,6 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton">
   <div actionBar class="voice-action-bar">
-    <ng-container *ngIf="connected">
+    @if (connected) {
       <button
         type="button"
         class="voice-icon-btn"
@@ -36,98 +36,129 @@
         (click)="disconnectVoice()">
         <i class="fa-solid fa-phone-slash" aria-hidden="true"></i>
       </button>
-    </ng-container>
+    }
   </div>
 
-  <div class="chat-voice-page" *ngIf="contentRevealed">
-    <h1>{{ roomName }}</h1>
-    <p class="status-text" *ngIf="loading || connecting">Connecting to voice channel...</p>
-    <p class="status-text reconnecting" *ngIf="reconnecting">Reconnecting...</p>
-    <p class="status-text error" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
-    <p class="status-text warning" *ngIf="connected && micWarning">{{ micWarning }}</p>
-    <button
-      *ngIf="connected && audioPlaybackBlocked"
-      type="button"
-      class="btn-primary unlock-audio-btn"
-      (click)="unlockAudioPlayback()">
-      Tap to enable audio
-    </button>
-
-    <div class="participant-list-wrap" *ngIf="!loading">
-      <p class="section-label">In channel</p>
-      <ul class="participant-list" *ngIf="participants.length > 0">
-        <li
-          *ngFor="let participant of participants"
-          class="participant"
-          [class.speaking]="isSpeaking(participant)">
-          <span class="avatar">{{ participant.username.charAt(0).toUpperCase() }}</span>
-          <div class="participant-main">
-            <span class="name">{{ participant.username }}</span>
-            <span class="badges">
-              <span *ngIf="participant.isMuted" class="badge">Muted</span>
-              <span *ngIf="participant.isDeafened" class="badge">Deafened</span>
-              <span *ngIf="participant.isServerMuted" class="badge">Server muted</span>
-            </span>
-          </div>
-          <div class="moderator-actions" *ngIf="canModerate && participant.userId !== currentUserId">
-            <button
-              type="button"
-              class="voice-icon-btn"
-              [class.active]="participant.isServerMuted"
-              [attr.aria-label]="participant.isServerMuted ? 'Lift server mute' : 'Server mute'"
-              [attr.title]="participant.isServerMuted ? 'Lift server mute' : 'Server mute'"
-              (click)="serverMuteParticipant(participant)">
-              <i
-                class="fa-solid"
-                [class.fa-microphone-slash]="!participant.isServerMuted"
-                [class.fa-microphone]="participant.isServerMuted"
-                aria-hidden="true"></i>
-            </button>
-            <button
-              type="button"
-              class="voice-icon-btn danger"
-              aria-label="Disconnect from voice"
-              title="Disconnect from voice"
-              (click)="disconnectParticipant(participant)">
-              <i class="fa-solid fa-phone-slash" aria-hidden="true"></i>
-            </button>
-          </div>
-        </li>
-      </ul>
-      <p class="empty-text" *ngIf="participants.length === 0">No one is in this channel yet.</p>
+  @if (contentRevealed) {
+    <div class="chat-voice-page">
+      <h1>{{ roomName }}</h1>
+      @if (loading || connecting) {
+        <p class="status-text">Connecting to voice channel...</p>
+      }
+      @if (reconnecting) {
+        <p class="status-text reconnecting">Reconnecting...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="status-text error">{{ errorMessage }}</p>
+      }
+      @if (connected && micWarning) {
+        <p class="status-text warning">{{ micWarning }}</p>
+      }
+      @if (connected && audioPlaybackBlocked) {
+        <button
+          type="button"
+          class="btn-primary unlock-audio-btn"
+          (click)="unlockAudioPlayback()">
+          Tap to enable audio
+        </button>
+      }
+      @if (!loading) {
+        <div class="participant-list-wrap">
+          <p class="section-label">In channel</p>
+          @if (participants.length > 0) {
+            <ul class="participant-list">
+              @for (participant of participants; track participant) {
+                <li
+                  class="participant"
+                  [class.speaking]="isSpeaking(participant)">
+                  <span class="avatar">{{ participant.username.charAt(0).toUpperCase() }}</span>
+                  <div class="participant-main">
+                    <span class="name">{{ participant.username }}</span>
+                    <span class="badges">
+                      @if (participant.isMuted) {
+                        <span class="badge">Muted</span>
+                      }
+                      @if (participant.isDeafened) {
+                        <span class="badge">Deafened</span>
+                      }
+                      @if (participant.isServerMuted) {
+                        <span class="badge">Server muted</span>
+                      }
+                    </span>
+                  </div>
+                  @if (canModerate && participant.userId !== currentUserId) {
+                    <div class="moderator-actions">
+                      <button
+                        type="button"
+                        class="voice-icon-btn"
+                        [class.active]="participant.isServerMuted"
+                        [attr.aria-label]="participant.isServerMuted ? 'Lift server mute' : 'Server mute'"
+                        [attr.title]="participant.isServerMuted ? 'Lift server mute' : 'Server mute'"
+                        (click)="serverMuteParticipant(participant)">
+                        <i
+                          class="fa-solid"
+                          [class.fa-microphone-slash]="!participant.isServerMuted"
+                          [class.fa-microphone]="participant.isServerMuted"
+                        aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="voice-icon-btn danger"
+                        aria-label="Disconnect from voice"
+                        title="Disconnect from voice"
+                        (click)="disconnectParticipant(participant)">
+                        <i class="fa-solid fa-phone-slash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (participants.length === 0) {
+            <p class="empty-text">No one is in this channel yet.</p>
+          }
+        </div>
+      }
     </div>
-  </div>
+  }
 </app-page-layout>
 
-<div class="device-settings-panel" *ngIf="showDeviceSettings">
-  <div
-    class="device-settings-card"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Voice devices"
-    [appAccessibleDialog]="showDeviceSettings"
-    [appAccessibleDialogEscape]="closeDeviceSettings">
-    <h2>Voice devices</h2>
-    <label class="device-field">
-      <span>Microphone</span>
-      <select [(ngModel)]="devicePreferences.inputDeviceId">
-        <option value="">System default</option>
-        <option *ngFor="let device of inputDevices" [value]="device.deviceId">{{ device.label || 'Microphone' }}</option>
-      </select>
-    </label>
-    <label class="device-field">
-      <span>Speaker</span>
-      <select [(ngModel)]="devicePreferences.outputDeviceId">
-        <option value="">System default</option>
-        <option *ngFor="let device of outputDevices" [value]="device.deviceId">{{ device.label || 'Speaker' }}</option>
-      </select>
-    </label>
-    <div class="device-actions">
-      <button type="button" class="control-btn" (click)="closeDeviceSettings()">Cancel</button>
-      <button type="button" class="control-btn primary" (click)="saveDeviceSettings()">Save</button>
+@if (showDeviceSettings) {
+  <div class="device-settings-panel">
+    <div
+      class="device-settings-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Voice devices"
+      [appAccessibleDialog]="showDeviceSettings"
+      [appAccessibleDialogEscape]="closeDeviceSettings">
+      <h2>Voice devices</h2>
+      <label class="device-field">
+        <span>Microphone</span>
+        <select [(ngModel)]="devicePreferences.inputDeviceId">
+          <option value="">System default</option>
+          @for (device of inputDevices; track device) {
+            <option [value]="device.deviceId">{{ device.label || 'Microphone' }}</option>
+          }
+        </select>
+      </label>
+      <label class="device-field">
+        <span>Speaker</span>
+        <select [(ngModel)]="devicePreferences.outputDeviceId">
+          <option value="">System default</option>
+          @for (device of outputDevices; track device) {
+            <option [value]="device.deviceId">{{ device.label || 'Speaker' }}</option>
+          }
+        </select>
+      </label>
+      <div class="device-actions">
+        <button type="button" class="control-btn" (click)="closeDeviceSettings()">Cancel</button>
+        <button type="button" class="control-btn primary" (click)="saveDeviceSettings()">Save</button>
+      </div>
     </div>
   </div>
-</div>
+}
 
 <app-adult-content-gate
   [visible]="showAdultGate"

@@ -16,34 +16,45 @@
             [maxlength]="usernameMaxLength"
             placeholder="Search username"
             aria-describedby="username-hint">
-          <span id="username-hint" class="hint-text sr-only">Search by exact or partial username</span>
-        </div>
+            <span id="username-hint" class="hint-text sr-only">Search by exact or partial username</span>
+          </div>
 
-        <label class="checkbox-option">
-          <input type="checkbox" formControlName="friendsOnly">
-          Friends not in a crew only
-        </label>
-      </form>
+          <label class="checkbox-option">
+            <input type="checkbox" formControlName="friendsOnly">
+            Friends not in a crew only
+          </label>
+        </form>
 
-      <p class="search-status" role="status" *ngIf="loading">Searching...</p>
+        @if (loading) {
+          <p class="search-status" role="status">Searching...</p>
+        }
 
-      <div class="results-section" *ngIf="hasLoaded && !loading">
-        <p class="results-summary" role="status" *ngIf="candidates.length === 0">No matching users found.</p>
-
-        <ul class="results-list" *ngIf="candidates.length > 0">
-          <li *ngFor="let candidate of candidates">
-            <button
-              type="button"
-              class="result-item"
-              [class.selected]="selected?.userId === candidate.userId"
-              [attr.aria-pressed]="selected?.userId === candidate.userId"
-              (click)="selectCandidate(candidate)">
-              <span class="result-name">{{ candidate.username }}</span>
-              <span class="result-meta" *ngIf="candidate.isFriend">Friend</span>
-            </button>
-          </li>
-        </ul>
+        @if (hasLoaded && !loading) {
+          <div class="results-section">
+            @if (candidates.length === 0) {
+              <p class="results-summary" role="status">No matching users found.</p>
+            }
+            @if (candidates.length > 0) {
+              <ul class="results-list">
+                @for (candidate of candidates; track candidate) {
+                  <li>
+                    <button
+                      type="button"
+                      class="result-item"
+                      [class.selected]="selected?.userId === candidate.userId"
+                      [attr.aria-pressed]="selected?.userId === candidate.userId"
+                      (click)="selectCandidate(candidate)">
+                      <span class="result-name">{{ candidate.username }}</span>
+                      @if (candidate.isFriend) {
+                        <span class="result-meta">Friend</span>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
       </div>
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>

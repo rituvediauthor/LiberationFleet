@@ -11,6 +11,8 @@ export interface MentionSearchResponse {
 
 export type MentionTextMode = 'composer' | 'display';
 
+export type MentionScope = 'crew' | 'fleet';
+
 export interface MentionTextSegment {
   type: 'text' | 'mention';
   value: string;
@@ -126,36 +128,4 @@ export function parseMentionSegments(
   }
 
   return segments;
-}
-
-export function buildMentionBackdropHtml(text: string, knownUsernames: ReadonlySet<string>): string {
-  if (!text) {
-    return '';
-  }
-
-  const segments = parseMentionSegments(text, 'composer', knownUsernames);
-  if (segments.length === 0) {
-    return escapeHtml(text).replace(/\n/g, '<br>');
-  }
-
-  const html = segments
-    .map(segment => {
-      if (segment.type === 'mention') {
-        // Use <span>, not <strong>: bold glyphs change advance width and desync the caret.
-        return `<span class="mention-highlight">${escapeHtml(segment.value)}</span>`;
-      }
-      return escapeHtml(segment.value).replace(/\n/g, '<br>');
-    })
-    .join('');
-
-  return text.endsWith('\n') ? `${html}<br>` : html;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }

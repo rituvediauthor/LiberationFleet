@@ -8,11 +8,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { GiftHistoryRecipientSummary } from '../../../models/gift.model';
 
 @Component({
-  selector: 'app-gift-history-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './gift-history-list.component.html',
-  styleUrl: './gift-history-list.component.css'
+    selector: 'app-gift-history-list',
+    imports: [CommonModule, PageLayoutComponent],
+    templateUrl: './gift-history-list.component.html',
+    styleUrl: './gift-history-list.component.css'
 })
 export class GiftHistoryListComponent implements OnInit {
   recipients: GiftHistoryRecipientSummary[] = [];

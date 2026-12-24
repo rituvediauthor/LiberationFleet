@@ -21,27 +21,31 @@
             <span>Digital goods</span>
           </label>
         </div>
-        <p class="field-hint durable-notice" *ngIf="offeringKind === 'Durable'">
-          Durable listings do not count as a gift to the crew until another crewmate requests and acquires the item.
-        </p>
+        @if (offeringKind === 'Durable') {
+          <p class="field-hint durable-notice">
+            Durable listings do not count as a gift to the crew until another crewmate requests and acquires the item.
+          </p>
+        }
       </div>
 
-      <div class="form-group" *ngIf="showFulfillmentMode">
-        <span class="group-label">Fulfillment</span>
-        <div class="radio-group" role="radiogroup" aria-label="Fulfillment mode">
-          <label class="radio-option">
-            <input type="radio" formControlName="fulfillmentMode" value="OnRequest" />
-            <span>On request</span>
-          </label>
-          <label class="radio-option">
-            <input type="radio" formControlName="fulfillmentMode" value="OnDemand" />
-            <span>On demand</span>
-          </label>
+      @if (showFulfillmentMode) {
+        <div class="form-group">
+          <span class="group-label">Fulfillment</span>
+          <div class="radio-group" role="radiogroup" aria-label="Fulfillment mode">
+            <label class="radio-option">
+              <input type="radio" formControlName="fulfillmentMode" value="OnRequest" />
+              <span>On request</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" formControlName="fulfillmentMode" value="OnDemand" />
+              <span>On demand</span>
+            </label>
+          </div>
+          <p class="field-hint">
+            On request uses the request workflow. On demand lets crewmates record acquisitions directly.
+          </p>
         </div>
-        <p class="field-hint">
-          On request uses the request workflow. On demand lets crewmates record acquisitions directly.
-        </p>
-      </div>
+      }
 
       <div class="form-group">
         <span class="group-label">Visibility</span>
@@ -91,214 +95,246 @@
           [maxlength]="titleMaxLength"
           [attr.aria-invalid]="isInvalid('title')"
           [attr.aria-describedby]="isInvalid('title') ? 'title-error' : null" />
-        <app-char-counter [current]="form.get('title')?.value?.length || 0" [max]="titleMaxLength"></app-char-counter>
-        <span id="title-error" class="error-text" role="alert" *ngIf="isInvalid('title')">Name is required</span>
-      </div>
+          <app-char-counter [current]="form.get('title')?.value?.length || 0" [max]="titleMaxLength"></app-char-counter>
+          @if (isInvalid('title')) {
+            <span id="title-error" class="error-text" role="alert">Name is required</span>
+          }
+        </div>
 
-      <div class="form-group">
-        <label>Categories</label>
-        <app-library-category-picker
-          [categories]="categories"
-          [selectedIds]="selectedCategoryIds"
-          (selectedIdsChange)="onCategoriesChange($event)">
-        </app-library-category-picker>
-      </div>
-
-      <div class="form-group">
-        <label for="description">Description and details</label>
-        <textarea
-          id="description"
-          class="form-input textarea"
-          rows="8"
-          formControlName="description"
-          placeholder="Describe the offering"
-          [maxlength]="descriptionMaxLength"
-          [attr.aria-invalid]="isInvalid('description')"
-          [attr.aria-describedby]="isInvalid('description') ? 'description-error' : null"></textarea>
-        <app-char-counter [current]="form.get('description')?.value?.length || 0" [max]="descriptionMaxLength"></app-char-counter>
-        <span id="description-error" class="error-text" role="alert" *ngIf="isInvalid('description')">Description is required</span>
-      </div>
-
-      <div class="form-row">
         <div class="form-group">
-          <label for="valuePerUnit">{{ valueLabel }}</label>
-          <input
-            id="valuePerUnit"
-            class="form-input"
-            type="number"
-            min="0.01"
-            step="0.01"
-            formControlName="valuePerUnit"
-            [attr.aria-invalid]="isInvalid('valuePerUnit')"
-            [attr.aria-describedby]="isInvalid('valuePerUnit') ? 'valuePerUnit-error' : null" />
-          <span id="valuePerUnit-error" class="error-text" role="alert" *ngIf="isInvalid('valuePerUnit')">
-            Enter a value of at least $0.01
-          </span>
+          <label>Categories</label>
+          <app-library-category-picker
+            [categories]="categories"
+            [selectedIds]="selectedCategoryIds"
+            (selectedIdsChange)="onCategoriesChange($event)">
+          </app-library-category-picker>
         </div>
 
-        <div class="form-group" *ngIf="offeringKind === 'Durable'">
-          <label for="quantity">{{ quantityLabel }}</label>
-          <input
-            id="quantity"
-            class="form-input"
-            type="number"
-            min="1"
-            max="100"
-            step="1"
-            formControlName="quantity"
-            [attr.aria-invalid]="isInvalid('quantity')"
-            [attr.aria-describedby]="isInvalid('quantity') ? 'quantity-error' : null" />
-          <span id="quantity-error" class="error-text" role="alert" *ngIf="isInvalid('quantity')">
-            Quantity must be between 1 and 100
-          </span>
+        <div class="form-group">
+          <label for="description">Description and details</label>
+          <textarea
+            id="description"
+            class="form-input textarea"
+            rows="8"
+            formControlName="description"
+            placeholder="Describe the offering"
+            [maxlength]="descriptionMaxLength"
+            [attr.aria-invalid]="isInvalid('description')"
+          [attr.aria-describedby]="isInvalid('description') ? 'description-error' : null"></textarea>
+          <app-char-counter [current]="form.get('description')?.value?.length || 0" [max]="descriptionMaxLength"></app-char-counter>
+          @if (isInvalid('description')) {
+            <span id="description-error" class="error-text" role="alert">Description is required</span>
+          }
         </div>
-      </div>
 
-      <p class="field-hint" *ngIf="offeringKind === 'Durable'">{{ quantityHint }}</p>
-
-      <div class="form-group" *ngIf="showPerTierStock">
-        <span class="group-label">Stock by priority tier</span>
-        <p class="field-hint">
-          Each tier has its own pool. Browsers only see and deplete their tier’s stock. Total: {{ tierStockTotal }}.
-          Tier 1–3 = fleet-mates (excluding your crew); Tier 4–6 = crewmates.
-        </p>
-        <div class="tier-stock-block" *ngFor="let tier of stockTierNumbers">
-          <div class="form-row tier-stock-row">
-            <label [attr.for]="'stockTier' + tier">Tier {{ tier }}</label>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="valuePerUnit">{{ valueLabel }}</label>
             <input
-              [id]="'stockTier' + tier"
+              id="valuePerUnit"
               class="form-input"
               type="number"
-              min="0"
-              max="100"
-              step="1"
-              [formControlName]="'stockTier' + tier" />
-            <button
-              type="button"
-              class="btn-view-audience"
-              (click)="viewTierAudience(tier, 'Exact')">
-              View
-            </button>
+              min="0.01"
+              step="0.01"
+              formControlName="valuePerUnit"
+              [attr.aria-invalid]="isInvalid('valuePerUnit')"
+              [attr.aria-describedby]="isInvalid('valuePerUnit') ? 'valuePerUnit-error' : null" />
+              @if (isInvalid('valuePerUnit')) {
+                <span id="valuePerUnit-error" class="error-text" role="alert">
+                  Enter a value of at least $0.01
+                </span>
+              }
+            </div>
+
+            @if (offeringKind === 'Durable') {
+              <div class="form-group">
+                <label for="quantity">{{ quantityLabel }}</label>
+                <input
+                  id="quantity"
+                  class="form-input"
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="1"
+                  formControlName="quantity"
+                  [attr.aria-invalid]="isInvalid('quantity')"
+                  [attr.aria-describedby]="isInvalid('quantity') ? 'quantity-error' : null" />
+                  @if (isInvalid('quantity')) {
+                    <span id="quantity-error" class="error-text" role="alert">
+                      Quantity must be between 1 and 100
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (offeringKind === 'Durable') {
+              <p class="field-hint">{{ quantityHint }}</p>
+            }
+
+            @if (showPerTierStock) {
+              <div class="form-group">
+                <span class="group-label">Stock by priority tier</span>
+                <p class="field-hint">
+                  Each tier has its own pool. Browsers only see and deplete their tier’s stock. Total: {{ tierStockTotal }}.
+                  Tier 1–3 = fleet-mates (excluding your crew); Tier 4–6 = crewmates.
+                </p>
+                @for (tier of stockTierNumbers; track tier) {
+                  <div class="tier-stock-block">
+                    <div class="form-row tier-stock-row">
+                      <label [attr.for]="'stockTier' + tier">Tier {{ tier }}</label>
+                      <input
+                        [id]="'stockTier' + tier"
+                        class="form-input"
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [formControlName]="'stockTier' + tier" />
+                        <button
+                          type="button"
+                          class="btn-view-audience"
+                          (click)="viewTierAudience(tier, 'Exact')">
+                          View
+                        </button>
+                      </div>
+                      <p class="field-hint customer-count-hint">
+                        Viewers in Tier {{ tier }}: {{ customersForTier(tier) }}
+                        {{ tierAudienceLabel(tier) }}
+                        <span class="tier-band-note">({{ tierBandHint(tier) }})</span>
+                      </p>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (showQuantityNotApplicable) {
+                <label class="checkbox-option">
+                  <input type="checkbox" formControlName="quantityNotApplicable" />
+                  <span>Quantity N/A (varies — whatever is available)</span>
+                </label>
+              }
+
+              <label class="checkbox-option">
+                <input type="checkbox" formControlName="isAdultContent" />
+                <span>18+ — contains adult, graphic, or mature themes</span>
+              </label>
+              @if (form.get('isAdultContent')?.value) {
+                <p class="field-hint">
+                  Hidden from members who haven't turned on adult content, and blurred for those who chose to be asked first.
+                </p>
+              }
+
+              @if (showMinimumViewerTier) {
+                <div class="form-group">
+                  <label for="minimumViewerTier">Visible to Tier N or higher</label>
+                  <div class="tier-min-row">
+                    <select id="minimumViewerTier" class="form-input" formControlName="minimumViewerTier">
+                      @for (tier of minimumViewerTierOptions; track tier) {
+                        <option [ngValue]="tier">
+                          {{ tier === 1 ? 'Tier 1 or higher (everyone)' : (tier === 6 ? 'Tier 6 only' : ('Tier ' + tier + ' or higher')) }}
+                        </option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="btn-view-audience"
+                      (click)="viewTierAudience(selectedMinimumViewerTier, 'MinimumOrHigher')">
+                      View
+                    </button>
+                  </div>
+                  <p class="field-hint tier-audience-hint">
+                    Only members whose LoT priority tier relative to this offering is at least this high can see the service.
+                    Tier 1–3 are fleet-mates outside your crew; Tier 4–6 are crewmates. Default Tier 1 includes everyone.
+                  </p>
+                  <p class="field-hint customer-count-hint">{{ audienceCustomerHint }}</p>
+                </div>
+              }
+
+              <div class="form-group">
+                <label for="unitLabel">Unit (optional)</label>
+                <input id="unitLabel" class="form-input" type="text" formControlName="unitLabel" placeholder="e.g. chair, hour, dozen eggs" [maxlength]="unitLabelMaxLength" />
+                <app-char-counter [current]="form.get('unitLabel')?.value?.length || 0" [max]="unitLabelMaxLength"></app-char-counter>
+              </div>
+
+              @if (offeringKind === 'Digital') {
+                <div class="form-group">
+                  <label>Detail images (optional, up to 5)</label>
+                  @if (canAttachFiles) {
+                    <app-proposal-attachment-picker
+                      [attachments]="detailAttachments"
+                      [allowAudioRecording]="false"
+                      [allowedKinds]="['image']"
+                      [maxAttachments]="5"
+                      [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
+                      (attachmentsChange)="onAttachmentsChange()">
+                    </app-proposal-attachment-picker>
+                  }
+                  @if (!canAttachFiles) {
+                    <p class="hint-text">
+                      Digital goods require crew or fleet file attachment permission.
+                    </p>
+                  }
+                </div>
+                <div class="form-group">
+                  <label>Download files (required, up to 5)</label>
+                  @if (canAttachFiles) {
+                    <app-proposal-attachment-picker
+                      [attachments]="downloadAttachments"
+                      [allowAudioRecording]="false"
+                      [allowedKinds]="['file', 'video', 'audio']"
+                      [maxAttachments]="5"
+                      [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
+                      (attachmentsChange)="onAttachmentsChange()">
+                    </app-proposal-attachment-picker>
+                  }
+                  @if (canAttachFiles) {
+                    <p class="hint-text">
+                      Add downloadable files (e.g. EPUB, game archives). Recipients must accept a risk warning before downloading.
+                    </p>
+                  }
+                </div>
+              } @else {
+                <div class="form-group">
+                  <label>Images (up to 5)</label>
+                  @if (canAttachFiles) {
+                    <app-proposal-attachment-picker
+                      [attachments]="attachments"
+                      [allowAudioRecording]="false"
+                      [allowedKinds]="['image']"
+                      [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
+                      (attachmentsChange)="onAttachmentsChange()">
+                    </app-proposal-attachment-picker>
+                  }
+                  @if (!canAttachFiles) {
+                    <p class="hint-text">
+                      Image uploads require crew file attachment permission.
+                    </p>
+                  }
+                </div>
+              }
+            </form>
           </div>
-          <p class="field-hint customer-count-hint">
-            Viewers in Tier {{ tier }}: {{ customersForTier(tier) }}
-            {{ tierAudienceLabel(tier) }}
-            <span class="tier-band-note">({{ tierBandHint(tier) }})</span>
-          </p>
-        </div>
-      </div>
+        </app-page-layout>
 
-      <label class="checkbox-option" *ngIf="showQuantityNotApplicable">
-        <input type="checkbox" formControlName="quantityNotApplicable" />
-        <span>Quantity N/A (varies — whatever is available)</span>
-      </label>
+        <app-confirm-dialog
+          [visible]="durableNoticeVisible"
+          title="Durable goods and crew gifts"
+          [message]="durableNoticeMessage"
+          confirmLabel="Got it"
+          (confirmed)="dismissDurableNotice()"
+          (dismissed)="dismissDurableNotice()">
+        </app-confirm-dialog>
 
-      <label class="checkbox-option">
-        <input type="checkbox" formControlName="isAdultContent" />
-        <span>18+ — contains adult, graphic, or mature themes</span>
-      </label>
-      <p class="field-hint" *ngIf="form.get('isAdultContent')?.value">
-        Hidden from members who haven't turned on adult content, and blurred for those who chose to be asked first.
-      </p>
-
-      <div class="form-group" *ngIf="showMinimumViewerTier">
-        <label for="minimumViewerTier">Visible to Tier N or higher</label>
-        <div class="tier-min-row">
-          <select id="minimumViewerTier" class="form-input" formControlName="minimumViewerTier">
-            <option *ngFor="let tier of minimumViewerTierOptions" [ngValue]="tier">
-              {{ tier === 1 ? 'Tier 1 or higher (everyone)' : (tier === 6 ? 'Tier 6 only' : ('Tier ' + tier + ' or higher')) }}
-            </option>
-          </select>
-          <button
-            type="button"
-            class="btn-view-audience"
-            (click)="viewTierAudience(selectedMinimumViewerTier, 'MinimumOrHigher')">
-            View
-          </button>
-        </div>
-        <p class="field-hint tier-audience-hint">
-          Only members whose LoT priority tier relative to this offering is at least this high can see the service.
-          Tier 1–3 are fleet-mates outside your crew; Tier 4–6 are crewmates. Default Tier 1 includes everyone.
-        </p>
-        <p class="field-hint customer-count-hint">{{ audienceCustomerHint }}</p>
-      </div>
-
-      <div class="form-group">
-        <label for="unitLabel">Unit (optional)</label>
-        <input id="unitLabel" class="form-input" type="text" formControlName="unitLabel" placeholder="e.g. chair, hour, dozen eggs" [maxlength]="unitLabelMaxLength" />
-        <app-char-counter [current]="form.get('unitLabel')?.value?.length || 0" [max]="unitLabelMaxLength"></app-char-counter>
-      </div>
-
-      <ng-container *ngIf="offeringKind === 'Digital'; else nonDigitalAttachments">
-        <div class="form-group">
-          <label>Detail images (optional, up to 5)</label>
-          <app-proposal-attachment-picker
-            *ngIf="canAttachFiles"
-            [attachments]="detailAttachments"
-            [allowAudioRecording]="false"
-            [allowedKinds]="['image']"
-            [maxAttachments]="5"
-            [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
-            (attachmentsChange)="onAttachmentsChange()">
-          </app-proposal-attachment-picker>
-          <p class="hint-text" *ngIf="!canAttachFiles">
-            Digital goods require crew or fleet file attachment permission.
-          </p>
-        </div>
-        <div class="form-group">
-          <label>Download files (required, up to 5)</label>
-          <app-proposal-attachment-picker
-            *ngIf="canAttachFiles"
-            [attachments]="downloadAttachments"
-            [allowAudioRecording]="false"
-            [allowedKinds]="['file', 'video', 'audio']"
-            [maxAttachments]="5"
-            [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
-            (attachmentsChange)="onAttachmentsChange()">
-          </app-proposal-attachment-picker>
-          <p class="hint-text" *ngIf="canAttachFiles">
-            Add downloadable files (e.g. EPUB, game archives). Recipients must accept a risk warning before downloading.
-          </p>
-        </div>
-      </ng-container>
-      <ng-template #nonDigitalAttachments>
-        <div class="form-group">
-          <label>Images (up to 5)</label>
-          <app-proposal-attachment-picker
-            *ngIf="canAttachFiles"
-            [attachments]="attachments"
-            [allowAudioRecording]="false"
-            [allowedKinds]="['image']"
-            [cryptoScope]="crewId > 0 ? { crewId: crewId } : null"
-            (attachmentsChange)="onAttachmentsChange()">
-          </app-proposal-attachment-picker>
-          <p class="hint-text" *ngIf="!canAttachFiles">
-            Image uploads require crew file attachment permission.
-          </p>
-        </div>
-      </ng-template>
-    </form>
-  </div>
-</app-page-layout>
-
-<app-confirm-dialog
-  [visible]="durableNoticeVisible"
-  title="Durable goods and crew gifts"
-  [message]="durableNoticeMessage"
-  confirmLabel="Got it"
-  (confirmed)="dismissDurableNotice()"
-  (dismissed)="dismissDurableNotice()">
-</app-confirm-dialog>
-
-<app-library-tier-audience-dialog
-  [open]="audienceDialogOpen"
-  [items]="audienceDialogItems"
-  [loading]="audienceDialogLoading"
-  [error]="audienceDialogError"
-  [title]="audienceDialogTitle"
-  [subtitle]="audienceDialogSubtitle"
-  [audienceLabel]="audienceLabel"
-  [crewId]="audienceDialogCrewId"
-  [fleetId]="audienceDialogFleetId"
-  (close)="closeAudienceDialog()">
-</app-library-tier-audience-dialog>
+        <app-library-tier-audience-dialog
+          [open]="audienceDialogOpen"
+          [items]="audienceDialogItems"
+          [loading]="audienceDialogLoading"
+          [error]="audienceDialogError"
+          [title]="audienceDialogTitle"
+          [subtitle]="audienceDialogSubtitle"
+          [audienceLabel]="audienceLabel"
+          [crewId]="audienceDialogCrewId"
+          [fleetId]="audienceDialogFleetId"
+          (close)="closeAudienceDialog()">
+        </app-library-tier-audience-dialog>

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -13,16 +13,14 @@ import { NotificationContentService } from '../../services/notification-content.
 import { Crew } from '../../models/crew.model';
 
 @Component({
-  selector: 'app-edit-crew',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-edit-crew',
+    imports: [
     PageLayoutComponent,
     ConfirmDialogComponent,
     EntityIdCardComponent
-  ],
-  templateUrl: './edit-crew.component.html',
-  styleUrl: './edit-crew.component.css'
+],
+    templateUrl: './edit-crew.component.html',
+    styleUrl: './edit-crew.component.css'
 })
 export class EditCrewComponent implements OnInit {
   crew: Crew | null = null;

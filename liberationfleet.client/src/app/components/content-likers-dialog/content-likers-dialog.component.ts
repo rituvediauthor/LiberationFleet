@@ -1,51 +1,56 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 import { AuthorIdentityComponent } from '../author-identity/author-identity.component';
 import { ContentLiker } from '../../models/gift.model';
 
 @Component({
-  selector: 'app-content-likers-dialog',
-  standalone: true,
-  imports: [CommonModule, AccessibleDialogDirective, AuthorIdentityComponent],
-  template: `
-    <div
-      class="likers-dialog-backdrop"
-      *ngIf="open"
-      (click)="onBackdropClick($event)">
+    selector: 'app-content-likers-dialog',
+    imports: [AccessibleDialogDirective, AuthorIdentityComponent],
+    template: `
+    @if (open) {
       <div
-        class="likers-dialog-card"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-labelledby]="dialogTitleId"
-        [appAccessibleDialog]="open"
-        [appAccessibleDialogEscape]="onEscape">
-        <h2 [id]="dialogTitleId">{{ title }}</h2>
-
-        <p *ngIf="loading" class="state-text">Loading…</p>
-        <p *ngIf="!loading && items.length === 0" class="state-text">No likes yet.</p>
-
-        <ul class="likers-list" *ngIf="!loading && items.length > 0">
-          <li *ngFor="let item of items">
-            <app-author-identity
-              [userId]="item.userId"
-              [username]="item.username"
-              [avatarResourceId]="item.avatarResourceId"
-              [crewId]="crewId"
-              [fleetId]="fleetId"
-              [linkScope]="linkScope"
-              size="sm">
-            </app-author-identity>
-          </li>
-        </ul>
-
-        <div class="actions">
-          <button type="button" class="btn secondary" (click)="closeDialog()">Close</button>
+        class="likers-dialog-backdrop"
+        (click)="onBackdropClick($event)">
+        <div
+          class="likers-dialog-card"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-labelledby]="dialogTitleId"
+          [appAccessibleDialog]="open"
+          [appAccessibleDialogEscape]="onEscape">
+          <h2 [id]="dialogTitleId">{{ title }}</h2>
+          @if (loading) {
+            <p class="state-text">Loading…</p>
+          }
+          @if (!loading && items.length === 0) {
+            <p class="state-text">No likes yet.</p>
+          }
+          @if (!loading && items.length > 0) {
+            <ul class="likers-list">
+              @for (item of items; track item) {
+                <li>
+                  <app-author-identity
+                    [userId]="item.userId"
+                    [username]="item.username"
+                    [avatarResourceId]="item.avatarResourceId"
+                    [crewId]="crewId"
+                    [fleetId]="fleetId"
+                    [linkScope]="linkScope"
+                    size="sm">
+                  </app-author-identity>
+                </li>
+              }
+            </ul>
+          }
+          <div class="actions">
+            <button type="button" class="btn secondary" (click)="closeDialog()">Close</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .likers-dialog-backdrop {
       position: fixed;
       inset: 0;

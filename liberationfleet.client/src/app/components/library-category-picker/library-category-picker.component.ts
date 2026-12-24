@@ -1,14 +1,13 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { LibraryCategory } from '../../models/library.model';
 
 @Component({
-  selector: 'app-library-category-picker',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './library-category-picker.component.html',
-  styleUrl: './library-category-picker.component.css'
+    selector: 'app-library-category-picker',
+    imports: [FormsModule],
+    templateUrl: './library-category-picker.component.html',
+    styleUrl: './library-category-picker.component.css'
 })
 export class LibraryCategoryPickerComponent {
   @Input() categories: LibraryCategory[] = [];

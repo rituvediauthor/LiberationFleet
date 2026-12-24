@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -13,11 +13,10 @@ import { CrewmateFriendshipState } from '../../../models/crewmate.model';
 import { USERNAME_MAX_LENGTH } from '../../../utils/username.util';
 
 @Component({
-  selector: 'app-find-friend',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './find-friend.component.html',
-  styleUrl: './find-friend.component.css'
+    selector: 'app-find-friend',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './find-friend.component.html',
+    styleUrl: './find-friend.component.css'
 })
 export class FindFriendComponent implements OnInit, OnDestroy {
   form: FormGroup;

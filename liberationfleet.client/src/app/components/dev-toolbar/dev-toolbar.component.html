@@ -1,32 +1,36 @@
-<button
-  type="button"
-  class="dev-toolbar-tab"
-  *ngIf="eligible && collapsed"
-  (click)="toggleCollapsed()"
-  aria-label="Show dev toolbar">
-  DEV
-</button>
-
-<div class="dev-toolbar" *ngIf="eligible && !collapsed" [class.busy]="busy">
-  <span class="dev-label">DEV</span>
+@if (eligible && collapsed) {
   <button
     type="button"
-    class="dev-btn"
-    *ngFor="let action of actions"
-    [class.destructive]="action.destructive"
-    [disabled]="busy"
-    (click)="action.run()">
-    {{ action.label }}
-  </button>
-  <button
-    type="button"
-    class="dev-btn dev-toggle-btn"
+    class="dev-toolbar-tab"
     (click)="toggleCollapsed()"
-    aria-label="Hide dev toolbar"
-    title="Hide dev toolbar">
-    <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+    aria-label="Show dev toolbar">
+    DEV
   </button>
-</div>
+}
+
+@if (eligible && !collapsed) {
+  <div class="dev-toolbar" [class.busy]="busy">
+    <span class="dev-label">DEV</span>
+    @for (action of actions; track action) {
+      <button
+        type="button"
+        class="dev-btn"
+        [class.destructive]="action.destructive"
+        [disabled]="busy"
+        (click)="action.run()">
+        {{ action.label }}
+      </button>
+    }
+    <button
+      type="button"
+      class="dev-btn dev-toggle-btn"
+      (click)="toggleCollapsed()"
+      aria-label="Hide dev toolbar"
+      title="Hide dev toolbar">
+      <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+    </button>
+  </div>
+}
 
 <app-confirm-dialog
   [visible]="showNukeDialog"

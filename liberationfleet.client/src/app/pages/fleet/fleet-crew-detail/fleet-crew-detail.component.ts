@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -15,17 +15,15 @@ import { PublicCrewRule } from '../../../models/crew.model';
 type JoinStep = 'detail' | 'rules';
 
 @Component({
-  selector: 'app-fleet-crew-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-fleet-crew-detail',
+    imports: [
     PageLayoutComponent,
     KickReasonDialogComponent,
     ConfirmDialogComponent,
     UserAvatarComponent
-  ],
-  templateUrl: './fleet-crew-detail.component.html',
-  styleUrl: './fleet-crew-detail.component.css'
+],
+    templateUrl: './fleet-crew-detail.component.html',
+    styleUrl: './fleet-crew-detail.component.css'
 })
 export class FleetCrewDetailComponent implements OnInit {
   crew: FleetCrewDetail | null = null;

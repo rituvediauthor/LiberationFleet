@@ -1,13 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-adult-content-gate',
-  standalone: true,
-  imports: [CommonModule, AccessibleDialogDirective],
-  templateUrl: './adult-content-gate.component.html',
-  styleUrl: './adult-content-gate.component.css'
+    selector: 'app-adult-content-gate',
+    imports: [AccessibleDialogDirective],
+    templateUrl: './adult-content-gate.component.html',
+    styleUrl: './adult-content-gate.component.css'
 })
 export class AdultContentGateComponent {
   @Input() visible = false;

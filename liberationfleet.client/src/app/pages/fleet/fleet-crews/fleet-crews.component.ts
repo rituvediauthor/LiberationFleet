@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -8,11 +8,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { FleetCrewListItem } from '../../../models/fleet.model';
 
 @Component({
-  selector: 'app-fleet-crews',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './fleet-crews.component.html',
-  styleUrl: './fleet-crews.component.css'
+    selector: 'app-fleet-crews',
+    imports: [PageLayoutComponent],
+    templateUrl: './fleet-crews.component.html',
+    styleUrl: './fleet-crews.component.css'
 })
 export class FleetCrewsComponent implements OnInit {
   crews: FleetCrewListItem[] = [];

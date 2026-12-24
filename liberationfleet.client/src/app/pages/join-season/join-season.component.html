@@ -2,125 +2,125 @@
   <div class="join-season-page">
     <div class="log-section" #logContainer>
       <h2>Gift activity</h2>
-      <div class="log-entry" *ngFor="let entry of entries">
-        <p class="log-message">{{ entry.message }}</p>
-        <time class="log-time">{{ formatTimestamp(entry.timestamp) }}</time>
-      </div>
+      @for (entry of entries; track entry) {
+        <div class="log-entry">
+          <p class="log-message">{{ entry.message }}</p>
+          <time class="log-time">{{ formatTimestamp(entry.timestamp) }}</time>
+        </div>
+      }
     </div>
 
-    <div class="form-card" *ngIf="!loading">
-      <p class="intro-text">
-        In order to join the mutual aid system you need to fill out this form and click "Ready".
-      </p>
-
-      <form [formGroup]="form">
-        <div class="form-group checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" formControlName="inNeedOfAid">
-            <span>In need of aid</span>
-          </label>
-          <span class="hint-text">
-            When on, you can receive survival-threshold and concentrated cycle aid.
-          </span>
-          <span class="hint-text warning-text" *ngIf="!canToggleInNeedOff">
-            Your monthly contribution average (3 mo, excluding Library of Things) must exceed ${{ inNeedToggleThreshold }} to toggle this setting off.
-          </span>
-        </div>
-
-        <div class="form-group checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" formControlName="needsSurvivalAid">
-            <span>Needs survival aid</span>
-          </label>
-          <span class="hint-text">
-            Survival aid is a small monthly gift to help cover basic needs. Turning this on can place you in the survival-threshold reception queue for your crew.
-          </span>
-        </div>
-
-        <section class="section">
-          <h2>Payment platforms</h2>
-          <p class="section-hint">Choose from platforms used by your crew, or add a custom platform.</p>
-          <app-payment-platform-editor
-            [platforms]="paymentPlatforms"
-            [platformOptions]="platformOptions"
-            (changed)="onPaymentPlatformChange()"
-            (add)="addPaymentPlatform()"
-            (remove)="removePaymentPlatform($event)">
-          </app-payment-platform-editor>
-        </section>
-
-        <div class="form-group">
-          <label for="estimate">Estimated monthly contribution ($)</label>
-          <input
-            id="estimate"
-            type="number"
-            formControlName="estimatedMonthlyContribution"
-            class="form-input"
-            min="0"
-            step="0.01"
-            [attr.aria-invalid]="isInvalid('estimatedMonthlyContribution')"
-            [attr.aria-describedby]="isInvalid('estimatedMonthlyContribution') ? 'estimate-error' : 'estimate-hint'">
-          <span class="hint-text" id="estimate-hint">$0 is allowed if you do not expect to give cash this season.</span>
-          <span id="estimate-error" class="error-text" role="alert" *ngIf="isInvalid('estimatedMonthlyContribution')">
-            Enter an estimate of $0 or more
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label for="emergencyLevel">Emergency level (0–3)</label>
-          <input
-            id="emergencyLevel"
-            type="number"
-            formControlName="emergencyLevel"
-            class="form-input"
-            min="0"
-            max="3"
-            step="1"
-            [attr.aria-invalid]="isInvalid('emergencyLevel')"
-            aria-describedby="emergencyLevel-hint">
-          <span class="hint-text" id="emergencyLevel-hint">{{ emergencyLevelHint }}</span>
-        </div>
-
-        <div class="form-group">
-          <label for="peopleRepresentedCount">Number of people represented</label>
-          <input
-            id="peopleRepresentedCount"
-            type="number"
-            formControlName="peopleRepresentedCount"
-            class="form-input"
-            min="1"
-            max="99"
-            step="1"
-            [attr.aria-invalid]="isInvalid('peopleRepresentedCount')">
-          <span class="hint-text">Including yourself and anyone you provide for. Affects priority score.</span>
-        </div>
-
-        <div class="form-group">
-          <label for="disabilityLevel">Level of disability (0–3)</label>
-          <input
-            id="disabilityLevel"
-            type="number"
-            formControlName="disabilityLevel"
-            class="form-input"
-            min="0"
-            max="3"
-            step="1"
-            [attr.aria-invalid]="isInvalid('disabilityLevel')">
-          <span class="hint-text">
-            0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
-            3 = reliance on service workers or animals for daily life. Affects priority score.
-          </span>
-        </div>
-
-        <div class="form-group">
-          <label>Targeted minority groups</label>
-          <app-identity-groups-editor
-            [selected]="form.get('identityGroups')?.value || []"
-            [showHeading]="false"
-            (selectedChange)="onIdentityGroupsChange($event)">
-          </app-identity-groups-editor>
-        </div>
-      </form>
-    </div>
-  </div>
-</app-page-layout>
+    @if (!loading) {
+      <div class="form-card">
+        <p class="intro-text">
+          In order to join the mutual aid system you need to fill out this form and click "Ready".
+        </p>
+        <form [formGroup]="form">
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="inNeedOfAid">
+              <span>In need of aid</span>
+            </label>
+            <span class="hint-text">
+              When on, you can receive survival-threshold and concentrated cycle aid.
+            </span>
+            @if (!canToggleInNeedOff) {
+              <span class="hint-text warning-text">
+                Your monthly contribution average (3 mo, excluding Library of Things) must exceed ${{ inNeedToggleThreshold }} to toggle this setting off.
+              </span>
+            }
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="needsSurvivalAid">
+              <span>Needs survival aid</span>
+            </label>
+            <span class="hint-text">
+              Survival aid is a small monthly gift to help cover basic needs. Turning this on can place you in the survival-threshold reception queue for your crew.
+            </span>
+          </div>
+          <section class="section">
+            <h2>Payment platforms</h2>
+            <p class="section-hint">Choose from platforms used by your crew, or add a custom platform.</p>
+            <app-payment-platform-editor
+              [platforms]="paymentPlatforms"
+              [platformOptions]="platformOptions"
+              (changed)="onPaymentPlatformChange()"
+              (add)="addPaymentPlatform()"
+              (remove)="removePaymentPlatform($event)">
+            </app-payment-platform-editor>
+          </section>
+          <div class="form-group">
+            <label for="estimate">Estimated monthly contribution ($)</label>
+            <input
+              id="estimate"
+              type="number"
+              formControlName="estimatedMonthlyContribution"
+              class="form-input"
+              min="0"
+              step="0.01"
+              [attr.aria-invalid]="isInvalid('estimatedMonthlyContribution')"
+              [attr.aria-describedby]="isInvalid('estimatedMonthlyContribution') ? 'estimate-error' : 'estimate-hint'">
+              <span class="hint-text" id="estimate-hint">$0 is allowed if you do not expect to give cash this season.</span>
+              @if (isInvalid('estimatedMonthlyContribution')) {
+                <span id="estimate-error" class="error-text" role="alert">
+                  Enter an estimate of $0 or more
+                </span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="emergencyLevel">Emergency level (0–3)</label>
+              <input
+                id="emergencyLevel"
+                type="number"
+                formControlName="emergencyLevel"
+                class="form-input"
+                min="0"
+                max="3"
+                step="1"
+                [attr.aria-invalid]="isInvalid('emergencyLevel')"
+                aria-describedby="emergencyLevel-hint">
+                <span class="hint-text" id="emergencyLevel-hint">{{ emergencyLevelHint }}</span>
+              </div>
+              <div class="form-group">
+                <label for="peopleRepresentedCount">Number of people represented</label>
+                <input
+                  id="peopleRepresentedCount"
+                  type="number"
+                  formControlName="peopleRepresentedCount"
+                  class="form-input"
+                  min="1"
+                  max="99"
+                  step="1"
+                  [attr.aria-invalid]="isInvalid('peopleRepresentedCount')">
+                  <span class="hint-text">Including yourself and anyone you provide for. Affects priority score.</span>
+                </div>
+                <div class="form-group">
+                  <label for="disabilityLevel">Level of disability (0–3)</label>
+                  <input
+                    id="disabilityLevel"
+                    type="number"
+                    formControlName="disabilityLevel"
+                    class="form-input"
+                    min="0"
+                    max="3"
+                    step="1"
+                    [attr.aria-invalid]="isInvalid('disabilityLevel')">
+                    <span class="hint-text">
+                      0 = none; 1 = minor but self-sufficient; 2 = reduced ability to provide for yourself;
+                      3 = reliance on service workers or animals for daily life. Affects priority score.
+                    </span>
+                  </div>
+                  <div class="form-group">
+                    <label>Targeted minority groups</label>
+                    <app-identity-groups-editor
+                      [selected]="form.get('identityGroups')?.value || []"
+                      [showHeading]="false"
+                      (selectedChange)="onIdentityGroupsChange($event)">
+                    </app-identity-groups-editor>
+                  </div>
+                </form>
+              </div>
+            }
+          </div>
+        </app-page-layout>

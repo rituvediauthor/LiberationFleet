@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { DonationService } from '../../services/donation.service';
@@ -7,11 +7,10 @@ import { DonationCampaignUrgency } from '../../models/donation.model';
 import { navigateToDonate, shouldShowDonateCtas, shouldShowDonateCtas$ } from '../../utils/donation-nav.util';
 
 @Component({
-  selector: 'app-donation-campaign-widget',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './donation-campaign-widget.component.html',
-  styleUrl: './donation-campaign-widget.component.css'
+    selector: 'app-donation-campaign-widget',
+    imports: [],
+    templateUrl: './donation-campaign-widget.component.html',
+    styleUrl: './donation-campaign-widget.component.css'
 })
 export class DonationCampaignWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() variant: 'crew' | 'fleet' = 'crew';

@@ -5,49 +5,71 @@
     <label class="filter-field">
       <span>Show</span>
       <select [value]="selectedCategory" (change)="onCategoryChange($any($event.target).value)">
-        <option *ngFor="let option of filterOptions" [value]="option.value">{{ option.label }}</option>
+        @for (option of filterOptions; track option) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
       </select>
     </label>
 
-    <p *ngIf="loading" class="state-text">Loading activity...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">No activity yet.</p>
+    @if (loading) {
+      <p class="state-text">Loading activity...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && items.length === 0) {
+      <p class="state-text">No activity yet.</p>
+    }
 
-    <div class="activity-list" *ngIf="!loading && items.length > 0">
+    @if (!loading && items.length > 0) {
+      <div class="activity-list">
+        @for (item of items; track item) {
+          <button
+            type="button"
+            class="activity-row"
+            [class.unavailable]="!item.isAccessible"
+            (click)="openItem(item)">
+            @if (item.thumbnailUrl) {
+              <div class="activity-thumb">
+                <img [src]="item.thumbnailUrl" alt="" />
+              </div>
+            }
+            @if (!item.thumbnailUrl && item.thumbnailResourceId) {
+              <div class="activity-thumb activity-thumb-placeholder">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+              </div>
+            }
+            <div class="activity-main">
+              <p class="activity-label">{{ item.label }}</p>
+              @if (displayPreview(item); as preview) {
+                <p class="activity-preview">{{ preview }}</p>
+              }
+              @if (showDetail(item)) {
+                <p class="activity-detail">{{ item.detail }}</p>
+              }
+              <p class="activity-meta">
+                <span>{{ categoryLabel(item.category) }}</span>
+                <span>·</span>
+                <span>{{ formatWhen(item.createdAt) }}</span>
+                @if (!item.isAccessible) {
+                  <span class="unavailable-badge">Unavailable</span>
+                }
+              </p>
+            </div>
+            <i class="fa-solid fa-chevron-right activity-chevron" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+
+    @if (!loading && hasMore) {
       <button
         type="button"
-        class="activity-row"
-        *ngFor="let item of items"
-        [class.unavailable]="!item.isAccessible"
-        (click)="openItem(item)">
-        <div class="activity-thumb" *ngIf="item.thumbnailUrl">
-          <img [src]="item.thumbnailUrl" alt="" />
-        </div>
-        <div class="activity-thumb activity-thumb-placeholder" *ngIf="!item.thumbnailUrl && item.thumbnailResourceId">
-          <i class="fa-solid fa-image" aria-hidden="true"></i>
-        </div>
-        <div class="activity-main">
-          <p class="activity-label">{{ item.label }}</p>
-          <p class="activity-preview" *ngIf="displayPreview(item) as preview">{{ preview }}</p>
-          <p class="activity-detail" *ngIf="showDetail(item)">{{ item.detail }}</p>
-          <p class="activity-meta">
-            <span>{{ categoryLabel(item.category) }}</span>
-            <span>·</span>
-            <span>{{ formatWhen(item.createdAt) }}</span>
-            <span *ngIf="!item.isAccessible" class="unavailable-badge">Unavailable</span>
-          </p>
-        </div>
-        <i class="fa-solid fa-chevron-right activity-chevron" aria-hidden="true"></i>
+        class="load-more-btn"
+        [disabled]="loadingMore"
+        (click)="loadMore()">
+        {{ loadingMore ? 'Loading...' : 'Load more' }}
       </button>
-    </div>
-
-    <button
-      type="button"
-      class="load-more-btn"
-      *ngIf="!loading && hasMore"
-      [disabled]="loadingMore"
-      (click)="loadMore()">
-      {{ loadingMore ? 'Loading...' : 'Load more' }}
-    </button>
+    }
   </div>
 </app-page-layout>

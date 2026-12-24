@@ -1,95 +1,130 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="recordButton">
-  <div class="form-container" *ngIf="gateChecked">
-    <div
-      class="pull-refresh pull-refresh-top"
-      [class.active]="(pullEdge === 'top' && pullDistance > 8) || (refreshing && pullEdge !== 'bottom')"
-      [style.height.px]="refreshing && pullEdge !== 'bottom' ? 36 : (pullEdge === 'top' ? pullDistance : 0)"
-      aria-live="polite">
-      <span *ngIf="refreshing && pullEdge !== 'bottom'">Refreshing…</span>
-      <span *ngIf="!refreshing && pullEdge === 'top' && pullDistance >= 56">Release to refresh</span>
-      <span *ngIf="!refreshing && pullEdge === 'top' && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
-    </div>
-
-    <div class="form-card">
-      <p *ngIf="loading" class="status-text">Loading fleet reception order…</p>
-
-      <p *ngIf="!loading && receptionEntries.length === 0" class="status-text">
-        No one in the fleet currently needs aid you can record.
-      </p>
-
-      <form [formGroup]="form" *ngIf="!loading && receptionEntries.length > 0">
-        <div
-          class="gift-entry"
-          *ngFor="let entry of receptionEntries; let i = index"
-          [class.own-entry]="isOwnEntry(entry)"
-          [formGroup]="$any(entries.at(i))">
-          <div class="entry-header">
-            <span class="entry-name">{{ entry.username }}</span>
-            <span class="entry-you" *ngIf="isOwnEntry(entry)">You</span>
-            <span class="entry-crew" *ngIf="entry.crewName">{{ entry.crewName }}</span>
-            <span class="entry-need">{{ entryNeedLabel(entry) }}</span>
-            <span
-              class="entry-type"
-              [class.entry-type-emergency]="entry.isEmergencyCycle"
-              [class.entry-type-payback]="entry.isPaybackCycle">{{ entryTypeLabel(entry) }}</span>
-            <span *ngIf="entry.hasUnverifiedPending" class="entry-unverified" title="Includes gifts awaiting verification">Unverified gifts pending</span>
-          </div>
-
-          <p class="own-entry-hint" *ngIf="isOwnEntry(entry)">
-            Your place in the reception order. You cannot record a gift to yourself here.
+  @if (gateChecked) {
+    <div class="form-container">
+      <div
+        class="pull-refresh pull-refresh-top"
+        [class.active]="(pullEdge === 'top' && pullDistance > 8) || (refreshing && pullEdge !== 'bottom')"
+        [style.height.px]="refreshing && pullEdge !== 'bottom' ? 36 : (pullEdge === 'top' ? pullDistance : 0)"
+        aria-live="polite">
+        @if (refreshing && pullEdge !== 'bottom') {
+          <span>Refreshing…</span>
+        }
+        @if (!refreshing && pullEdge === 'top' && pullDistance >= 56) {
+          <span>Release to refresh</span>
+        }
+        @if (!refreshing && pullEdge === 'top' && pullDistance > 8 && pullDistance < 56) {
+          <span>Pull to refresh</span>
+        }
+      </div>
+      <div class="form-card">
+        @if (loading) {
+          <p class="status-text">Loading fleet reception order…</p>
+        }
+        @if (!loading && receptionEntries.length === 0) {
+          <p class="status-text">
+            No one in the fleet currently needs aid you can record.
           </p>
-
-          <div class="entry-grid">
-            <div class="form-group">
-              <label [attr.for]="'amount-' + i">Gift amount ($)</label>
-              <input [id]="'amount-' + i" type="number" formControlName="amount" class="form-input" min="0.01" step="0.01" placeholder="0.00">
-            </div>
-            <div class="form-group" *ngIf="needsMiddlemanSelector(entry)">
-              <label [attr.for]="'middlemanId-' + i">Intermediary</label>
-              <select [id]="'middlemanId-' + i" formControlName="middlemanId" class="form-input" (change)="onMiddlemanChange(entry, i)">
-                <option [ngValue]="''">Select intermediary</option>
-                <option *ngFor="let mm of entry.middlemanOptions" [ngValue]="mm.userId">{{ mm.username }}</option>
-              </select>
-            </div>
-            <div class="form-group" *ngIf="platformOptionsForEntry(entry, i).length > 0">
-              <label [attr.for]="'paymentPlatformId-' + i">Platform</label>
-              <select [id]="'paymentPlatformId-' + i" formControlName="paymentPlatformId" class="form-input">
-                <option *ngFor="let p of platformOptionsForEntry(entry, i)" [ngValue]="p.id">{{ p.name }}</option>
-              </select>
-            </div>
-          </div>
-
-          <ng-container *ngIf="!isOwnEntry(entry)">
-            <p
-              class="no-viable-note"
-              *ngIf="hasNoViableMeans(entry)">
-              No viable means to give. See this crewmate's profile for viable payment platforms.
-            </p>
-            <div
-              class="preferred-info"
-              *ngIf="platformInfoLabel(entry, i) as info">
-              {{ info.prefix }}: {{ info.name }} --- {{ info.handle }}
-              <app-copy-text-button
-                *ngIf="info.handle"
-                [value]="info.handle"
-                label="payment handle">
-              </app-copy-text-button>
-            </div>
-          </ng-container>
-        </div>
-      </form>
+        }
+        @if (!loading && receptionEntries.length > 0) {
+          <form [formGroup]="form">
+            @for (entry of receptionEntries; track entry; let i = $index) {
+              <div
+                class="gift-entry"
+                [class.own-entry]="isOwnEntry(entry)"
+                [formGroup]="$any(entries.at(i))">
+                <div class="entry-header">
+                  <span class="entry-name">{{ entry.username }}</span>
+                  @if (isOwnEntry(entry)) {
+                    <span class="entry-you">You</span>
+                  }
+                  @if (entry.crewName) {
+                    <span class="entry-crew">{{ entry.crewName }}</span>
+                  }
+                  <span class="entry-need">{{ entryNeedLabel(entry) }}</span>
+                  <span
+                    class="entry-type"
+                    [class.entry-type-emergency]="entry.isEmergencyCycle"
+                  [class.entry-type-payback]="entry.isPaybackCycle">{{ entryTypeLabel(entry) }}</span>
+                  @if (entry.hasUnverifiedPending) {
+                    <span class="entry-unverified" title="Includes gifts awaiting verification">Unverified gifts pending</span>
+                  }
+                </div>
+                @if (isOwnEntry(entry)) {
+                  <p class="own-entry-hint">
+                    Your place in the reception order. You cannot record a gift to yourself here.
+                  </p>
+                }
+                <div class="entry-grid">
+                  <div class="form-group">
+                    <label [attr.for]="'amount-' + i">Gift amount ($)</label>
+                    <input [id]="'amount-' + i" type="number" formControlName="amount" class="form-input" min="0.01" step="0.01" placeholder="0.00">
+                  </div>
+                  @if (needsMiddlemanSelector(entry)) {
+                    <div class="form-group">
+                      <label [attr.for]="'middlemanId-' + i">Intermediary</label>
+                      <select [id]="'middlemanId-' + i" formControlName="middlemanId" class="form-input" (change)="onMiddlemanChange(entry, i)">
+                        <option [ngValue]="''">Select intermediary</option>
+                        @for (mm of entry.middlemanOptions; track mm) {
+                          <option [ngValue]="mm.userId">{{ mm.username }}</option>
+                        }
+                      </select>
+                    </div>
+                  }
+                  @if (platformOptionsForEntry(entry, i).length > 0) {
+                    <div class="form-group">
+                      <label [attr.for]="'paymentPlatformId-' + i">Platform</label>
+                      <select [id]="'paymentPlatformId-' + i" formControlName="paymentPlatformId" class="form-input">
+                        @for (p of platformOptionsForEntry(entry, i); track p) {
+                          <option [ngValue]="p.id">{{ p.name }}</option>
+                        }
+                      </select>
+                    </div>
+                  }
+                </div>
+                @if (!isOwnEntry(entry)) {
+                  @if (hasNoViableMeans(entry)) {
+                    <p
+                      class="no-viable-note"
+                      >
+                      No viable means to give. See this crewmate's profile for viable payment platforms.
+                    </p>
+                  }
+                  @if (platformInfoLabel(entry, i); as info) {
+                    <div
+                      class="preferred-info"
+                      >
+                      {{ info.prefix }}: {{ info.name }} --- {{ info.handle }}
+                      @if (info.handle) {
+                        <app-copy-text-button
+                          [value]="info.handle"
+                          label="payment handle">
+                        </app-copy-text-button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </form>
+        }
+      </div>
+      <div
+        class="pull-refresh pull-refresh-bottom"
+        [class.active]="(pullEdge === 'bottom' && pullDistance > 8) || (refreshing && pullEdge === 'bottom')"
+        [style.height.px]="refreshing && pullEdge === 'bottom' ? 36 : (pullEdge === 'bottom' ? pullDistance : 0)"
+        aria-live="polite">
+        @if (refreshing && pullEdge === 'bottom') {
+          <span>Refreshing…</span>
+        }
+        @if (!refreshing && pullEdge === 'bottom' && pullDistance >= 56) {
+          <span>Release to refresh</span>
+        }
+        @if (!refreshing && pullEdge === 'bottom' && pullDistance > 8 && pullDistance < 56) {
+          <span>Pull to refresh</span>
+        }
+      </div>
     </div>
-
-    <div
-      class="pull-refresh pull-refresh-bottom"
-      [class.active]="(pullEdge === 'bottom' && pullDistance > 8) || (refreshing && pullEdge === 'bottom')"
-      [style.height.px]="refreshing && pullEdge === 'bottom' ? 36 : (pullEdge === 'bottom' ? pullDistance : 0)"
-      aria-live="polite">
-      <span *ngIf="refreshing && pullEdge === 'bottom'">Refreshing…</span>
-      <span *ngIf="!refreshing && pullEdge === 'bottom' && pullDistance >= 56">Release to refresh</span>
-      <span *ngIf="!refreshing && pullEdge === 'bottom' && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
-    </div>
-  </div>
+  }
 </app-page-layout>
 
 <app-confirm-dialog

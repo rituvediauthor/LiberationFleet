@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { CrewService } from '../../services/crew.service';
 import { attachmentUnmetReason } from '../../utils/attach-permission-copy.util';
 
 @Component({
-  selector: 'app-attach-permission-note',
-  standalone: true,
-  imports: [CommonModule, ConfirmDialogComponent],
-  template: `
+    selector: 'app-attach-permission-note',
+    imports: [ConfirmDialogComponent],
+    template: `
     <p class="attach-permission-note">
       <span>Requirements to attach files unmet.</span>
       <button
@@ -29,7 +28,7 @@ import { attachmentUnmetReason } from '../../utils/attach-permission-copy.util';
       (dismissed)="closeReason()">
     </app-confirm-dialog>
   `,
-  styles: [`
+    styles: [`
     .attach-permission-note {
       display: flex;
       align-items: center;

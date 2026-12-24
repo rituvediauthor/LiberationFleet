@@ -1,29 +1,40 @@
 <app-page-layout [backButton]="backButton" [fillHeight]="true">
   <div class="library-list-page">
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">
-      {{ emptyMessage }}
-    </p>
+    @if (loading) {
+      <p class="state-text">Loading...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && items.length === 0) {
+      <p class="state-text">
+        {{ emptyMessage }}
+      </p>
+    }
 
-    <div class="item-cards" *ngIf="!loading && items.length > 0">
-      <div class="item-card-button" *ngFor="let item of items">
-        <button type="button" class="item-card-main" (click)="openRequest(item)">
-          <span class="entry-badge-anchor">
-            <app-content-badge [count]="requestBadgeCount(item.requestId)"></app-content-badge>
-          </span>
-          <app-library-item-card [item]="toCardItem(item)" holderLabel="From"></app-library-item-card>
-          <div class="request-meta">
-            <span class="status-badge" [attr.data-status]="item.status">{{ item.status }}</span>
-            <span class="date-range">{{ formatDateRange(item) }}</span>
+    @if (!loading && items.length > 0) {
+      <div class="item-cards">
+        @for (item of items; track item) {
+          <div class="item-card-button">
+            <button type="button" class="item-card-main" (click)="openRequest(item)">
+              <span class="entry-badge-anchor">
+                <app-content-badge [count]="requestBadgeCount(item.requestId)"></app-content-badge>
+              </span>
+              <app-library-item-card [item]="toCardItem(item)" holderLabel="From"></app-library-item-card>
+              <div class="request-meta">
+                <span class="status-badge" [attr.data-status]="item.status">{{ item.status }}</span>
+                <span class="date-range">{{ formatDateRange(item) }}</span>
+              </div>
+            </button>
+            @if (item.recentMessages?.length) {
+              <app-library-request-message-preview
+                [messages]="item.recentMessages || []"
+                (open)="openRequestChat(item, $event)">
+              </app-library-request-message-preview>
+            }
           </div>
-        </button>
-        <app-library-request-message-preview
-          *ngIf="item.recentMessages?.length"
-          [messages]="item.recentMessages || []"
-          (open)="openRequestChat(item, $event)">
-        </app-library-request-message-preview>
+        }
       </div>
-    </div>
+    }
   </div>
 </app-page-layout>

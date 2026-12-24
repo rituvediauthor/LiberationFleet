@@ -8,11 +8,10 @@ import { CrewService } from '../../services/crew.service';
 import { navigateToDonate, shouldShowDonateCtas$ } from '../../utils/donation-nav.util';
 
 @Component({
-  selector: 'app-user-home',
-  standalone: true,
-  imports: [CommonModule, AsyncPipe, NavLayoutComponent],
-  templateUrl: './user-home.component.html',
-  styleUrl: './user-home.component.css'
+    selector: 'app-user-home',
+    imports: [CommonModule, AsyncPipe, NavLayoutComponent],
+    templateUrl: './user-home.component.html',
+    styleUrl: './user-home.component.css'
 })
 export class UserHomeComponent implements OnInit, OnDestroy {
   hasCrew = false;

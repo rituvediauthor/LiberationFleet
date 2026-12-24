@@ -1,227 +1,227 @@
 <app-nav-layout activeTab="crew">
 
   <div class="crew-home">
-    <app-hub-loading *ngIf="loading" variant="crew" label="Loading crew..."></app-hub-loading>
-    <app-hub-loading
-      *ngIf="!loading && membership?.hasCrew && !encryptionReady"
-      variant="crew"
-      label="Unlocking encrypted content...">
-    </app-hub-loading>
+    @if (loading) {
+      <app-hub-loading variant="crew" label="Loading crew..."></app-hub-loading>
+    }
+    @if (!loading && membership?.hasCrew && !encryptionReady) {
+      <app-hub-loading
+        variant="crew"
+        label="Unlocking encrypted content...">
+      </app-hub-loading>
+    }
 
-    <ng-container *ngIf="!loading && membership?.hasCrew && encryptionReady">
-      <ng-container *ngIf="membership as currentMembership">
-      <div
-        class="pull-refresh"
-        [class.active]="pullDistance > 8 || refreshing"
-        [style.height.px]="refreshing ? 36 : pullDistance"
-        aria-hidden="true">
-        <span *ngIf="refreshing">Refreshing…</span>
-        <span *ngIf="!refreshing && pullDistance >= 56">Release to refresh</span>
-        <span *ngIf="!refreshing && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
-      </div>
-      <div class="crew-dashboard">
-        <h1 class="sr-only">{{ currentMembership.crewName || 'Crew' }}</h1>
-
-        <div class="aid-widget-slot">
-          <app-donation-campaign-widget
-            variant="crew"
-            [enabled]="!!currentMembership.hasCrew">
-          </app-donation-campaign-widget>
-
-          <div
-            class="info-widget next-aid-widget"
-            *ngIf="showNextAidWidget"
-            [attr.aria-busy]="!nextAidLoaded">
-            <button
-              type="button"
-              class="info-widget-open"
-              [disabled]="!nextAidLoaded"
-              (click)="goToNextAidAction()"
-              aria-label="Open next aid action">
-              <span class="info-label">Next aid</span>
-              <ng-container *ngIf="nextAidLoaded; else nextAidSkeleton">
-                <p class="info-text">{{ nextAidHeadline }}</p>
-              </ng-container>
-              <ng-template #nextAidSkeleton>
-                <p class="info-text info-skeleton" aria-hidden="true">&nbsp;</p>
-                <p class="info-platform info-skeleton" aria-hidden="true">&nbsp;</p>
-              </ng-template>
-            </button>
-            <p class="info-platform info-platform-row" *ngIf="nextAidLoaded && nextAidPlatformLine">
-              <button type="button" class="info-platform-open" (click)="goToNextAidAction()">
-                {{ nextAidPlatformLine }}
-              </button>
-              <app-copy-text-button
-                *ngIf="nextAidHandle"
-                [value]="nextAidHandle"
-                label="payment handle">
-              </app-copy-text-button>
-            </p>
-          </div>
+    @if (!loading && membership?.hasCrew && encryptionReady) {
+      @if (membership; as currentMembership) {
+        <div
+          class="pull-refresh"
+          [class.active]="pullDistance > 8 || refreshing"
+          [style.height.px]="refreshing ? 36 : pullDistance"
+          aria-hidden="true">
+          @if (refreshing) {
+            <span>Refreshing…</span>
+          }
+          @if (!refreshing && pullDistance >= 56) {
+            <span>Release to refresh</span>
+          }
+          @if (!refreshing && pullDistance > 8 && pullDistance < 56) {
+            <span>Pull to refresh</span>
+          }
         </div>
-
-        <nav class="crew-menu" aria-label="Crew actions">
-
-          <button type="button" class="menu-link" (click)="goToRules()">
-            <span class="menu-icon-wrap">
-              <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
-              <app-content-badge [count]="areaCounts.crewRules"></app-content-badge>
-            </span>
-            <span class="menu-label">Rules</span>
-            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-          </button>
-
-          <app-crew-dashboard-preview
-            [preview]="previews.forum"
-            [loading]="previewLoading.forum"
-            [crewId]="currentMembership.crewId ?? null"
-            linkScope="crew"
-            (open)="openPreview($event)"
-            (needMore)="onPreviewNeedMore($event)">
-            <div class="menu-link menu-link-split crew-name-link">
-              <button type="button" class="menu-link-main" (click)="goToForums()">
-                <span class="menu-icon-wrap">
-                  <app-brand-logo
-                    class="menu-brand-logo"
-                    variant="crew"
-                    size="sm"
-                    alt=""
-                    [customSrc]="crewImageSrc">
-                  </app-brand-logo>
-                  <app-content-badge [count]="areaCounts.crewForums"></app-content-badge>
-                </span>
-                <span class="menu-label">{{ currentMembership.crewName }}</span>
-              </button>
-              <button
-                type="button"
-                class="space-mute-btn"
-                [class.active]="spaceMuted"
-                (click)="openSpaceMute($event)"
-                [attr.aria-label]="spaceMuted ? 'Posts muted. Change mute' : 'Mute posts'">
-                <i class="fa-solid" [class.fa-bell-slash]="spaceMuted" [class.fa-bell]="!spaceMuted" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="menu-chevron-btn" (click)="goToForums()" aria-label="Open posts">
-                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-              </button>
-            </div>
-          </app-crew-dashboard-preview>
-
-          <app-crew-dashboard-preview
-            [preview]="previews.chat"
-            [loading]="previewLoading.chat"
-            [crewId]="currentMembership.crewId ?? null"
-            linkScope="crew"
-            (open)="openPreview($event)"
-            (needMore)="onPreviewNeedMore($event)">
-            <div class="menu-link menu-link-split">
-              <button type="button" class="menu-link-main" [routerLink]="['/app/crew/chats']">
-                <span class="menu-icon-wrap">
-                  <i class="fa-solid fa-comments menu-icon" aria-hidden="true"></i>
-                  <app-content-badge [count]="areaCounts.crewChats"></app-content-badge>
-                </span>
-                <span class="menu-label">Chats</span>
-              </button>
-              <button
-                type="button"
-                class="space-mute-btn"
-                [class.active]="chatsMuted"
-                (click)="openChatsMute($event)"
-                [attr.aria-label]="chatsMuted ? 'Chats muted. Change mute' : 'Mute chats'">
-                <i class="fa-solid" [class.fa-bell-slash]="chatsMuted" [class.fa-bell]="!chatsMuted" aria-hidden="true"></i>
-              </button>
-              <button type="button" class="menu-chevron-btn" [routerLink]="['/app/crew/chats']" aria-label="Open chats">
-                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-              </button>
-            </div>
-          </app-crew-dashboard-preview>
-
-          <app-crew-dashboard-preview
-            [preview]="previews.gift"
-            [loading]="previewLoading.gift"
-            [crewId]="currentMembership.crewId ?? null"
-            (open)="openPreview($event)"
-            (needMore)="onPreviewNeedMore($event)">
-            <button type="button" class="menu-link" (click)="goToBattleQuarters()">
+        <div class="crew-dashboard">
+          <h1 class="sr-only">{{ currentMembership.crewName || 'Crew' }}</h1>
+          <div class="aid-widget-slot">
+            <app-donation-campaign-widget
+              variant="crew"
+              [enabled]="!!currentMembership.hasCrew">
+            </app-donation-campaign-widget>
+            @if (showNextAidWidget) {
+              <div
+                class="info-widget next-aid-widget"
+                [attr.aria-busy]="!nextAidLoaded">
+                <button
+                  type="button"
+                  class="info-widget-open"
+                  [disabled]="!nextAidLoaded"
+                  (click)="goToNextAidAction()"
+                  aria-label="Open next aid action">
+                  <span class="info-label">Next aid</span>
+                  @if (nextAidLoaded) {
+                    <p class="info-text">{{ nextAidHeadline }}</p>
+                  } @else {
+                    <p class="info-text info-skeleton" aria-hidden="true">&nbsp;</p>
+                    <p class="info-platform info-skeleton" aria-hidden="true">&nbsp;</p>
+                  }
+                </button>
+                @if (nextAidLoaded && nextAidPlatformLine) {
+                  <p class="info-platform info-platform-row">
+                    <button type="button" class="info-platform-open" (click)="goToNextAidAction()">
+                      {{ nextAidPlatformLine }}
+                    </button>
+                    @if (nextAidHandle) {
+                      <app-copy-text-button
+                        [value]="nextAidHandle"
+                        label="payment handle">
+                      </app-copy-text-button>
+                    }
+                  </p>
+                }
+              </div>
+            }
+          </div>
+          <nav class="crew-menu" aria-label="Crew actions">
+            <button type="button" class="menu-link" (click)="goToRules()">
               <span class="menu-icon-wrap">
-                <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
-                <app-content-badge [count]="areaCounts.crewGiftLog"></app-content-badge>
+                <i class="fa-solid fa-book menu-icon" aria-hidden="true"></i>
+                <app-content-badge [count]="areaCounts.crewRules"></app-content-badge>
               </span>
-              <span class="menu-label">Battle Quarters</span>
+              <span class="menu-label">Rules</span>
               <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
             </button>
-          </app-crew-dashboard-preview>
-
-          <app-crew-dashboard-preview
-            *ngIf="libraryOfThingsEnabled"
-            [preview]="previews.library"
-            [loading]="previewLoading.library"
-            [crewId]="currentMembership.crewId ?? null"
-            (open)="openPreview($event)"
-            (needMore)="onPreviewNeedMore($event)">
-            <button type="button" class="menu-link" (click)="goToLibraryOfThings()">
-              <span class="menu-icon-wrap">
-                <i class="fa-solid fa-boxes-stacked menu-icon" aria-hidden="true"></i>
-                <app-content-badge [count]="areaCounts.crewLibrary"></app-content-badge>
-              </span>
-              <span class="menu-label">Library of Things</span>
-              <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-            </button>
-          </app-crew-dashboard-preview>
-
-          <app-collapsible-section
-            class="admin-section"
-            title="Administrative"
-            variant="plain"
-            [(expanded)]="adminSectionExpanded">
-            <div class="admin-menu">
-              <button type="button" class="menu-link" (click)="goToProposals()">
+            <app-crew-dashboard-preview
+              [preview]="previews.forum"
+              [loading]="previewLoading.forum"
+              [crewId]="currentMembership.crewId ?? null"
+              linkScope="crew"
+              (open)="openPreview($event)"
+              (needMore)="onPreviewNeedMore($event)">
+              <div class="menu-link menu-link-split crew-name-link">
+                <button type="button" class="menu-link-main" (click)="goToForums()">
+                  <span class="menu-icon-wrap">
+                    <app-brand-logo
+                      class="menu-brand-logo"
+                      variant="crew"
+                      size="sm"
+                      alt=""
+                      [customSrc]="crewImageSrc">
+                    </app-brand-logo>
+                    <app-content-badge [count]="areaCounts.crewForums"></app-content-badge>
+                  </span>
+                  <span class="menu-label">{{ currentMembership.crewName }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="space-mute-btn"
+                  [class.active]="spaceMuted"
+                  (click)="openSpaceMute($event)"
+                  [attr.aria-label]="spaceMuted ? 'Posts muted. Change mute' : 'Mute posts'">
+                  <i class="fa-solid" [class.fa-bell-slash]="spaceMuted" [class.fa-bell]="!spaceMuted" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="menu-chevron-btn" (click)="goToForums()" aria-label="Open posts">
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+              </div>
+            </app-crew-dashboard-preview>
+            <app-crew-dashboard-preview
+              [preview]="previews.chat"
+              [loading]="previewLoading.chat"
+              [crewId]="currentMembership.crewId ?? null"
+              linkScope="crew"
+              (open)="openPreview($event)"
+              (needMore)="onPreviewNeedMore($event)">
+              <div class="menu-link menu-link-split">
+                <button type="button" class="menu-link-main" [routerLink]="['/app/crew/chats']">
+                  <span class="menu-icon-wrap">
+                    <i class="fa-solid fa-comments menu-icon" aria-hidden="true"></i>
+                    <app-content-badge [count]="areaCounts.crewChats"></app-content-badge>
+                  </span>
+                  <span class="menu-label">Chats</span>
+                </button>
+                <button
+                  type="button"
+                  class="space-mute-btn"
+                  [class.active]="chatsMuted"
+                  (click)="openChatsMute($event)"
+                  [attr.aria-label]="chatsMuted ? 'Chats muted. Change mute' : 'Mute chats'">
+                  <i class="fa-solid" [class.fa-bell-slash]="chatsMuted" [class.fa-bell]="!chatsMuted" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="menu-chevron-btn" [routerLink]="['/app/crew/chats']" aria-label="Open chats">
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+              </div>
+            </app-crew-dashboard-preview>
+            <app-crew-dashboard-preview
+              [preview]="previews.gift"
+              [loading]="previewLoading.gift"
+              [crewId]="currentMembership.crewId ?? null"
+              (open)="openPreview($event)"
+              (needMore)="onPreviewNeedMore($event)">
+              <button type="button" class="menu-link" (click)="goToBattleQuarters()">
                 <span class="menu-icon-wrap">
-                  <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
-                  <app-content-badge [count]="areaCounts.crewProposals"></app-content-badge>
+                  <i class="fa-solid fa-shield-halved menu-icon" aria-hidden="true"></i>
+                  <app-content-badge [count]="areaCounts.crewGiftLog"></app-content-badge>
                 </span>
-                <span class="menu-label">Proposals</span>
+                <span class="menu-label">Battle Quarters</span>
                 <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
               </button>
+            </app-crew-dashboard-preview>
+            @if (libraryOfThingsEnabled) {
+              <app-crew-dashboard-preview
+                [preview]="previews.library"
+                [loading]="previewLoading.library"
+                [crewId]="currentMembership.crewId ?? null"
+                (open)="openPreview($event)"
+                (needMore)="onPreviewNeedMore($event)">
+                <button type="button" class="menu-link" (click)="goToLibraryOfThings()">
+                  <span class="menu-icon-wrap">
+                    <i class="fa-solid fa-boxes-stacked menu-icon" aria-hidden="true"></i>
+                    <app-content-badge [count]="areaCounts.crewLibrary"></app-content-badge>
+                  </span>
+                  <span class="menu-label">Library of Things</span>
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+              </app-crew-dashboard-preview>
+            }
+            <app-collapsible-section
+              class="admin-section"
+              title="Administrative"
+              variant="plain"
+              [(expanded)]="adminSectionExpanded">
+              <div class="admin-menu">
+                <button type="button" class="menu-link" (click)="goToProposals()">
+                  <span class="menu-icon-wrap">
+                    <i class="fa-solid fa-list-check menu-icon" aria-hidden="true"></i>
+                    <app-content-badge [count]="areaCounts.crewProposals"></app-content-badge>
+                  </span>
+                  <span class="menu-label">Proposals</span>
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="menu-link" (click)="goToCrewmates()">
+                  <span class="menu-icon-wrap">
+                    <i class="fa-solid fa-users menu-icon" aria-hidden="true"></i>
+                    <app-content-badge [count]="areaCounts.crewCrewmates"></app-content-badge>
+                  </span>
+                  <span class="menu-label">Crewmates</span>
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="menu-link" (click)="goToEditCrew()">
+                  <span class="menu-icon-wrap">
+                    <i class="fa-solid fa-gear menu-icon" aria-hidden="true"></i>
+                    <app-content-badge [count]="areaCounts.crewSettings"></app-content-badge>
+                  </span>
+                  <span class="menu-label">Crew Settings</span>
+                  <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+                </button>
+              </div>
+            </app-collapsible-section>
+          </nav>
+        </div>
+      }
+    }
 
-              <button type="button" class="menu-link" (click)="goToCrewmates()">
-                <span class="menu-icon-wrap">
-                  <i class="fa-solid fa-users menu-icon" aria-hidden="true"></i>
-                  <app-content-badge [count]="areaCounts.crewCrewmates"></app-content-badge>
-                </span>
-                <span class="menu-label">Crewmates</span>
-                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-              </button>
-
-              <button type="button" class="menu-link" (click)="goToEditCrew()">
-                <span class="menu-icon-wrap">
-                  <i class="fa-solid fa-gear menu-icon" aria-hidden="true"></i>
-                  <app-content-badge [count]="areaCounts.crewSettings"></app-content-badge>
-                </span>
-                <span class="menu-label">Crew Settings</span>
-                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-              </button>
-            </div>
-          </app-collapsible-section>
-
-        </nav>
-
-      </div>
-      </ng-container>
-
-    </ng-container>
-
-    <app-crew-find-panel
-      *ngIf="!loading && !membership?.hasCrew"
-      [hasCrew]="false"
-      [loadError]="loadError"
-      (retry)="retryMembership()"
-      (createCrew)="goToCreateCrew()"
-      (joinCrew)="goToJoinCrew()"
-      (invitations)="goToInvitations()"
-      (joinRequests)="goToJoinRequests()"
-      (crewDashboard)="goToCrewDashboard()"
-      (howToUse)="goToHowToUse()">
-    </app-crew-find-panel>
+    @if (!loading && !membership?.hasCrew) {
+      <app-crew-find-panel
+        [hasCrew]="false"
+        [loadError]="loadError"
+        (retry)="retryMembership()"
+        (createCrew)="goToCreateCrew()"
+        (joinCrew)="goToJoinCrew()"
+        (invitations)="goToInvitations()"
+        (joinRequests)="goToJoinRequests()"
+        (crewDashboard)="goToCrewDashboard()"
+        (howToUse)="goToHowToUse()">
+      </app-crew-find-panel>
+    }
 
     <app-confirm-dialog
       [visible]="showCycleThankYouPrompt"
@@ -234,47 +234,48 @@
       (dismissed)="onCycleThankYouDismiss()">
     </app-confirm-dialog>
 
-    <div
-      class="dialog-backdrop"
-      *ngIf="showCycleThankYouCompose"
-      (click)="onCycleComposeBackdrop($event)">
+    @if (showCycleThankYouCompose) {
       <div
-        class="dialog-card cycle-thankyou-compose"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cycle-thankyou-title"
-        (click)="$event.stopPropagation()">
-        <h2 id="cycle-thankyou-title" class="dialog-title">Share with your crew</h2>
-        <p class="dialog-message">
-          Type your message to the crew below and post when ready. This will be added as a comment on the Cycle conclusion message in the Giving log.
-        </p>
-        <textarea
-          class="cycle-thankyou-input"
-          rows="5"
-          [maxlength]="cycleThankYouMaxLength"
-          [(ngModel)]="cycleThankYouText"
-          [disabled]="postingCycleThankYou"
-          aria-label="Thank-you message">
-        </textarea>
-        <app-char-counter [current]="cycleThankYouText.length" [max]="cycleThankYouMaxLength"></app-char-counter>
-        <div class="dialog-actions has-cancel">
-          <button
-            type="button"
-            class="dialog-button cancel"
+        class="dialog-backdrop"
+        (click)="onCycleComposeBackdrop($event)">
+        <div
+          class="dialog-card cycle-thankyou-compose"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cycle-thankyou-title"
+          (click)="$event.stopPropagation()">
+          <h2 id="cycle-thankyou-title" class="dialog-title">Share with your crew</h2>
+          <p class="dialog-message">
+            Type your message to the crew below and post when ready. This will be added as a comment on the Cycle conclusion message in the Giving log.
+          </p>
+          <textarea
+            class="cycle-thankyou-input"
+            rows="5"
+            [maxlength]="cycleThankYouMaxLength"
+            [(ngModel)]="cycleThankYouText"
             [disabled]="postingCycleThankYou"
-            (click)="onCycleThankYouComposeCancel()">
-            Never mind
-          </button>
-          <button
-            type="button"
-            class="dialog-button"
-            [disabled]="postingCycleThankYou || !cycleThankYouText.trim() || cycleThankYouText.length > cycleThankYouMaxLength"
-            (click)="postCycleThankYou()">
-            {{ postingCycleThankYou ? 'Posting…' : 'Post' }}
-          </button>
+            aria-label="Thank-you message">
+          </textarea>
+          <app-char-counter [current]="cycleThankYouText.length" [max]="cycleThankYouMaxLength"></app-char-counter>
+          <div class="dialog-actions has-cancel">
+            <button
+              type="button"
+              class="dialog-button cancel"
+              [disabled]="postingCycleThankYou"
+              (click)="onCycleThankYouComposeCancel()">
+              Never mind
+            </button>
+            <button
+              type="button"
+              class="dialog-button"
+              [disabled]="postingCycleThankYou || !cycleThankYouText.trim() || cycleThankYouText.length > cycleThankYouMaxLength"
+              (click)="postCycleThankYou()">
+              {{ postingCycleThankYou ? 'Posting…' : 'Post' }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    }
 
   </div>
 

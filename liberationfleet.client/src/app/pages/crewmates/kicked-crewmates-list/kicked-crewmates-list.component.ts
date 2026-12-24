@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -8,11 +8,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { KickedCrewmateListItem } from '../../../models/crewmate.model';
 
 @Component({
-  selector: 'app-kicked-crewmates-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './kicked-crewmates-list.component.html',
-  styleUrl: './kicked-crewmates-list.component.css'
+    selector: 'app-kicked-crewmates-list',
+    imports: [PageLayoutComponent],
+    templateUrl: './kicked-crewmates-list.component.html',
+    styleUrl: './kicked-crewmates-list.component.css'
 })
 export class KickedCrewmatesListComponent implements OnInit {
   kickedCrewmates: KickedCrewmateListItem[] = [];

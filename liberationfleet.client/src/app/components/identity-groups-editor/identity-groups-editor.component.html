@@ -1,13 +1,19 @@
 <section class="identity-groups-section" role="group" [attr.aria-labelledby]="showHeading ? 'identity-groups-heading' : null">
-  <h2 id="identity-groups-heading" *ngIf="showHeading">Targeted minority groups</h2>
-  <p class="section-hint" *ngIf="hint">{{ hint }}</p>
+  @if (showHeading) {
+    <h2 id="identity-groups-heading">Targeted minority groups</h2>
+  }
+  @if (hint) {
+    <p class="section-hint">{{ hint }}</p>
+  }
   <div class="identity-groups-list">
-    <label class="checkbox-label" *ngFor="let opt of options">
-      <input
-        type="checkbox"
-        [checked]="isSelected(opt.key)"
-        (change)="onToggle(opt.key, $any($event.target).checked)">
-      {{ opt.label }}
-    </label>
-  </div>
-</section>
+    @for (opt of options; track opt) {
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          [checked]="isSelected(opt.key)"
+          (change)="onToggle(opt.key, $any($event.target).checked)">
+          {{ opt.label }}
+        </label>
+      }
+    </div>
+  </section>

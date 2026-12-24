@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../../components/page-layout/page-layout.component';
@@ -19,11 +19,10 @@ import { questValueExplanation } from '../library-task-copy';
 type SelectionMode = 'Open' | 'Claimed' | 'AwaitingConfirmation' | null;
 
 @Component({
-  selector: 'app-library-task-detail',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ConfirmDialogComponent],
-  templateUrl: './library-task-detail.component.html',
-  styleUrl: './library-task-detail.component.css'
+    selector: 'app-library-task-detail',
+    imports: [PageLayoutComponent, ConfirmDialogComponent],
+    templateUrl: './library-task-detail.component.html',
+    styleUrl: './library-task-detail.component.css'
 })
 export class LibraryTaskDetailComponent implements OnInit {
   backButton!: ActionBarButton;

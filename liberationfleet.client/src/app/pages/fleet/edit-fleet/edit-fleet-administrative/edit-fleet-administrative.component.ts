@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -14,11 +14,10 @@ import { buildUpdateFleetRequest } from '../../../../utils/update-fleet-request.
 import { applyFleetSaveResult, saveFleetUpdate } from '../edit-fleet-save.util';
 
 @Component({
-  selector: 'app-edit-fleet-administrative',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './edit-fleet-administrative.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+    selector: 'app-edit-fleet-administrative',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './edit-fleet-administrative.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditFleetAdministrativeComponent implements OnInit {
   form!: FormGroup;

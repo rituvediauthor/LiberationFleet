@@ -12,7 +12,7 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   ChatDashboardPreview,
   ChatDashboardPreviewItem,
@@ -43,11 +43,10 @@ import { PreviewCarouselController } from '../../utils/preview-carousel.controll
 import { questValueCardNote } from '../../pages/library/library-tasks/library-task-copy';
 
 @Component({
-  selector: 'app-crew-dashboard-preview',
-  standalone: true,
-  imports: [CommonModule, LibraryItemCardComponent, AuthorIdentityComponent, MonsterMeterComponent],
-  templateUrl: './crew-dashboard-preview.component.html',
-  styleUrls: ['./crew-dashboard-preview.component.css', '../../styles/monster-health.css']
+    selector: 'app-crew-dashboard-preview',
+    imports: [LibraryItemCardComponent, AuthorIdentityComponent, MonsterMeterComponent],
+    templateUrl: './crew-dashboard-preview.component.html',
+    styleUrls: ['./crew-dashboard-preview.component.css', '../../styles/monster-health.css']
 })
 export class CrewDashboardPreviewComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() preview: CrewDashboardPreview | null = null;

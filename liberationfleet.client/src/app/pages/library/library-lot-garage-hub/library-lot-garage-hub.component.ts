@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
@@ -27,17 +27,15 @@ import {
 type GarageSection = 'quests' | 'durable' | 'consumable' | 'services' | 'digital';
 
 @Component({
-  selector: 'app-library-lot-garage-hub',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-library-lot-garage-hub',
+    imports: [
     PageLayoutComponent,
     ContentBadgeComponent,
     CrewDashboardPreviewComponent,
     LibraryLotTabsComponent
-  ],
-  templateUrl: './library-lot-garage-hub.component.html',
-  styleUrl: '../library-hub/library-hub.component.css'
+],
+    templateUrl: './library-lot-garage-hub.component.html',
+    styleUrl: '../library-hub/library-hub.component.css'
 })
 export class LibraryLotGarageHubComponent implements OnInit, OnDestroy {
   backButton!: ActionBarButton;

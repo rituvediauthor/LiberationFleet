@@ -86,13 +86,14 @@ class StubHubLoadingComponent {
 }
 
 @Component({
-  selector: 'app-crew-dashboard-preview',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-crew-dashboard-preview',
+    imports: [],
+    template: `
     <ng-content></ng-content>
-    <button type="button" class="stub-preview" *ngIf="preview" (click)="open.emit(preview)"></button>
-  `
+    @if (preview) {
+      <button type="button" class="stub-preview" (click)="open.emit(preview)"></button>
+    }
+    `
 })
 class StubCrewDashboardPreviewComponent {
   @Input() preview: CrewDashboardPreview | null = null;
@@ -102,23 +103,21 @@ class StubCrewDashboardPreviewComponent {
 }
 
 @Component({
-  selector: 'app-crew-find-panel',
-  standalone: true,
-  template: `
-    <ng-container *ngIf="loadError; else welcome">
+    selector: 'app-crew-find-panel',
+    template: `
+    @if (loadError) {
       <p>Couldn't load your crew</p>
       <button type="button" class="menu-link" (click)="retry.emit()">Try again</button>
-    </ng-container>
-    <ng-template #welcome>
+    } @else {
       <button type="button" class="menu-link" (click)="createCrew.emit()">Create Crew</button>
       <button type="button" class="menu-link" (click)="joinCrew.emit()">Join Crew</button>
       <button type="button" class="menu-link" (click)="invitations.emit()">My Invitations</button>
       <button type="button" class="menu-link" (click)="joinRequests.emit()">My Join Requests</button>
       <button type="button" class="menu-link" [disabled]="true" (click)="crewDashboard.emit()">Crew Dashboard</button>
       <button type="button" class="menu-link" (click)="howToUse.emit()">How to use this app</button>
-    </ng-template>
-  `,
-  imports: [CommonModule]
+    }
+    `,
+    imports: []
 })
 class StubCrewFindPanelComponent {
   @Input() hasCrew = false;

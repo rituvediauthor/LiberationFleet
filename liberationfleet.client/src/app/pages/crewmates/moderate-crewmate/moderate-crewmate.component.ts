@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { KickReasonDialogComponent } from '../../../components/kick-reason-dialog/kick-reason-dialog.component';
@@ -9,15 +9,13 @@ import { CrewmateFriendshipState, CrewmateProfile } from '../../../models/crewma
 
 /** Safety and removal actions shown inline on another crewmate's detail page. */
 @Component({
-  selector: 'app-moderate-crewmate',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-moderate-crewmate',
+    imports: [
     KickReasonDialogComponent,
     ReportContentDialogComponent
-  ],
-  templateUrl: './moderate-crewmate.component.html',
-  styleUrl: './moderate-crewmate.component.css'
+],
+    templateUrl: './moderate-crewmate.component.html',
+    styleUrl: './moderate-crewmate.component.css'
 })
 export class ModerateCrewmateComponent {
   @Input({ required: true }) profile!: CrewmateProfile;

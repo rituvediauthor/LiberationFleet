@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { PendingAttachment } from '../../models/proposal.model';
 import { ProposalCryptoScope, ProposalCryptoService } from '../../services/crypto/proposal-crypto.service';
 import { ToastService } from '../toast/toast.component';
@@ -15,11 +15,10 @@ import { videoOverPickerLimitMessage } from '../../utils/video-platform.policy';
 import { pendingAttachmentsAllowSubmit } from '../../utils/pending-attachment.util';
 
 @Component({
-  selector: 'app-proposal-attachment-picker',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './proposal-attachment-picker.component.html',
-  styleUrl: './proposal-attachment-picker.component.css'
+    selector: 'app-proposal-attachment-picker',
+    imports: [],
+    templateUrl: './proposal-attachment-picker.component.html',
+    styleUrl: './proposal-attachment-picker.component.css'
 })
 export class ProposalAttachmentPickerComponent implements OnDestroy {
   @Input() attachments: PendingAttachment[] = [];

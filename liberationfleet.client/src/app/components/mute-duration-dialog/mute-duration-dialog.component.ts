@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 import { MUTE_DURATION_OPTIONS, MuteDuration } from '../../models/notification.model';
 
 @Component({
-  selector: 'app-mute-duration-dialog',
-  standalone: true,
-  imports: [CommonModule, AccessibleDialogDirective],
-  templateUrl: './mute-duration-dialog.component.html',
-  styleUrl: './mute-duration-dialog.component.css'
+    selector: 'app-mute-duration-dialog',
+    imports: [AccessibleDialogDirective],
+    templateUrl: './mute-duration-dialog.component.html',
+    styleUrl: './mute-duration-dialog.component.css'
 })
 export class MuteDurationDialogComponent {
   @Input() visible = false;

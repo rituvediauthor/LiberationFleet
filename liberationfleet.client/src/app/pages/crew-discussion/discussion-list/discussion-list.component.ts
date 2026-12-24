@@ -7,7 +7,7 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ContentBadgeComponent } from '../../../components/content-badge/content-badge.component';
@@ -47,10 +47,8 @@ import { AuthService } from '../../../services/auth.service';
 import { getUserIdFromToken } from '../../../utils/jwt.util';
 
 @Component({
-  selector: 'app-discussion-list',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-discussion-list',
+    imports: [
     PageLayoutComponent,
     AdultContentGateComponent,
     ContentBadgeComponent,
@@ -62,9 +60,9 @@ import { getUserIdFromToken } from '../../../utils/jwt.util';
     MuteDurationDialogComponent,
     OutsideMenuCloseDirective,
     ReportContentDialogComponent
-  ],
-  templateUrl: './discussion-list.component.html',
-  styleUrl: './discussion-list.component.css'
+],
+    templateUrl: './discussion-list.component.html',
+    styleUrl: './discussion-list.component.css'
 })
 export class DiscussionListComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;

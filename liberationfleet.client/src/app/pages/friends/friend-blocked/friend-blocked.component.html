@@ -1,19 +1,31 @@
 <app-page-layout [backButton]="backButton">
   <div class="blocked-page">
-    <p *ngIf="loading" class="state-text">Loading blocked users...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && blockedUsers.length === 0" class="state-text">No blocked users.</p>
+    @if (loading) {
+      <p class="state-text">Loading blocked users...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && blockedUsers.length === 0) {
+      <p class="state-text">No blocked users.</p>
+    }
 
-    <div class="blocked-list" *ngIf="!loading && blockedUsers.length > 0">
-      <div class="blocked-card" *ngFor="let user of blockedUsers">
-        <div class="blocked-main">
-          <p class="blocked-name">{{ user.username }}</p>
-          <p class="blocked-meta">
-            Blocked {{ user.blockedAt | date:'mediumDate' }}<span *ngIf="user.isAnonymous"> · from anonymous content, identity kept private</span>
-          </p>
+    @if (!loading && blockedUsers.length > 0) {
+      <div class="blocked-list">
+        @for (user of blockedUsers; track user) {
+          <div class="blocked-card">
+            <div class="blocked-main">
+              <p class="blocked-name">{{ user.username }}</p>
+              <p class="blocked-meta">
+                Blocked {{ user.blockedAt | date:'mediumDate' }}@if (user.isAnonymous) {
+                <span> · from anonymous content, identity kept private</span>
+              }
+            </p>
+          </div>
+          <button type="button" class="action-btn" [disabled]="actionLoading" (click)="unblock(user)">Unblock</button>
         </div>
-        <button type="button" class="action-btn" [disabled]="actionLoading" (click)="unblock(user)">Unblock</button>
-      </div>
+      }
     </div>
-  </div>
+  }
+</div>
 </app-page-layout>

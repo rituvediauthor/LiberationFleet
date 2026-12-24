@@ -20,11 +20,10 @@ import {
 } from '../../../utils/survival-threshold-month.util';
 
 @Component({
-  selector: 'app-active-reception',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './active-reception.component.html',
-  styleUrl: './active-reception.component.css'
+    selector: 'app-active-reception',
+    imports: [CommonModule, FormsModule, PageLayoutComponent],
+    templateUrl: './active-reception.component.html',
+    styleUrl: './active-reception.component.css'
 })
 export class ActiveReceptionComponent implements OnInit {
   profile: CrewmateProfile | null = null;

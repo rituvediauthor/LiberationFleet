@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -24,11 +24,10 @@ import { getUserIdFromToken } from '../../../utils/jwt.util';
 import { AccessibleDialogDirective } from '../../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-chat-voice',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, AdultContentGateComponent, AccessibleDialogDirective],
-  templateUrl: './chat-voice.component.html',
-  styleUrl: './chat-voice.component.css'
+    selector: 'app-chat-voice',
+    imports: [FormsModule, PageLayoutComponent, AdultContentGateComponent, AccessibleDialogDirective],
+    templateUrl: './chat-voice.component.html',
+    styleUrl: './chat-voice.component.css'
 })
 export class ChatVoiceComponent implements OnInit, OnDestroy {
   roomId = 0;

@@ -15,11 +15,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { HOW_TO_USE_TOPICS } from '../how-to-use/how-to-use-content';
 
 @Component({
-  selector: 'app-product-landing',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, BrandLogoComponent, ConfirmDialogComponent],
-  templateUrl: './product-landing.component.html',
-  styleUrl: './product-landing.component.css'
+    selector: 'app-product-landing',
+    imports: [CommonModule, PageLayoutComponent, BrandLogoComponent, ConfirmDialogComponent],
+    templateUrl: './product-landing.component.html',
+    styleUrl: './product-landing.component.css'
 })
 export class ProductLandingComponent implements OnInit {
   readonly topics = HOW_TO_USE_TOPICS;

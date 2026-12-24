@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-delete-account-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
-  templateUrl: './delete-account-dialog.component.html',
-  styleUrl: './delete-account-dialog.component.css'
+    selector: 'app-delete-account-dialog',
+    imports: [FormsModule, AccessibleDialogDirective],
+    templateUrl: './delete-account-dialog.component.html',
+    styleUrl: './delete-account-dialog.component.css'
 })
 export class DeleteAccountDialogComponent {
   @Input() visible = false;

@@ -1,16 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { LibraryAccessBlockReason, LibraryAccessResult, LibraryAccessService } from '../../../services/library-access.service';
 
 @Component({
-  selector: 'app-library-unlock',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './library-unlock.component.html',
-  styleUrl: './library-unlock.component.css'
+    selector: 'app-library-unlock',
+    imports: [PageLayoutComponent],
+    templateUrl: './library-unlock.component.html',
+    styleUrl: './library-unlock.component.css'
 })
 export class LibraryUnlockComponent implements OnInit {
   backButton!: ActionBarButton;

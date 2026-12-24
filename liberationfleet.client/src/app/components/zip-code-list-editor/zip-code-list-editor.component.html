@@ -1,6 +1,10 @@
 <div class="zip-editor">
-  <label class="zip-label" *ngIf="label">{{ label }}</label>
-  <p class="hint-text" *ngIf="hint">{{ hint }}</p>
+  @if (label) {
+    <label class="zip-label">{{ label }}</label>
+  }
+  @if (hint) {
+    <p class="hint-text">{{ hint }}</p>
+  }
 
   <div class="zip-add-row">
     <input
@@ -14,19 +18,25 @@
       (blur)="onDraftBlur()"
       [attr.aria-invalid]="!!draftError || showError"
       [attr.aria-describedby]="draftError || showError ? 'zip-list-error' : null" />
-    <button type="button" class="zip-add-btn lf-btn-secondary" (click)="addZip()">Add</button>
+      <button type="button" class="zip-add-btn lf-btn-secondary" (click)="addZip()">Add</button>
+    </div>
+
+    @if (zipCodes.length > 0) {
+      <ul class="zip-chip-list" aria-label="Selected postal codes">
+        @for (zip of zipCodes; track zip) {
+          <li class="zip-chip">
+            <span>{{ zip }}</span>
+            <button type="button" class="zip-remove" (click)="removeZip(zip)" [attr.aria-label]="'Remove ' + zip">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (draftError || showError) {
+      <p id="zip-list-error" class="error-text" role="alert">
+        {{ draftError || errorText }}
+      </p>
+    }
   </div>
-
-  <ul class="zip-chip-list" *ngIf="zipCodes.length > 0" aria-label="Selected postal codes">
-    <li class="zip-chip" *ngFor="let zip of zipCodes">
-      <span>{{ zip }}</span>
-      <button type="button" class="zip-remove" (click)="removeZip(zip)" [attr.aria-label]="'Remove ' + zip">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </li>
-  </ul>
-
-  <p id="zip-list-error" class="error-text" role="alert" *ngIf="draftError || showError">
-    {{ draftError || errorText }}
-  </p>
-</div>

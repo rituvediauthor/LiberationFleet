@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -19,19 +19,17 @@ import { pendingAttachmentsAllowSubmit } from '../../../utils/pending-attachment
 import { valuesEqual } from '../../../utils/save-button.util';
 
 @Component({
-  selector: 'app-edit-library-offering',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-edit-library-offering',
+    imports: [
     FormsModule,
     PageLayoutComponent,
     ConfirmDialogComponent,
     ProposalAttachmentPickerComponent,
     CountrySelectComponent,
     ZipCodeListEditorComponent
-  ],
-  templateUrl: './edit-library-offering.component.html',
-  styleUrl: './edit-library-offering.component.css'
+],
+    templateUrl: './edit-library-offering.component.html',
+    styleUrl: './edit-library-offering.component.css'
 })
 export class EditLibraryOfferingComponent implements OnInit {
   readonly stockTierNumbers = [1, 2, 3, 4, 5, 6];

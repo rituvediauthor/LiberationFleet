@@ -1,13 +1,12 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { PriorityScoreBreakdown } from '../../models/profile.model';
 
 @Component({
-  selector: 'app-priority-score-algorithms',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './priority-score-algorithms.component.html',
-  styleUrl: './priority-score-algorithms.component.css'
+    selector: 'app-priority-score-algorithms',
+    imports: [],
+    templateUrl: './priority-score-algorithms.component.html',
+    styleUrl: './priority-score-algorithms.component.css'
 })
 export class PriorityScoreAlgorithmsComponent {
   @Input() libraryOfThings: PriorityScoreBreakdown | null | undefined;

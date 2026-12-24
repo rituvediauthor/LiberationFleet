@@ -3,89 +3,90 @@
   [primaryButton]="primaryButton"
   [secondaryButton]="secondaryButton">
   <div class="crewmate-detail-page">
-    <p *ngIf="loading" class="state-text">Loading profile...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading profile...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <div class="profile-card" *ngIf="!loading && profile">
-      <app-crewmate-id-card
-        [username]="profile.username"
-        [avatarResourceId]="profile.avatarResourceId"
-        [crewId]="crewId"
-        [roles]="profile.roles"
-        [membershipStatus]="profile.membershipStatus"
-        [priorityScore]="profile.priorityScore"
-        [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
-        [inNeedOfAid]="profile.inNeedOfAid"
-        [isSurvivalThresholdRecipient]="profile.isSurvivalThresholdRecipient"
-        [votesInCrewProposals]="profile.votesInCrewProposals ?? true"
-        [crewName]="crewName"
-        [fleetName]="fleetName"
-        [monsterCount]="profile.monsterCount ?? 0"
-        [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
-        [captiveWealth]="profile.captiveWealth ?? 0"
-        [isPlaceholderMember]="profile.isPlaceholderMember"
-        [isHonoraryMember]="!!profile.isHonoraryMember"
-        [showHonoraryActions]="showHonoraryActions"
-        [honoraryActionDisabled]="honoraryActionDisabled"
-        [libraryOfThingsPriority]="profile.libraryOfThingsPriority"
-        [givingSeasonPriority]="profile.givingSeasonPriority"
-        [showModerationMenu]="!profile.isSelf && !profile.isPlaceholderMember"
-        [isBlocked]="profile.friendshipState === 'blocked'"
-        (reportUser)="moderation?.openReport()"
-        (blockUser)="moderation?.openBlock()"
-        (honoraryPromote)="onHonoraryPromote()"
-        (honoraryRevert)="onHonoraryRevert()">
-      </app-crewmate-id-card>
-
-      <nav class="settings-menu" aria-label="Crewmate details">
-        <button type="button" class="menu-link" (click)="goTo('crewmate-data')">
-          <i class="fa-solid fa-id-card menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Crewmate Data</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('active-reception')">
-          <i class="fa-solid fa-list-ol menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Active Reception</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('aid-history')">
-          <i class="fa-solid fa-clock-rotate-left menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Aid History</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('roles')">
-          <i class="fa-solid fa-user-tag menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Roles</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" class="menu-link" (click)="goTo('permissions')">
-          <i class="fa-solid fa-key menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Permissions</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-
-        <button
-          *ngIf="showRecovery"
-          type="button"
-          class="menu-link"
-          (click)="goTo('recovery')">
-          <i class="fa-solid fa-screwdriver-wrench menu-icon" aria-hidden="true"></i>
-          <span class="menu-label">Recovery</span>
-          <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-        </button>
-      </nav>
-
-      <app-moderate-crewmate
-        *ngIf="!profile.isSelf"
-        [profile]="profile"
-        [userId]="userId"
-        (friendshipStateChange)="onFriendshipStateChange($event)"
-        (profileReload)="reloadProfile()">
-      </app-moderate-crewmate>
-    </div>
+    @if (!loading && profile) {
+      <div class="profile-card">
+        <app-crewmate-id-card
+          [username]="profile.username"
+          [avatarResourceId]="profile.avatarResourceId"
+          [crewId]="crewId"
+          [roles]="profile.roles"
+          [membershipStatus]="profile.membershipStatus"
+          [priorityScore]="profile.priorityScore"
+          [libraryPriorityTier]="profile.libraryPriorityTier ?? null"
+          [inNeedOfAid]="profile.inNeedOfAid"
+          [isSurvivalThresholdRecipient]="profile.isSurvivalThresholdRecipient"
+          [votesInCrewProposals]="profile.votesInCrewProposals ?? true"
+          [crewName]="crewName"
+          [fleetName]="fleetName"
+          [monsterCount]="profile.monsterCount ?? 0"
+          [vanquishedMonsterCount]="profile.vanquishedMonsterCount ?? 0"
+          [captiveWealth]="profile.captiveWealth ?? 0"
+          [isPlaceholderMember]="profile.isPlaceholderMember"
+          [isHonoraryMember]="!!profile.isHonoraryMember"
+          [showHonoraryActions]="showHonoraryActions"
+          [honoraryActionDisabled]="honoraryActionDisabled"
+          [libraryOfThingsPriority]="profile.libraryOfThingsPriority"
+          [givingSeasonPriority]="profile.givingSeasonPriority"
+          [showModerationMenu]="!profile.isSelf && !profile.isPlaceholderMember"
+          [isBlocked]="profile.friendshipState === 'blocked'"
+          (reportUser)="moderation?.openReport()"
+          (blockUser)="moderation?.openBlock()"
+          (honoraryPromote)="onHonoraryPromote()"
+          (honoraryRevert)="onHonoraryRevert()">
+        </app-crewmate-id-card>
+        <nav class="settings-menu" aria-label="Crewmate details">
+          <button type="button" class="menu-link" (click)="goTo('crewmate-data')">
+            <i class="fa-solid fa-id-card menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Crewmate Data</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('active-reception')">
+            <i class="fa-solid fa-list-ol menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Active Reception</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('aid-history')">
+            <i class="fa-solid fa-clock-rotate-left menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Aid History</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('roles')">
+            <i class="fa-solid fa-user-tag menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Roles</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="menu-link" (click)="goTo('permissions')">
+            <i class="fa-solid fa-key menu-icon" aria-hidden="true"></i>
+            <span class="menu-label">Permissions</span>
+            <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+          </button>
+          @if (showRecovery) {
+            <button
+              type="button"
+              class="menu-link"
+              (click)="goTo('recovery')">
+              <i class="fa-solid fa-screwdriver-wrench menu-icon" aria-hidden="true"></i>
+              <span class="menu-label">Recovery</span>
+              <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+            </button>
+          }
+        </nav>
+        @if (!profile.isSelf) {
+          <app-moderate-crewmate
+            [profile]="profile"
+            [userId]="userId"
+            (friendshipStateChange)="onFriendshipStateChange($event)"
+            (profileReload)="reloadProfile()">
+          </app-moderate-crewmate>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

@@ -29,19 +29,18 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { EMERGENCY_LEVEL_HINT } from '../../../constants/emergency-level';
 
 @Component({
-  selector: 'app-create-placeholder',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    PageLayoutComponent,
-    PaymentPlatformEditorComponent,
-    IdentityGroupsEditorComponent,
-    CharCounterComponent
-  ],
-  templateUrl: './create-placeholder.component.html',
-  styleUrl: './create-placeholder.component.css'
+    selector: 'app-create-placeholder',
+    imports: [
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        PageLayoutComponent,
+        PaymentPlatformEditorComponent,
+        IdentityGroupsEditorComponent,
+        CharCounterComponent
+    ],
+    templateUrl: './create-placeholder.component.html',
+    styleUrl: './create-placeholder.component.css'
 })
 export class CreatePlaceholderComponent implements OnInit {
   form!: FormGroup;

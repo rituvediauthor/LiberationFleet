@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {
   CONTENT_REPORT_REASONS,
@@ -14,11 +14,10 @@ import { CharCounterComponent } from '../char-counter/char-counter.component';
 import { TextFieldLimits } from '../../utils/text-field-limits';
 
 @Component({
-  selector: 'app-report-content-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective, CharCounterComponent],
-  templateUrl: './report-content-dialog.component.html',
-  styleUrl: './report-content-dialog.component.css'
+    selector: 'app-report-content-dialog',
+    imports: [FormsModule, AccessibleDialogDirective, CharCounterComponent],
+    templateUrl: './report-content-dialog.component.html',
+    styleUrl: './report-content-dialog.component.css'
 })
 export class ReportContentDialogComponent {
   @Input() visible = false;

@@ -2,25 +2,34 @@
   <div class="rule-list-page">
     <p class="page-subtitle">Rules every crew in your fleet abides by</p>
 
-    <p *ngIf="loading" class="state-text">Loading rules...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && rules.length === 0" class="state-text">No rules yet.</p>
+    @if (loading) {
+      <p class="state-text">Loading rules...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && rules.length === 0) {
+      <p class="state-text">No rules yet.</p>
+    }
 
-    <div class="rule-list" *ngIf="!loading && rules.length > 0">
-      <button
-        type="button"
-        class="rule-card"
-        *ngFor="let rule of rules"
-        [lfNotificationTarget]="rule.id"
-        [lfNotificationPrefix]="notifyPrefix"
-        [lfHighlightId]="highlightId"
-        (click)="editRule(rule)">
-        <div class="rule-content">
-          <h2 class="rule-title">{{ rule.title || 'Untitled rule' }}</h2>
-          <p class="rule-preview">{{ rule.description }}</p>
-        </div>
-        <i class="fa-solid fa-angle-right rule-chevron" aria-hidden="true"></i>
-      </button>
-    </div>
+    @if (!loading && rules.length > 0) {
+      <div class="rule-list">
+        @for (rule of rules; track rule) {
+          <button
+            type="button"
+            class="rule-card"
+            [lfNotificationTarget]="rule.id"
+            [lfNotificationPrefix]="notifyPrefix"
+            [lfHighlightId]="highlightId"
+            (click)="editRule(rule)">
+            <div class="rule-content">
+              <h2 class="rule-title">{{ rule.title || 'Untitled rule' }}</h2>
+              <p class="rule-preview">{{ rule.description }}</p>
+            </div>
+            <i class="fa-solid fa-angle-right rule-chevron" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

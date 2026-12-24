@@ -13,11 +13,10 @@ import { buildUpdateCrewRequest } from '../../../utils/update-crew-request.util'
 import { applyCrewSaveResult, saveCrewUpdate } from '../edit-crew-save.util';
 
 @Component({
-  selector: 'app-edit-crew-library',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './edit-crew-library.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+    selector: 'app-edit-crew-library',
+    imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './edit-crew-library.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditCrewLibraryComponent implements OnInit {
   form!: FormGroup;

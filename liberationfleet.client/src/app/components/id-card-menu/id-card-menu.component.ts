@@ -1,13 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { OutsideMenuCloseDirective } from '../../directives/outside-menu-close.directive';
 
 /** Kebab beside an ID card picture offering Report and (when someone can be held responsible) Block user. */
 @Component({
-  selector: 'app-id-card-menu',
-  standalone: true,
-  imports: [CommonModule, OutsideMenuCloseDirective],
-  template: `
+    selector: 'app-id-card-menu',
+    imports: [OutsideMenuCloseDirective],
+    template: `
     <div class="menu-wrap" appOutsideMenuClose (appOutsideMenuClose)="open = false">
       <button
         type="button"
@@ -18,17 +17,20 @@ import { OutsideMenuCloseDirective } from '../../directives/outside-menu-close.d
         (click)="toggle($event)">
         <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
       </button>
-      <div
-        class="dropdown-menu"
-        role="menu"
-        *ngIf="open"
-        (click)="$event.stopPropagation()"
-        (keydown.escape)="open = false">
-        <button type="button" role="menuitem" (click)="choose('report')">Report</button>
-        <button type="button" role="menuitem" *ngIf="showBlock" (click)="choose('block')">Block user</button>
-      </div>
+      @if (open) {
+        <div
+          class="dropdown-menu"
+          role="menu"
+          (click)="$event.stopPropagation()"
+          (keydown.escape)="open = false">
+          <button type="button" role="menuitem" (click)="choose('report')">Report</button>
+          @if (showBlock) {
+            <button type="button" role="menuitem" (click)="choose('block')">Block user</button>
+          }
+        </div>
+      }
     </div>
-  `
+    `
 })
 export class IdCardMenuComponent {
   @Input() label = 'Options';

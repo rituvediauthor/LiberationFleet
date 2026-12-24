@@ -1,11 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
-  selector: 'app-forum-comment-like',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-forum-comment-like',
+    imports: [],
+    template: `
     <div class="comment-like-wrap">
       <button
         type="button"
@@ -19,19 +18,20 @@ import { CommonModule } from '@angular/common';
           class="fa-heart"
           [class.fa-solid]="liked"
           [class.fa-regular]="!liked"
-          aria-hidden="true"></i>
+        aria-hidden="true"></i>
         <span class="like-count">{{ likeCount }}</span>
       </button>
-      <button
-        *ngIf="likeCount > 0"
-        type="button"
-        class="view-likes-link"
-        (click)="onViewLikes($event)">
-        View
-      </button>
+      @if (likeCount > 0) {
+        <button
+          type="button"
+          class="view-likes-link"
+          (click)="onViewLikes($event)">
+          View
+        </button>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     :host {
       display: inline-flex;
       flex-shrink: 0;

@@ -7,39 +7,55 @@
       (ngModelChange)="onSearchChange()"
       [placeholder]="'Search ' + pageTitle.toLowerCase() + '...'"
       [attr.aria-label]="'Search ' + pageTitle" />
-    <button
-      type="button"
-      class="filter-btn"
-      [class.active]="showFilters"
-      (click)="toggleFilters()">
-      <i class="fa-solid fa-filter" aria-hidden="true"></i>
-      Filters
-    </button>
-  </div>
-
-  <div class="library-list-page">
-    <div class="filter-panel" *ngIf="showFilters">
-      <p class="filter-label">Categories</p>
-      <app-library-category-picker
-        [categories]="categories"
-        [selectedIds]="selectedCategoryIds"
-        (selectedIdsChange)="onCategoriesChange($event)"
-        searchPlaceholder="Filter by category...">
-      </app-library-category-picker>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="showFilters"
+        (click)="toggleFilters()">
+        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+        Filters
+      </button>
     </div>
 
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">
-      No offerings yet. Create one from the Library of Things hub.
-    </p>
+    <div class="library-list-page">
+      @if (showFilters) {
+        <div class="filter-panel">
+          <p class="filter-label">Categories</p>
+          <app-library-category-picker
+            [categories]="categories"
+            [selectedIds]="selectedCategoryIds"
+            (selectedIdsChange)="onCategoriesChange($event)"
+            searchPlaceholder="Filter by category...">
+          </app-library-category-picker>
+        </div>
+      }
 
-    <div class="item-cards" *ngIf="!loading && items.length > 0">
-      <div class="item-card-button" *ngFor="let item of items" (click)="openItem(item)">
-        <app-library-item-card [item]="item" [holderLabel]="holderLabel" [showFavorite]="true"></app-library-item-card>
-      </div>
-      <div *ngIf="hasMore" class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
-      <p *ngIf="loadingMore" class="state-text">Loading more...</p>
+      @if (loading) {
+        <p class="state-text">Loading...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
+      @if (!loading && !errorMessage && items.length === 0) {
+        <p class="state-text">
+          No offerings yet. Create one from the Library of Things hub.
+        </p>
+      }
+
+      @if (!loading && items.length > 0) {
+        <div class="item-cards">
+          @for (item of items; track item) {
+            <div class="item-card-button" (click)="openItem(item)">
+              <app-library-item-card [item]="item" [holderLabel]="holderLabel" [showFavorite]="true"></app-library-item-card>
+            </div>
+          }
+          @if (hasMore) {
+            <div class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
+          }
+          @if (loadingMore) {
+            <p class="state-text">Loading more...</p>
+          }
+        </div>
+      }
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>

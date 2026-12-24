@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -9,6 +9,7 @@ import { UserService } from '../../services/user.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../components/toast/toast.component';
 import { createAuthServiceMock, createUserServiceMock, createToastServiceMock, provideAppShellMocks, validSignUpPassword } from '../../testing/test-helpers';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('SignUpComponent', () => {
   let fixture: ComponentFixture<SignUpComponent>;
@@ -27,16 +28,18 @@ describe('SignUpComponent', () => {
     navigation = jasmine.createSpyObj<NavigationService>('NavigationService', ['back', 'createBackButton']);
 
     await TestBed.configureTestingModule({
-      imports: [SignUpComponent, HttpClientTestingModule],
-      providers: [
+    imports: [SignUpComponent],
+    providers: [
         provideRouter([]),
         ...provideAppShellMocks(),
         { provide: AuthService, useValue: authService },
         { provide: UserService, useValue: userService },
         { provide: ToastService, useValue: toastService },
-        { provide: NavigationService, useValue: navigation }
-      ]
-    }).compileComponents();
+        { provide: NavigationService, useValue: navigation },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+}).compileComponents();
 
     router = TestBed.inject(Router);
     httpMock = TestBed.inject(HttpTestingController);

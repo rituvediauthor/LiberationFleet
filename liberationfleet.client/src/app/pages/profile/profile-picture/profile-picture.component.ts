@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { firstValueFrom } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -18,11 +18,10 @@ import {
 } from '../../../utils/update-profile-request.util';
 
 @Component({
-  selector: 'app-profile-picture',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ProposalAttachmentPickerComponent],
-  templateUrl: './profile-picture.component.html',
-  styleUrls: ['../profile-panel.css']
+    selector: 'app-profile-picture',
+    imports: [PageLayoutComponent, ProposalAttachmentPickerComponent],
+    templateUrl: './profile-picture.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfilePictureComponent implements OnInit {
   profile: UserProfile | null = null;

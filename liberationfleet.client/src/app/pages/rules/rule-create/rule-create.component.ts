@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -14,11 +14,10 @@ import { TextFieldLimits } from '../../../utils/text-field-limits';
 import { CharCounterComponent } from '../../../components/char-counter/char-counter.component';
 
 @Component({
-  selector: 'app-rule-create',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
-  templateUrl: './rule-create.component.html',
-  styleUrl: './rule-create.component.css'
+    selector: 'app-rule-create',
+    imports: [ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
+    templateUrl: './rule-create.component.html',
+    styleUrl: './rule-create.component.css'
 })
 export class RuleCreateComponent implements OnInit {
   form!: FormGroup;

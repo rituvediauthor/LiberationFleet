@@ -1,16 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NavigationService } from '../../../services/navigation.service';
 import { getHowToTopic, HowToGuideTopic } from '../how-to-use-content';
 
 @Component({
-  selector: 'app-how-to-use-topic',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './how-to-use-topic.component.html',
-  styleUrl: './how-to-use-topic.component.css'
+    selector: 'app-how-to-use-topic',
+    imports: [PageLayoutComponent],
+    templateUrl: './how-to-use-topic.component.html',
+    styleUrl: './how-to-use-topic.component.css'
 })
 export class HowToUseTopicComponent implements OnInit {
   topic: HowToGuideTopic | null = null;

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -16,19 +16,17 @@ import { nonEmptyListValidator } from '../../../utils/list-validators.util';
 import { CharCounterComponent } from '../../../components/char-counter/char-counter.component';
 
 @Component({
-  selector: 'app-create-fleet',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-create-fleet',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     HubLoadingComponent,
     CharCounterComponent,
     CountrySelectComponent,
     ZipCodeListEditorComponent
-  ],
-  templateUrl: './create-fleet.component.html',
-  styleUrl: './create-fleet.component.css'
+],
+    templateUrl: './create-fleet.component.html',
+    styleUrl: './create-fleet.component.css'
 })
 export class CreateFleetComponent {
   form: FormGroup;

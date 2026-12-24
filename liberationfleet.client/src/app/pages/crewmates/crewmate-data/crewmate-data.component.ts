@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,17 +17,15 @@ import { formatIdentityGroupLabels } from '../../../utils/identity-groups.util';
 import { EMERGENCY_LEVEL_HINT } from '../../../constants/emergency-level';
 
 @Component({
-  selector: 'app-crewmate-data',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-crewmate-data',
+    imports: [
     FormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     CopyTextButtonComponent
-  ],
-  templateUrl: './crewmate-data.component.html',
-  styleUrl: './crewmate-data.component.css'
+],
+    templateUrl: './crewmate-data.component.html',
+    styleUrl: './crewmate-data.component.css'
 })
 export class CrewmateDataComponent implements OnInit {
   profile: CrewmateProfile | null = null;

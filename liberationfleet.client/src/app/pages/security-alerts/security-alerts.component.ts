@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -8,11 +8,10 @@ import { ToastService } from '../../components/toast/toast.component';
 import { SecurityAlertDto } from '../../models/security.model';
 
 @Component({
-  selector: 'app-security-alerts',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './security-alerts.component.html',
-  styleUrl: './security-alerts.component.css'
+    selector: 'app-security-alerts',
+    imports: [PageLayoutComponent],
+    templateUrl: './security-alerts.component.html',
+    styleUrl: './security-alerts.component.css'
 })
 export class SecurityAlertsComponent implements OnInit {
   alerts: SecurityAlertDto[] = [];

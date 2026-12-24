@@ -1,16 +1,15 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Subscription } from 'rxjs';
 import { EncryptedImageCacheService } from '../../services/encrypted-image-cache.service';
 import { CryptoSessionService } from '../../services/crypto/crypto-session.service';
 import { EncryptedContentType } from '../../models/crypto.model';
 
 @Component({
-  selector: 'app-user-avatar',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './user-avatar.component.html',
-  styleUrl: './user-avatar.component.css'
+    selector: 'app-user-avatar',
+    imports: [],
+    templateUrl: './user-avatar.component.html',
+    styleUrl: './user-avatar.component.css'
 })
 export class UserAvatarComponent implements OnInit, OnChanges, OnDestroy {
   /** When true, hide the picture and show the fallback glyph (anonymous content). */

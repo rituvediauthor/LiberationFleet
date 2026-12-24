@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
@@ -10,11 +10,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { PublicFleetRule } from '../../../models/fleet.model';
 
 @Component({
-  selector: 'app-accept-fleet-rules',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, ConfirmDialogComponent],
-  templateUrl: './accept-fleet-rules.component.html',
-  styleUrl: './accept-fleet-rules.component.css'
+    selector: 'app-accept-fleet-rules',
+    imports: [PageLayoutComponent, ConfirmDialogComponent],
+    templateUrl: './accept-fleet-rules.component.html',
+    styleUrl: './accept-fleet-rules.component.css'
 })
 export class AcceptFleetRulesComponent implements OnInit {
   fleetId = 0;

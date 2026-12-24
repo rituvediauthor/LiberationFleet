@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 
 @Component({
-  selector: 'app-settings-password-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AccessibleDialogDirective],
-  templateUrl: './settings-password-dialog.component.html',
-  styleUrl: './settings-password-dialog.component.css'
+    selector: 'app-settings-password-dialog',
+    imports: [FormsModule, AccessibleDialogDirective],
+    templateUrl: './settings-password-dialog.component.html',
+    styleUrl: './settings-password-dialog.component.css'
 })
 export class SettingsPasswordDialogComponent {
   @Input() visible = false;

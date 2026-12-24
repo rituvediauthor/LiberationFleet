@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApiBaseUrlInterceptor } from './api-base-url.interceptor';
 import { APP_ENVIRONMENT } from '../config/app-environment';
 
@@ -10,12 +10,14 @@ describe('ApiBaseUrlInterceptor', () => {
 
   function configure(apiBaseUrl: string) {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [
+    imports: [],
+    providers: [
         { provide: APP_ENVIRONMENT, useValue: { production: true, apiBaseUrl } },
-        { provide: HTTP_INTERCEPTORS, useClass: ApiBaseUrlInterceptor, multi: true }
-      ]
-    });
+        { provide: HTTP_INTERCEPTORS, useClass: ApiBaseUrlInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+});
 
     http = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);

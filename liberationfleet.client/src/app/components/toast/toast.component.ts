@@ -114,11 +114,10 @@ export class ToastService {
 }
 
 @Component({
-  selector: 'app-toast-container',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './toast.component.html',
-  styleUrl: './toast.component.css'
+    selector: 'app-toast-container',
+    imports: [CommonModule],
+    templateUrl: './toast.component.html',
+    styleUrl: './toast.component.css'
 })
 export class ToastContainerComponent implements OnInit, OnDestroy {
   /** Keeps fixed toasts inside the visual viewport when the mobile keyboard opens. */

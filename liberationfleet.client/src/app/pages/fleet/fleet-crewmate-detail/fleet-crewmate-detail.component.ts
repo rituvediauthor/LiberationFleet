@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -14,18 +14,16 @@ import { mapFriendshipState } from '../../../models/crewmate.model';
 import { CopyTextButtonComponent } from '../../../components/copy-text-button/copy-text-button.component';
 
 @Component({
-  selector: 'app-fleet-crewmate-detail',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-fleet-crewmate-detail',
+    imports: [
     PageLayoutComponent,
     ReportContentDialogComponent,
     CrewmateIdCardComponent,
     CollapsibleSectionComponent,
     CopyTextButtonComponent
-  ],
-  templateUrl: './fleet-crewmate-detail.component.html',
-  styleUrl: './fleet-crewmate-detail.component.css'
+],
+    templateUrl: './fleet-crewmate-detail.component.html',
+    styleUrl: './fleet-crewmate-detail.component.css'
 })
 export class FleetCrewmateDetailComponent implements OnInit {
   profile: FleetCrewmateProfile | null = null;

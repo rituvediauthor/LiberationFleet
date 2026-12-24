@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -40,11 +40,10 @@ function passwordChangeValidator(control: AbstractControl): ValidationErrors | n
 }
 
 @Component({
-  selector: 'app-profile-password',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './profile-password.component.html',
-  styleUrls: ['../profile-panel.css']
+    selector: 'app-profile-password',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './profile-password.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfilePasswordComponent implements OnInit {
   passwordForm!: FormGroup;

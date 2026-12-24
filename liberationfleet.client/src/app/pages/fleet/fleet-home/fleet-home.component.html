@@ -1,63 +1,72 @@
 <app-nav-layout activeTab="fleet">
   <div class="fleet-home">
-    <app-hub-loading *ngIf="loading" variant="fleet" label="Loading fleet..."></app-hub-loading>
-    <app-hub-loading
-      *ngIf="!loading && status?.hasFleet && !encryptionReady"
-      variant="fleet"
-      label="Unlocking encrypted content...">
-    </app-hub-loading>
+    @if (loading) {
+      <app-hub-loading variant="fleet" label="Loading fleet..."></app-hub-loading>
+    }
+    @if (!loading && status?.hasFleet && !encryptionReady) {
+      <app-hub-loading
+        variant="fleet"
+        label="Unlocking encrypted content...">
+      </app-hub-loading>
+    }
 
-    <ng-container *ngIf="!loading && status?.hasFleet && encryptionReady">
+    @if (!loading && status?.hasFleet && encryptionReady) {
       <div
         class="pull-refresh"
         [class.active]="pullDistance > 8 || refreshing"
         [style.height.px]="refreshing ? 36 : pullDistance"
         aria-hidden="true">
-        <span *ngIf="refreshing">Refreshing…</span>
-        <span *ngIf="!refreshing && pullDistance >= 56">Release to refresh</span>
-        <span *ngIf="!refreshing && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
+        @if (refreshing) {
+          <span>Refreshing…</span>
+        }
+        @if (!refreshing && pullDistance >= 56) {
+          <span>Release to refresh</span>
+        }
+        @if (!refreshing && pullDistance > 8 && pullDistance < 56) {
+          <span>Pull to refresh</span>
+        }
       </div>
       <div class="fleet-dashboard">
         <h1 class="sr-only">{{ status?.fleetName || 'Fleet' }}</h1>
-
         <div class="aid-widget-slot">
           <app-donation-campaign-widget
             variant="fleet"
             [enabled]="!!status?.hasFleet">
           </app-donation-campaign-widget>
-
-          <div
-            class="info-widget next-aid-widget"
-            *ngIf="showNextAidWidget"
-            [attr.aria-busy]="!nextAidLoaded">
-            <button
-              type="button"
-              class="info-widget-open"
-              [disabled]="!nextAidLoaded"
-              (click)="goToNextAidAction()"
-              aria-label="Open next aid action">
-              <span class="info-label">Next aid</span>
-              <ng-container *ngIf="nextAidLoaded; else nextAidSkeleton">
-                <p class="info-text">{{ nextAidHeadline }}</p>
-              </ng-container>
-              <ng-template #nextAidSkeleton>
-                <p class="info-text info-skeleton" aria-hidden="true">&nbsp;</p>
-                <p class="info-platform info-skeleton" aria-hidden="true">&nbsp;</p>
-              </ng-template>
-            </button>
-            <p class="info-platform info-platform-row" *ngIf="nextAidLoaded && nextAidPlatformLine">
-              <button type="button" class="info-platform-open" (click)="goToNextAidAction()">
-                {{ nextAidPlatformLine }}
+          @if (showNextAidWidget) {
+            <div
+              class="info-widget next-aid-widget"
+              [attr.aria-busy]="!nextAidLoaded">
+              <button
+                type="button"
+                class="info-widget-open"
+                [disabled]="!nextAidLoaded"
+                (click)="goToNextAidAction()"
+                aria-label="Open next aid action">
+                <span class="info-label">Next aid</span>
+                @if (nextAidLoaded) {
+                  <p class="info-text">{{ nextAidHeadline }}</p>
+                } @else {
+                  <p class="info-text info-skeleton" aria-hidden="true">&nbsp;</p>
+                  <p class="info-platform info-skeleton" aria-hidden="true">&nbsp;</p>
+                }
               </button>
-              <app-copy-text-button
-                *ngIf="nextAidHandle"
-                [value]="nextAidHandle"
-                label="payment handle">
-              </app-copy-text-button>
-            </p>
-          </div>
+              @if (nextAidLoaded && nextAidPlatformLine) {
+                <p class="info-platform info-platform-row">
+                  <button type="button" class="info-platform-open" (click)="goToNextAidAction()">
+                    {{ nextAidPlatformLine }}
+                  </button>
+                  @if (nextAidHandle) {
+                    <app-copy-text-button
+                      [value]="nextAidHandle"
+                      label="payment handle">
+                    </app-copy-text-button>
+                  }
+                </p>
+              }
+            </div>
+          }
         </div>
-
         <nav class="fleet-menu" aria-label="Fleet actions">
           <button type="button" class="menu-link" (click)="goToRules()">
             <span class="menu-icon-wrap">
@@ -67,7 +76,6 @@
             <span class="menu-label">Rules</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
-
           <app-crew-dashboard-preview
             [preview]="previews.forum"
             [loading]="previewLoading.forum"
@@ -103,7 +111,6 @@
               </button>
             </div>
           </app-crew-dashboard-preview>
-
           <app-crew-dashboard-preview
             [preview]="previews.chat"
             [loading]="previewLoading.chat"
@@ -132,7 +139,6 @@
               </button>
             </div>
           </app-crew-dashboard-preview>
-
           <app-crew-dashboard-preview
             [preview]="previews.gift"
             [loading]="previewLoading.gift"
@@ -148,23 +154,22 @@
               <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
             </button>
           </app-crew-dashboard-preview>
-
-          <app-crew-dashboard-preview
-            *ngIf="libraryOfThingsEnabled"
-            [preview]="previews.library"
-            [loading]="previewLoading.library"
-            [fleetId]="status?.fleetId ?? null"
-            (open)="openPreview($event)"
-            (needMore)="onPreviewNeedMore($event)">
-            <button type="button" class="menu-link" (click)="goToLibrary()">
-              <span class="menu-icon-wrap">
-                <i class="fa-solid fa-boxes-stacked menu-icon" aria-hidden="true"></i>
-              </span>
-              <span class="menu-label">Library of Things</span>
-              <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
-            </button>
-          </app-crew-dashboard-preview>
-
+          @if (libraryOfThingsEnabled) {
+            <app-crew-dashboard-preview
+              [preview]="previews.library"
+              [loading]="previewLoading.library"
+              [fleetId]="status?.fleetId ?? null"
+              (open)="openPreview($event)"
+              (needMore)="onPreviewNeedMore($event)">
+              <button type="button" class="menu-link" (click)="goToLibrary()">
+                <span class="menu-icon-wrap">
+                  <i class="fa-solid fa-boxes-stacked menu-icon" aria-hidden="true"></i>
+                </span>
+                <span class="menu-label">Library of Things</span>
+                <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
+              </button>
+            </app-crew-dashboard-preview>
+          }
           <app-collapsible-section
             class="admin-section"
             title="Administrative"
@@ -179,7 +184,6 @@
                 <span class="menu-label">Proposals</span>
                 <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
               </button>
-
               <button type="button" class="menu-link" (click)="goToCrews()">
                 <span class="menu-icon-wrap">
                   <i class="fa-solid fa-users menu-icon" aria-hidden="true"></i>
@@ -188,7 +192,6 @@
                 <span class="menu-label">Crews</span>
                 <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
               </button>
-
               <button type="button" class="menu-link" (click)="goToEditFleet()">
                 <span class="menu-icon-wrap">
                   <i class="fa-solid fa-gear menu-icon" aria-hidden="true"></i>
@@ -201,10 +204,10 @@
           </app-collapsible-section>
         </nav>
       </div>
-    </ng-container>
+    }
 
-    <ng-container *ngIf="!loading && !status?.hasFleet">
-      <ng-container *ngIf="loadError">
+    @if (!loading && !status?.hasFleet) {
+      @if (loadError) {
         <div class="hero">
           <h1>Couldn't load your fleet</h1>
           <p class="subtitle">We couldn't confirm your fleet membership. Try again before creating or joining another fleet.</p>
@@ -216,8 +219,8 @@
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
         </nav>
-      </ng-container>
-      <ng-container *ngIf="!loadError">
+      }
+      @if (!loadError) {
         <div class="hero">
           <h1>Welcome to your Fleet</h1>
           <p class="subtitle">
@@ -231,27 +234,24 @@
             <span class="menu-label">Create Fleet</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
-
           <button type="button" class="menu-link" (click)="goToJoinFleet()">
             <i class="fa-solid fa-user-plus menu-icon" aria-hidden="true"></i>
             <span class="menu-label">Join Fleet</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
-
           <button type="button" class="menu-link" (click)="goToInvitations()">
             <i class="fa-solid fa-envelope-open-text menu-icon" aria-hidden="true"></i>
             <span class="menu-label">My Invitations</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
-
           <button type="button" class="menu-link" (click)="goToJoinRequests()">
             <i class="fa-solid fa-inbox menu-icon" aria-hidden="true"></i>
             <span class="menu-label">Our Join Requests</span>
             <i class="fa-solid fa-angle-right menu-chevron" aria-hidden="true"></i>
           </button>
         </nav>
-      </ng-container>
-    </ng-container>
+      }
+    }
   </div>
   <app-mute-duration-dialog
     [visible]="muteTarget !== null"

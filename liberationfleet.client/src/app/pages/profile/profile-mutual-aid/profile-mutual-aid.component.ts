@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NavigationService } from '../../../services/navigation.service';
@@ -25,17 +25,15 @@ import {
 } from '../../../utils/update-profile-request.util';
 
 @Component({
-  selector: 'app-profile-mutual-aid',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-profile-mutual-aid',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     IdentityGroupsEditorComponent
-  ],
-  templateUrl: './profile-mutual-aid.component.html',
-  styleUrls: ['../profile-panel.css']
+],
+    templateUrl: './profile-mutual-aid.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfileMutualAidComponent implements OnInit {
   readonly emergencyLevelHint = EMERGENCY_LEVEL_HINT;

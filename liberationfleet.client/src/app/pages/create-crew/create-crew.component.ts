@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, of } from 'rxjs';
@@ -19,10 +19,8 @@ import { CharCounterComponent } from '../../components/char-counter/char-counter
 import { nonEmptyListValidator } from '../../utils/list-validators.util';
 
 @Component({
-  selector: 'app-create-crew',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-create-crew',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     HubLoadingComponent,
@@ -30,9 +28,9 @@ import { nonEmptyListValidator } from '../../utils/list-validators.util';
     CountrySelectComponent,
     ZipCodeListEditorComponent,
     ConfirmDialogComponent
-  ],
-  templateUrl: './create-crew.component.html',
-  styleUrl: './create-crew.component.css'
+],
+    templateUrl: './create-crew.component.html',
+    styleUrl: './create-crew.component.css'
 })
 export class CreateCrewComponent implements OnInit, OnDestroy {
   form: FormGroup;

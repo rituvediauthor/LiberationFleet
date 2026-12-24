@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,11 +8,10 @@ import { PageLayoutComponent, ActionBarButton } from '../../components/page-layo
 import { NavigationService } from '../../services/navigation.service';
 
 @Component({
-  selector: 'app-legal-document',
-  standalone: true,
-  imports: [CommonModule, RouterLink, PageLayoutComponent],
-  templateUrl: './legal-document.component.html',
-  styleUrl: './legal-document.component.css'
+    selector: 'app-legal-document',
+    imports: [RouterLink, PageLayoutComponent],
+    templateUrl: './legal-document.component.html',
+    styleUrl: './legal-document.component.css'
 })
 export class LegalDocumentComponent implements OnInit {
   title = 'Legal';

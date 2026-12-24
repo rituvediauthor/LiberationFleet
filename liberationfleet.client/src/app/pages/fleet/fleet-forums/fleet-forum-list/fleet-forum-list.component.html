@@ -6,244 +6,293 @@
       [class.active]="pullDistance > 8 || refreshing"
       [style.height.px]="refreshing ? 36 : pullDistance"
       aria-live="polite">
-      <span *ngIf="refreshing">Refreshing…</span>
-      <span *ngIf="!refreshing && pullDistance >= 56">Release to refresh</span>
-      <span *ngIf="!refreshing && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
+      @if (refreshing) {
+        <span>Refreshing…</span>
+      }
+      @if (!refreshing && pullDistance >= 56) {
+        <span>Release to refresh</span>
+      }
+      @if (!refreshing && pullDistance > 8 && pullDistance < 56) {
+        <span>Pull to refresh</span>
+      }
     </div>
 
     <app-upcoming-events-widget scope="fleet" [spaceId]="fleetId" (open)="openEvent($event)"></app-upcoming-events-widget>
 
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">No posts yet.</p>
-    <p *ngIf="!loading && !errorMessage && items.length > 0 && visibleItems.length === 0 && hiddenItemsList.length > 0" class="state-text">
-      All posts are hidden.
-    </p>
-    <p *ngIf="!loading && !errorMessage && items.length > 0 && visibleItems.length === 0 && hiddenItemsList.length === 0" class="state-text">
-      No posts match your content settings.
-    </p>
+    @if (loading) {
+      <p class="state-text">Loading...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && items.length === 0) {
+      <p class="state-text">No posts yet.</p>
+    }
+    @if (!loading && !errorMessage && items.length > 0 && visibleItems.length === 0 && hiddenItemsList.length > 0) {
+      <p class="state-text">
+        All posts are hidden.
+      </p>
+    }
+    @if (!loading && !errorMessage && items.length > 0 && visibleItems.length === 0 && hiddenItemsList.length === 0) {
+      <p class="state-text">
+        No posts match your content settings.
+      </p>
+    }
 
-    <div class="post-cards" *ngIf="!loading && visibleItems.length > 0">
-      <article class="post-card" *ngFor="let item of visibleItems">
-        <div class="post-header">
-          <div class="post-open-main">
-            <p class="card-meta">
-              <app-author-identity
-                [userId]="item.authorUserId"
-                [username]="item.authorUsername"
-                [avatarResourceId]="item.authorAvatarResourceId"
-                [fleetId]="fleetId || null"
-                linkScope="fleet"
-                size="sm">
-              </app-author-identity>
-              <span class="dot">·</span>
-              <span>{{ formatActivity(item.lastActivityAt) }}</span>
-              <span *ngIf="item.isAdultContent" class="adult-badge">18+</span>
-              <span *ngIf="isItemMuted(item.id)" class="muted-badge">Muted</span>
-            </p>
-            <button type="button" class="post-open" (click)="openPost(item)">
-              <span class="entry-badge-anchor">
-                <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
-              </span>
-              <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
-              <span *ngIf="item.eventStartsAt" class="card-event">
-                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                Event · {{ eventStartLabel(item.eventStartsAt) }}
-              </span>
-            </button>
-          </div>
-
-          <div class="post-actions">
-            <button
-              type="button"
-              class="kebab-btn"
-              aria-label="Post options"
-              [attr.aria-expanded]="openMenuItemId === item.id"
-              aria-haspopup="menu"
-              (click)="toggleMenu(item.id, $event)">
-              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-            </button>
-
-            <div
-              class="post-menu"
-              role="menu"
-              *ngIf="openMenuItemId === item.id"
-              (click)="$event.stopPropagation()"
-              (keydown.escape)="closeMenus()">
-              <button type="button" role="menuitem" (click)="toggleMute(item, $event)">
-                Mute
+    @if (!loading && visibleItems.length > 0) {
+      <div class="post-cards">
+        @for (item of visibleItems; track item) {
+          <article class="post-card">
+            <div class="post-header">
+              <div class="post-open-main">
+                <p class="card-meta">
+                  <app-author-identity
+                    [userId]="item.authorUserId"
+                    [username]="item.authorUsername"
+                    [avatarResourceId]="item.authorAvatarResourceId"
+                    [fleetId]="fleetId || null"
+                    linkScope="fleet"
+                    size="sm">
+                  </app-author-identity>
+                  <span class="dot">·</span>
+                  <span>{{ formatActivity(item.lastActivityAt) }}</span>
+                  @if (item.isAdultContent) {
+                    <span class="adult-badge">18+</span>
+                  }
+                  @if (isItemMuted(item.id)) {
+                    <span class="muted-badge">Muted</span>
+                  }
+                </p>
+                <button type="button" class="post-open" (click)="openPost(item)">
+                  <span class="entry-badge-anchor">
+                    <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
+                  </span>
+                  <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
+                  @if (item.eventStartsAt) {
+                    <span class="card-event">
+                      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                      Event · {{ eventStartLabel(item.eventStartsAt) }}
+                    </span>
+                  }
+                </button>
+              </div>
+              <div class="post-actions">
+                <button
+                  type="button"
+                  class="kebab-btn"
+                  aria-label="Post options"
+                  [attr.aria-expanded]="openMenuItemId === item.id"
+                  aria-haspopup="menu"
+                  (click)="toggleMenu(item.id, $event)">
+                  <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                </button>
+                @if (openMenuItemId === item.id) {
+                  <div
+                    class="post-menu"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                    (keydown.escape)="closeMenus()">
+                    <button type="button" role="menuitem" (click)="toggleMute(item, $event)">
+                      Mute
+                    </button>
+                    <button type="button" role="menuitem" (click)="hideItem(item, $event)">Hide</button>
+                    @if (!isOwnItem(item)) {
+                      <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
+                      <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+            @if (previewImages(item).length > 0 || item.hasVideoAttachment) {
+              <div
+                class="card-slideshow"
+                [class.adult-thumb-blur]="shouldBlurThumbnail(item)"
+                (click)="$event.stopPropagation()">
+                @if (item.hasVideoAttachment) {
+                  <button
+                    type="button"
+                    class="video-card-open"
+                    [attr.aria-label]="'Open video post: ' + (item.title || 'Untitled post')"
+                    (click)="openPost(item)">
+                    @if (previewImages(item)[0]; as poster) {
+                      <img
+                        class="video-card-poster"
+                        [src]="poster"
+                        alt="">
+                    }
+                    @if (!previewImages(item)[0]) {
+                      <span class="video-card-fallback" aria-hidden="true"></span>
+                    }
+                    <span class="video-play-badge" aria-hidden="true">
+                      <i class="fa-solid fa-play"></i>
+                    </span>
+                  </button>
+                }
+                @if (!item.hasVideoAttachment) {
+                  <app-library-image-carousel
+                    variant="card"
+                    [images]="previewImages(item)"
+                    [title]="item.title || 'Post'">
+                  </app-library-image-carousel>
+                }
+              </div>
+            }
+            @if (previewBody(item)) {
+              <button type="button" class="post-open post-open-body" (click)="openPost(item)">
+                <p class="card-preview">{{ previewBody(item) }}</p>
               </button>
-              <button type="button" role="menuitem" (click)="hideItem(item, $event)">Hide</button>
-              <ng-container *ngIf="!isOwnItem(item)">
-                <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
-                <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
-              </ng-container>
+            }
+            <div class="post-engagement-wrap" (click)="$event.stopPropagation()">
+              <app-forum-engagement-bar
+                [likeCount]="item.likeCount ?? 0"
+                [liked]="!!item.likedByCurrentUser"
+                [commentCount]="item.commentCount ?? 0"
+                [likeBusy]="likingPostId === item.id"
+                (likeClick)="togglePostLike(item)"
+                (commentClick)="openPost(item)"
+                (viewLikesClick)="openPostLikers(item)">
+              </app-forum-engagement-bar>
             </div>
-          </div>
-        </div>
+          </article>
+        }
+      </div>
+    }
 
-        <div
-          class="card-slideshow"
-          *ngIf="previewImages(item).length > 0 || item.hasVideoAttachment"
-          [class.adult-thumb-blur]="shouldBlurThumbnail(item)"
-          (click)="$event.stopPropagation()">
-          <button
-            type="button"
-            class="video-card-open"
-            *ngIf="item.hasVideoAttachment"
-            [attr.aria-label]="'Open video post: ' + (item.title || 'Untitled post')"
-            (click)="openPost(item)">
-            <img
-              *ngIf="previewImages(item)[0] as poster"
-              class="video-card-poster"
-              [src]="poster"
-              alt="">
-            <span class="video-card-fallback" *ngIf="!previewImages(item)[0]" aria-hidden="true"></span>
-            <span class="video-play-badge" aria-hidden="true">
-              <i class="fa-solid fa-play"></i>
-            </span>
-          </button>
-          <app-library-image-carousel
-            *ngIf="!item.hasVideoAttachment"
-            variant="card"
-            [images]="previewImages(item)"
-            [title]="item.title || 'Post'">
-          </app-library-image-carousel>
-        </div>
+    @if (hasMore) {
+      <div class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
+    }
+    @if (loadingMore) {
+      <p class="state-text load-more-text">Loading more…</p>
+    }
 
-        <button type="button" class="post-open post-open-body" (click)="openPost(item)" *ngIf="previewBody(item)">
-          <p class="card-preview">{{ previewBody(item) }}</p>
-        </button>
+    @if (!loading && hiddenItemsList.length > 0) {
+      <button
+        type="button"
+        class="hidden-toggle-btn"
+        (click)="toggleShowHidden()">
+        {{ showHiddenExpanded ? 'Hide' : 'Show Hidden' }}
+      </button>
+    }
 
-        <div class="post-engagement-wrap" (click)="$event.stopPropagation()">
-          <app-forum-engagement-bar
-            [likeCount]="item.likeCount ?? 0"
-            [liked]="!!item.likedByCurrentUser"
-            [commentCount]="item.commentCount ?? 0"
-            [likeBusy]="likingPostId === item.id"
-            (likeClick)="togglePostLike(item)"
-            (commentClick)="openPost(item)"
-            (viewLikesClick)="openPostLikers(item)">
-          </app-forum-engagement-bar>
-        </div>
-      </article>
-    </div>
-
-    <div *ngIf="hasMore" class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
-    <p *ngIf="loadingMore" class="state-text load-more-text">Loading more…</p>
-
-    <button
-      type="button"
-      class="hidden-toggle-btn"
-      *ngIf="!loading && hiddenItemsList.length > 0"
-      (click)="toggleShowHidden()">
-      {{ showHiddenExpanded ? 'Hide' : 'Show Hidden' }}
-    </button>
-
-    <div class="post-cards hidden-list" *ngIf="!loading && showHiddenExpanded && hiddenItemsList.length > 0">
-      <article class="post-card hidden-card" *ngFor="let item of hiddenItemsList">
-        <div class="post-header">
-          <div class="post-open-main">
-            <p class="card-meta">
-              <app-author-identity
-                [userId]="item.authorUserId"
-                [username]="item.authorUsername"
-                [avatarResourceId]="item.authorAvatarResourceId"
-                [fleetId]="fleetId || null"
-                linkScope="fleet"
-                size="sm">
-              </app-author-identity>
-              <span class="dot">·</span>
-              <span>{{ formatActivity(item.lastActivityAt) }}</span>
-              <span class="muted-badge">Hidden</span>
-              <span *ngIf="item.isAdultContent" class="adult-badge">18+</span>
-              <span *ngIf="isItemMuted(item.id)" class="muted-badge">Muted</span>
-            </p>
-            <button type="button" class="post-open" (click)="openPost(item)">
-              <span class="entry-badge-anchor">
-                <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
-              </span>
-              <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
-              <span *ngIf="item.eventStartsAt" class="card-event">
-                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                Event · {{ eventStartLabel(item.eventStartsAt) }}
-              </span>
-            </button>
-          </div>
-
-          <div class="post-actions">
-            <button
-              type="button"
-              class="kebab-btn"
-              aria-label="Hidden post options"
-              [attr.aria-expanded]="openMenuItemId === item.id"
-              aria-haspopup="menu"
-              (click)="toggleMenu(item.id, $event)">
-              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-            </button>
-
-            <div
-              class="post-menu"
-              role="menu"
-              *ngIf="openMenuItemId === item.id"
-              (click)="$event.stopPropagation()"
-              (keydown.escape)="closeMenus()">
-              <button type="button" role="menuitem" (click)="editItem(item, $event)">Edit</button>
-              <button type="button" role="menuitem" (click)="unhideItem(item, $event)">Unhide</button>
-              <ng-container *ngIf="!isOwnItem(item)">
-                <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
-                <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
-              </ng-container>
+    @if (!loading && showHiddenExpanded && hiddenItemsList.length > 0) {
+      <div class="post-cards hidden-list">
+        @for (item of hiddenItemsList; track item) {
+          <article class="post-card hidden-card">
+            <div class="post-header">
+              <div class="post-open-main">
+                <p class="card-meta">
+                  <app-author-identity
+                    [userId]="item.authorUserId"
+                    [username]="item.authorUsername"
+                    [avatarResourceId]="item.authorAvatarResourceId"
+                    [fleetId]="fleetId || null"
+                    linkScope="fleet"
+                    size="sm">
+                  </app-author-identity>
+                  <span class="dot">·</span>
+                  <span>{{ formatActivity(item.lastActivityAt) }}</span>
+                  <span class="muted-badge">Hidden</span>
+                  @if (item.isAdultContent) {
+                    <span class="adult-badge">18+</span>
+                  }
+                  @if (isItemMuted(item.id)) {
+                    <span class="muted-badge">Muted</span>
+                  }
+                </p>
+                <button type="button" class="post-open" (click)="openPost(item)">
+                  <span class="entry-badge-anchor">
+                    <app-content-badge [count]="forumBadgeCount(item.id)"></app-content-badge>
+                  </span>
+                  <h2 class="card-title">{{ item.title || 'Untitled post' }}</h2>
+                  @if (item.eventStartsAt) {
+                    <span class="card-event">
+                      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                      Event · {{ eventStartLabel(item.eventStartsAt) }}
+                    </span>
+                  }
+                </button>
+              </div>
+              <div class="post-actions">
+                <button
+                  type="button"
+                  class="kebab-btn"
+                  aria-label="Hidden post options"
+                  [attr.aria-expanded]="openMenuItemId === item.id"
+                  aria-haspopup="menu"
+                  (click)="toggleMenu(item.id, $event)">
+                  <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                </button>
+                @if (openMenuItemId === item.id) {
+                  <div
+                    class="post-menu"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                    (keydown.escape)="closeMenus()">
+                    <button type="button" role="menuitem" (click)="editItem(item, $event)">Edit</button>
+                    <button type="button" role="menuitem" (click)="unhideItem(item, $event)">Unhide</button>
+                    @if (!isOwnItem(item)) {
+                      <button type="button" role="menuitem" (click)="openReport(item, $event)">Report</button>
+                      <button type="button" role="menuitem" (click)="openReport(item, $event, 'block')">Block user</button>
+                    }
+                  </div>
+                }
+              </div>
             </div>
-          </div>
-        </div>
-
-        <div
-          class="card-slideshow"
-          *ngIf="previewImages(item).length > 0 || item.hasVideoAttachment"
-          [class.adult-thumb-blur]="shouldBlurThumbnail(item)"
-          (click)="$event.stopPropagation()">
-          <button
-            type="button"
-            class="video-card-open"
-            *ngIf="item.hasVideoAttachment"
-            [attr.aria-label]="'Open video post: ' + (item.title || 'Untitled post')"
-            (click)="openPost(item)">
-            <img
-              *ngIf="previewImages(item)[0] as poster"
-              class="video-card-poster"
-              [src]="poster"
-              alt="">
-            <span class="video-card-fallback" *ngIf="!previewImages(item)[0]" aria-hidden="true"></span>
-            <span class="video-play-badge" aria-hidden="true">
-              <i class="fa-solid fa-play"></i>
-            </span>
-          </button>
-          <app-library-image-carousel
-            *ngIf="!item.hasVideoAttachment"
-            variant="card"
-            [images]="previewImages(item)"
-            [title]="item.title || 'Post'">
-          </app-library-image-carousel>
-        </div>
-
-        <button type="button" class="post-open post-open-body" (click)="openPost(item)" *ngIf="previewBody(item)">
-          <p class="card-preview">{{ previewBody(item) }}</p>
-        </button>
-
-        <div class="post-engagement-wrap" (click)="$event.stopPropagation()">
-          <app-forum-engagement-bar
-            [likeCount]="item.likeCount ?? 0"
-            [liked]="!!item.likedByCurrentUser"
-            [commentCount]="item.commentCount ?? 0"
-            [likeBusy]="likingPostId === item.id"
-            (likeClick)="togglePostLike(item)"
-            (commentClick)="openPost(item)"
-            (viewLikesClick)="openPostLikers(item)">
-          </app-forum-engagement-bar>
-        </div>
-      </article>
-    </div>
+            @if (previewImages(item).length > 0 || item.hasVideoAttachment) {
+              <div
+                class="card-slideshow"
+                [class.adult-thumb-blur]="shouldBlurThumbnail(item)"
+                (click)="$event.stopPropagation()">
+                @if (item.hasVideoAttachment) {
+                  <button
+                    type="button"
+                    class="video-card-open"
+                    [attr.aria-label]="'Open video post: ' + (item.title || 'Untitled post')"
+                    (click)="openPost(item)">
+                    @if (previewImages(item)[0]; as poster) {
+                      <img
+                        class="video-card-poster"
+                        [src]="poster"
+                        alt="">
+                    }
+                    @if (!previewImages(item)[0]) {
+                      <span class="video-card-fallback" aria-hidden="true"></span>
+                    }
+                    <span class="video-play-badge" aria-hidden="true">
+                      <i class="fa-solid fa-play"></i>
+                    </span>
+                  </button>
+                }
+                @if (!item.hasVideoAttachment) {
+                  <app-library-image-carousel
+                    variant="card"
+                    [images]="previewImages(item)"
+                    [title]="item.title || 'Post'">
+                  </app-library-image-carousel>
+                }
+              </div>
+            }
+            @if (previewBody(item)) {
+              <button type="button" class="post-open post-open-body" (click)="openPost(item)">
+                <p class="card-preview">{{ previewBody(item) }}</p>
+              </button>
+            }
+            <div class="post-engagement-wrap" (click)="$event.stopPropagation()">
+              <app-forum-engagement-bar
+                [likeCount]="item.likeCount ?? 0"
+                [liked]="!!item.likedByCurrentUser"
+                [commentCount]="item.commentCount ?? 0"
+                [likeBusy]="likingPostId === item.id"
+                (likeClick)="togglePostLike(item)"
+                (commentClick)="openPost(item)"
+                (viewLikesClick)="openPostLikers(item)">
+              </app-forum-engagement-bar>
+            </div>
+          </article>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>
 

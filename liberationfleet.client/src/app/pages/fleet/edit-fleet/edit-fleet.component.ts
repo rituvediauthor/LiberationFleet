@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -14,16 +14,14 @@ import { NotificationContentService } from '../../../services/notification-conte
 import { Fleet } from '../../../models/fleet.model';
 
 @Component({
-  selector: 'app-edit-fleet',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-edit-fleet',
+    imports: [
     PageLayoutComponent,
     ConfirmDialogComponent,
     EntityIdCardComponent
-  ],
-  templateUrl: './edit-fleet.component.html',
-  styleUrl: './edit-fleet.component.css'
+],
+    templateUrl: './edit-fleet.component.html',
+    styleUrl: './edit-fleet.component.css'
 })
 export class EditFleetComponent implements OnInit {
   fleet: Fleet | null = null;

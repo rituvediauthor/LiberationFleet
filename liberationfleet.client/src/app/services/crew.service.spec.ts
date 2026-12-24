@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CrewService } from './crew.service';
 import { AUTH_TOKEN_STORAGE_KEY, CREW_MEMBERSHIP_CACHE_STORAGE_KEY } from './storage/storage-keys';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 function testJwt(userId: number): string {
   const header = btoa(JSON.stringify({ alg: 'none', typ: 'JWT' }));
@@ -18,9 +19,9 @@ describe('CrewService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CrewService]
-    });
+    imports: [],
+    providers: [CrewService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
 
     service = TestBed.inject(CrewService);
     httpMock = TestBed.inject(HttpTestingController);

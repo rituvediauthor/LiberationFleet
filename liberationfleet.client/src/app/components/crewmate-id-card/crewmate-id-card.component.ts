@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { PriorityScoreAlgorithmsComponent } from '../priority-score-algorithms/priority-score-algorithms.component';
@@ -8,18 +8,16 @@ import { IdCardMenuComponent } from '../id-card-menu/id-card-menu.component';
 import { PriorityScoreBreakdown } from '../../models/profile.model';
 
 @Component({
-  selector: 'app-crewmate-id-card',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-crewmate-id-card',
+    imports: [
     FormsModule,
     UserAvatarComponent,
     PriorityScoreAlgorithmsComponent,
     AccessibleDialogDirective,
     IdCardMenuComponent
-  ],
-  templateUrl: './crewmate-id-card.component.html',
-  styleUrl: './crewmate-id-card.component.css'
+],
+    templateUrl: './crewmate-id-card.component.html',
+    styleUrl: './crewmate-id-card.component.css'
 })
 export class CrewmateIdCardComponent {
   @Input({ required: true }) username!: string;

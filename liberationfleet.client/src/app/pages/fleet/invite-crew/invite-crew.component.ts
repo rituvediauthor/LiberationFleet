@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -11,11 +11,10 @@ import { CrewLookupDto } from '../../../models/fleet.model';
 const JOIN_CODE_LENGTH = 8;
 
 @Component({
-  selector: 'app-invite-crew',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './invite-crew.component.html',
-  styleUrl: './invite-crew.component.css'
+    selector: 'app-invite-crew',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './invite-crew.component.html',
+    styleUrl: './invite-crew.component.css'
 })
 export class InviteCrewComponent implements OnInit {
   readonly joinCodeLength = JOIN_CODE_LENGTH;

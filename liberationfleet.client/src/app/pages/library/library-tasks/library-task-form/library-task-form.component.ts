@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../../services/navigation.service';
@@ -20,11 +20,10 @@ import { TextFieldLimits } from '../../../../utils/text-field-limits';
 import { questValueExplanation } from '../library-task-copy';
 
 @Component({
-  selector: 'app-library-task-form',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
-  templateUrl: './library-task-form.component.html',
-  styleUrl: './library-task-form.component.css'
+    selector: 'app-library-task-form',
+    imports: [ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
+    templateUrl: './library-task-form.component.html',
+    styleUrl: './library-task-form.component.css'
 })
 export class LibraryTaskFormComponent implements OnInit {
   form!: FormGroup;

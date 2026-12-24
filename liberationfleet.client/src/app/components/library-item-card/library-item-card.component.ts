@@ -5,11 +5,10 @@ import { LibraryFavoriteButtonComponent } from '../library-favorite-button/libra
 import { AdultContentService } from '../../services/adult-content.service';
 
 @Component({
-  selector: 'app-library-item-card',
-  standalone: true,
-  imports: [CommonModule, LibraryFavoriteButtonComponent],
-  templateUrl: './library-item-card.component.html',
-  styleUrl: './library-item-card.component.css'
+    selector: 'app-library-item-card',
+    imports: [CommonModule, LibraryFavoriteButtonComponent],
+    templateUrl: './library-item-card.component.html',
+    styleUrl: './library-item-card.component.css'
 })
 export class LibraryItemCardComponent {
   @Input({ required: true }) item!: LibraryUnitListItem;

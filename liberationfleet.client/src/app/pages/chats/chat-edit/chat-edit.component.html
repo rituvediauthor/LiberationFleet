@@ -1,54 +1,61 @@
 <app-page-layout [showFallibleFooter]="false" [backButton]="backButton" [primaryButton]="saveButton">
   <div class="chat-create-page">
-    <p class="state-text" *ngIf="loading">Loading chat room...</p>
-    <p class="state-text error" *ngIf="!loading && loadError">{{ loadError }}</p>
+    @if (loading) {
+      <p class="state-text">Loading chat room...</p>
+    }
+    @if (!loading && loadError) {
+      <p class="state-text error">{{ loadError }}</p>
+    }
 
-    <form [formGroup]="form" *ngIf="!loading && !loadError">
-      <label class="field">
-        <span>Type</span>
-        <p class="readonly-value">{{ roomTypeLabel }}</p>
-        <span class="hint-text">Type is set when the room is created and cannot be changed.</span>
-      </label>
-
-      <label class="field">
-        <span>Name</span>
-        <input
-          id="name"
-          type="text"
-          formControlName="name"
-          [maxlength]="nameMaxLength"
-          [attr.aria-invalid]="isInvalid('name')"
-          [attr.aria-describedby]="isInvalid('name') ? 'name-error' : null" />
-        <app-char-counter [current]="form.get('name')?.value?.length || 0" [max]="nameMaxLength"></app-char-counter>
-      </label>
-      <span id="name-error" class="error-text" role="alert" *ngIf="isInvalid('name')">
-        Name is required
-      </span>
-
-      <label class="field">
-        <span>Purpose</span>
-        <textarea
-          id="purpose"
-          formControlName="purpose"
-          rows="4"
-          [maxlength]="purposeMaxLength"
-          [attr.aria-invalid]="isInvalid('purpose')"
-          [attr.aria-describedby]="isInvalid('purpose') ? 'purpose-error' : null"></textarea>
-        <app-char-counter [current]="form.get('purpose')?.value?.length || 0" [max]="purposeMaxLength"></app-char-counter>
-      </label>
-      <span id="purpose-error" class="error-text" role="alert" *ngIf="isInvalid('purpose')">
-        Purpose is required
-      </span>
-
-      <div class="delete-section">
-        <button
-          type="button"
-          class="delete-btn"
-          [disabled]="isDeleting || isSubmitting"
-          (click)="deleteRoom()">
-          Delete chat
-        </button>
-      </div>
-    </form>
-  </div>
-</app-page-layout>
+    @if (!loading && !loadError) {
+      <form [formGroup]="form">
+        <label class="field">
+          <span>Type</span>
+          <p class="readonly-value">{{ roomTypeLabel }}</p>
+          <span class="hint-text">Type is set when the room is created and cannot be changed.</span>
+        </label>
+        <label class="field">
+          <span>Name</span>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            [maxlength]="nameMaxLength"
+            [attr.aria-invalid]="isInvalid('name')"
+            [attr.aria-describedby]="isInvalid('name') ? 'name-error' : null" />
+            <app-char-counter [current]="form.get('name')?.value?.length || 0" [max]="nameMaxLength"></app-char-counter>
+          </label>
+          @if (isInvalid('name')) {
+            <span id="name-error" class="error-text" role="alert">
+              Name is required
+            </span>
+          }
+          <label class="field">
+            <span>Purpose</span>
+            <textarea
+              id="purpose"
+              formControlName="purpose"
+              rows="4"
+              [maxlength]="purposeMaxLength"
+              [attr.aria-invalid]="isInvalid('purpose')"
+            [attr.aria-describedby]="isInvalid('purpose') ? 'purpose-error' : null"></textarea>
+            <app-char-counter [current]="form.get('purpose')?.value?.length || 0" [max]="purposeMaxLength"></app-char-counter>
+          </label>
+          @if (isInvalid('purpose')) {
+            <span id="purpose-error" class="error-text" role="alert">
+              Purpose is required
+            </span>
+          }
+          <div class="delete-section">
+            <button
+              type="button"
+              class="delete-btn"
+              [disabled]="isDeleting || isSubmitting"
+              (click)="deleteRoom()">
+              Delete chat
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </app-page-layout>

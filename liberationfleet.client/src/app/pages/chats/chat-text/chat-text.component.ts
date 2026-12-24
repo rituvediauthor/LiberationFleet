@@ -78,30 +78,29 @@ interface ChatOutboxEntry {
 }
 
 @Component({
-  selector: 'app-chat-text',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    AttachPermissionNoteComponent,
-    CharCounterComponent,
-    AdultContentGateComponent,
-    MentionAutocompleteDirective,
-    MentionTextComponent,
-    ReportContentDialogComponent,
-    KickReasonDialogComponent,
-    ContentLikersDialogComponent,
-    AuthorIdentityComponent,
-    AccessibleDialogDirective,
-    LocationHeaderComponent,
-    NotificationTargetDirective,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective
-  ],
-  templateUrl: './chat-text.component.html',
-  styleUrl: './chat-text.component.css'
+    selector: 'app-chat-text',
+    imports: [
+        CommonModule,
+        FormsModule,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        AttachPermissionNoteComponent,
+        CharCounterComponent,
+        AdultContentGateComponent,
+        MentionAutocompleteDirective,
+        MentionTextComponent,
+        ReportContentDialogComponent,
+        KickReasonDialogComponent,
+        ContentLikersDialogComponent,
+        AuthorIdentityComponent,
+        AccessibleDialogDirective,
+        LocationHeaderComponent,
+        NotificationTargetDirective,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective
+    ],
+    templateUrl: './chat-text.component.html',
+    styleUrls: ['../../../styles/message-thread.css', './chat-text.component.css']
 })
 export class ChatTextComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('messageScroll') messageScroll?: ElementRef<HTMLDivElement>;

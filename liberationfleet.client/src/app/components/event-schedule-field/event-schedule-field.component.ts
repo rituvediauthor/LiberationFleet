@@ -1,16 +1,15 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { toDateTimeLocalValue } from '../../utils/forum-event.util';
 
 let nextFieldId = 0;
 
 /** "Make Event" checkbox plus a local date/time picker, used by post create and edit forms. */
 @Component({
-  selector: 'app-event-schedule-field',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './event-schedule-field.component.html',
-  styleUrls: ['./event-schedule-field.component.css']
+    selector: 'app-event-schedule-field',
+    imports: [],
+    templateUrl: './event-schedule-field.component.html',
+    styleUrls: ['./event-schedule-field.component.css']
 })
 export class EventScheduleFieldComponent {
   @Input() makeEvent = false;

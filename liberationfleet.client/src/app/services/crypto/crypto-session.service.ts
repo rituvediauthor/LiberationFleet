@@ -17,13 +17,13 @@ import { MediaBlobCacheService } from './media-blob-cache.service';
 
 interface CrewKeyMaterial {
   key: CryptoKey;
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   keyVersion: number;
 }
 
 interface FleetKeyMaterial {
   key: CryptoKey;
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   keyVersion: number;
 }
 
@@ -691,7 +691,7 @@ export class CryptoSessionService {
   private async cacheFleetKeyMaterial(
     fleetId: number,
     keyVersion: number,
-    fleetKeyBytes: Uint8Array,
+    fleetKeyBytes: Uint8Array<ArrayBuffer>,
     serverLatestVersion: number
   ): Promise<FleetKeyMaterial> {
     const key = await this.cryptoService.importFleetAesKey(fleetKeyBytes);
@@ -749,7 +749,7 @@ export class CryptoSessionService {
   private async cacheCrewKeyMaterial(
     crewId: number,
     keyVersion: number,
-    crewKeyBytes: Uint8Array,
+    crewKeyBytes: Uint8Array<ArrayBuffer>,
     serverLatestVersion: number
   ): Promise<CrewKeyMaterial> {
     const key = await this.cryptoService.importCrewAesKey(crewKeyBytes);
@@ -910,7 +910,7 @@ export class CryptoSessionService {
   private async uploadCrewKeyDistributions(
     crewId: number,
     keyVersion: number,
-    crewKeyBytes: Uint8Array,
+    crewKeyBytes: Uint8Array<ArrayBuffer>,
     publicKeys: UserKeyBundle[]
   ): Promise<void> {
     for (const memberKey of publicKeys) {
@@ -921,7 +921,7 @@ export class CryptoSessionService {
   private async uploadSingleDistribution(
     crewId: number,
     keyVersion: number,
-    crewKeyBytes: Uint8Array,
+    crewKeyBytes: Uint8Array<ArrayBuffer>,
     memberKey: UserKeyBundle
   ): Promise<void> {
     if (!this.identityPrivateKey) {
@@ -944,7 +944,7 @@ export class CryptoSessionService {
   private async uploadFleetKeyDistributions(
     fleetId: number,
     keyVersion: number,
-    fleetKeyBytes: Uint8Array,
+    fleetKeyBytes: Uint8Array<ArrayBuffer>,
     publicKeys: UserKeyBundle[]
   ): Promise<void> {
     for (const memberKey of publicKeys) {
@@ -955,7 +955,7 @@ export class CryptoSessionService {
   private async uploadSingleFleetDistribution(
     fleetId: number,
     keyVersion: number,
-    fleetKeyBytes: Uint8Array,
+    fleetKeyBytes: Uint8Array<ArrayBuffer>,
     memberKey: UserKeyBundle
   ): Promise<void> {
     if (!this.identityPrivateKey) {
@@ -978,7 +978,7 @@ export class CryptoSessionService {
   private async provisionMissingFleetDistributions(
     fleetId: number,
     keyVersion: number,
-    fleetKeyBytes: Uint8Array,
+    fleetKeyBytes: Uint8Array<ArrayBuffer>,
     publicKeys: UserKeyBundle[],
     distributions: { userId: number; keyVersion: number }[]
   ): Promise<void> {
@@ -999,7 +999,7 @@ export class CryptoSessionService {
   private async provisionMissingDistributions(
     crewId: number,
     keyVersion: number,
-    crewKeyBytes: Uint8Array,
+    crewKeyBytes: Uint8Array<ArrayBuffer>,
     publicKeys: UserKeyBundle[],
     distributions: { userId: number; keyVersion: number }[]
   ): Promise<void> {

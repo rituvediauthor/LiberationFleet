@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { RecoveryKeyDisplayComponent } from '../../../components/recovery-key-display/recovery-key-display.component';
@@ -10,16 +10,14 @@ import { CryptoSessionService } from '../../../services/crypto/crypto-session.se
 import { generateRecoveryPhrase } from '../../../services/crypto/recovery-key.util';
 
 @Component({
-  selector: 'app-profile-encryption',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-profile-encryption',
+    imports: [
     PageLayoutComponent,
     RecoveryKeyDisplayComponent,
     CryptoUnlockDialogComponent
-  ],
-  templateUrl: './profile-encryption.component.html',
-  styleUrls: ['../profile-panel.css']
+],
+    templateUrl: './profile-encryption.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfileEncryptionComponent implements OnInit {
   backButton!: ActionBarButton;

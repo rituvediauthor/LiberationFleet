@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { CreateCrewComponent } from './create-crew.component';
 import { CrewService } from '../../services/crew.service';
 import { NavigationService } from '../../services/navigation.service';
 import { ToastService } from '../../components/toast/toast.component';
 import { createCrewServiceMock, createToastServiceMock } from '../../testing/test-helpers';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CreateCrewComponent', () => {
   let fixture: ComponentFixture<CreateCrewComponent>;
@@ -21,13 +22,15 @@ describe('CreateCrewComponent', () => {
     toastService = createToastServiceMock();
 
     await TestBed.configureTestingModule({
-      imports: [CreateCrewComponent, HttpClientTestingModule],
-      providers: [
+    imports: [CreateCrewComponent],
+    providers: [
         provideRouter([]),
         { provide: CrewService, useValue: crewService },
-        { provide: ToastService, useValue: toastService }
-      ]
-    }).compileComponents();
+        { provide: ToastService, useValue: toastService },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+}).compileComponents();
 
     router = TestBed.inject(Router);
     spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));

@@ -7,78 +7,98 @@
       (ngModelChange)="onSearchChange()"
       placeholder="Search your offerings..."
       aria-label="Search your offerings" />
-    <button
-      type="button"
-      class="filter-btn"
-      [class.active]="showFilters"
-      (click)="toggleFilters()">
-      <i class="fa-solid fa-filter" aria-hidden="true"></i>
-      Filters
-    </button>
-  </div>
-
-  <div class="my-offerings-page">
-    <div class="filter-panel" *ngIf="showFilters">
-      <p class="filter-label">Categories</p>
-      <app-library-category-picker
-        [categories]="categories"
-        [selectedIds]="selectedCategoryIds"
-        (selectedIdsChange)="onCategoriesChange($event)"
-        searchPlaceholder="Filter by category...">
-      </app-library-category-picker>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="showFilters"
+        (click)="toggleFilters()">
+        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+        Filters
+      </button>
     </div>
 
-    <p *ngIf="loading" class="state-text">Loading...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && displayItems.length === 0" class="state-text">
-      No offerings yet. Use Create Offering on the hub to add your first contribution.
-    </p>
+    <div class="my-offerings-page">
+      @if (showFilters) {
+        <div class="filter-panel">
+          <p class="filter-label">Categories</p>
+          <app-library-category-picker
+            [categories]="categories"
+            [selectedIds]="selectedCategoryIds"
+            (selectedIdsChange)="onCategoriesChange($event)"
+            searchPlaceholder="Filter by category...">
+          </app-library-category-picker>
+        </div>
+      }
 
-    <div class="offering-list" *ngIf="!loading && displayItems.length > 0">
-      <div
-        class="offering-entry"
-        *ngFor="let row of displayItems"
-        [class.disabled]="!canOpen(row.offering)"
-        role="button"
-        tabindex="0"
-        (click)="openItem(row.offering)"
-        (keydown.enter)="openItem(row.offering)"
-        (keydown.space)="$event.preventDefault(); openItem(row.offering)">
-        <app-library-item-card [item]="row.card" holderLabel="Creator" [showFavorite]="true">
-          <div class="offering-footer">
-            <div class="offering-meta">
-              <span class="meta-chip">{{ kindLabel(row.offering.offeringKind) }}</span>
-              <span class="meta-chip">{{ fulfillmentLabel(row.offering.fulfillmentMode) }}</span>
-              <span class="meta-chip">{{ visibilityLabel(row.offering.visibility) }}</span>
-              <span class="meta-chip out-of-stock" *ngIf="row.offering.isOutOfStock">Out of stock</span>
-              <span class="meta-chip" *ngIf="row.offering.unitLabel">{{ row.offering.unitLabel }}</span>
+      @if (loading) {
+        <p class="state-text">Loading...</p>
+      }
+      @if (!loading && errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
+      @if (!loading && !errorMessage && displayItems.length === 0) {
+        <p class="state-text">
+          No offerings yet. Use Create Offering on the hub to add your first contribution.
+        </p>
+      }
+
+      @if (!loading && displayItems.length > 0) {
+        <div class="offering-list">
+          @for (row of displayItems; track row) {
+            <div
+              class="offering-entry"
+              [class.disabled]="!canOpen(row.offering)"
+              role="button"
+              tabindex="0"
+              (click)="openItem(row.offering)"
+              (keydown.enter)="openItem(row.offering)"
+              (keydown.space)="$event.preventDefault(); openItem(row.offering)">
+              <app-library-item-card [item]="row.card" holderLabel="Creator" [showFavorite]="true">
+                <div class="offering-footer">
+                  <div class="offering-meta">
+                    <span class="meta-chip">{{ kindLabel(row.offering.offeringKind) }}</span>
+                    <span class="meta-chip">{{ fulfillmentLabel(row.offering.fulfillmentMode) }}</span>
+                    <span class="meta-chip">{{ visibilityLabel(row.offering.visibility) }}</span>
+                    @if (row.offering.isOutOfStock) {
+                      <span class="meta-chip out-of-stock">Out of stock</span>
+                    }
+                    @if (row.offering.unitLabel) {
+                      <span class="meta-chip">{{ row.offering.unitLabel }}</span>
+                    }
+                  </div>
+                  @if (canViewAudience(row.offering)) {
+                    <button
+                      type="button"
+                      class="audience-btn"
+                      (click)="openAudience($event, row.offering)">
+                      Who can see this?
+                    </button>
+                  }
+                </div>
+              </app-library-item-card>
             </div>
-            <button
-              type="button"
-              class="audience-btn"
-              *ngIf="canViewAudience(row.offering)"
-              (click)="openAudience($event, row.offering)">
-              Who can see this?
-            </button>
-          </div>
-        </app-library-item-card>
-      </div>
-      <div *ngIf="hasMore" class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
-      <p *ngIf="loadingMore" class="state-text">Loading more...</p>
+          }
+          @if (hasMore) {
+            <div class="load-more-sentinel" #loadMoreSentinel aria-hidden="true"></div>
+          }
+          @if (loadingMore) {
+            <p class="state-text">Loading more...</p>
+          }
+        </div>
+      }
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>
 
-<app-library-tier-audience-dialog
-  [open]="audienceDialogOpen"
-  [items]="audienceDialogItems"
-  [loading]="audienceDialogLoading"
-  [error]="audienceDialogError"
-  [title]="audienceDialogTitle"
-  [subtitle]="audienceDialogSubtitle"
-  audienceLabel="viewers"
-  emptyMessage="No other eligible viewers right now. You still see your own offering."
-  [crewId]="audienceDialogCrewId"
-  [fleetId]="audienceDialogFleetId"
-  (close)="closeAudienceDialog()">
-</app-library-tier-audience-dialog>
+  <app-library-tier-audience-dialog
+    [open]="audienceDialogOpen"
+    [items]="audienceDialogItems"
+    [loading]="audienceDialogLoading"
+    [error]="audienceDialogError"
+    [title]="audienceDialogTitle"
+    [subtitle]="audienceDialogSubtitle"
+    audienceLabel="viewers"
+    emptyMessage="No other eligible viewers right now. You still see your own offering."
+    [crewId]="audienceDialogCrewId"
+    [fleetId]="audienceDialogFleetId"
+    (close)="closeAudienceDialog()">
+  </app-library-tier-audience-dialog>

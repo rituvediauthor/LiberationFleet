@@ -1,16 +1,15 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NotificationContentService } from '../../../services/notification-content.service';
 
 @Component({
-  selector: 'app-library-my-requests',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './library-my-requests.component.html',
-  styleUrl: './library-my-requests.component.css'
+    selector: 'app-library-my-requests',
+    imports: [PageLayoutComponent],
+    templateUrl: './library-my-requests.component.html',
+    styleUrl: './library-my-requests.component.css'
 })
 export class LibraryMyRequestsComponent {
   backButton!: ActionBarButton;

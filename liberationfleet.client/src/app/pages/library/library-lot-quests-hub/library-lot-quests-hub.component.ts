@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -19,11 +19,10 @@ import {
 } from '../library-lot.util';
 
 @Component({
-  selector: 'app-library-lot-quests-hub',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, CrewDashboardPreviewComponent, LibraryLotTabsComponent],
-  templateUrl: './library-lot-quests-hub.component.html',
-  styleUrl: '../library-hub/library-hub.component.css'
+    selector: 'app-library-lot-quests-hub',
+    imports: [PageLayoutComponent, CrewDashboardPreviewComponent, LibraryLotTabsComponent],
+    templateUrl: './library-lot-quests-hub.component.html',
+    styleUrl: '../library-hub/library-hub.component.css'
 })
 export class LibraryLotQuestsHubComponent implements OnInit {
   backButton!: ActionBarButton;

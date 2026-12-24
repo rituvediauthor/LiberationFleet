@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -24,18 +24,16 @@ import { LibraryTierAudienceDialogComponent } from '../../../components/library-
 import { FleetService } from '../../../services/fleet.service';
 
 @Component({
-  selector: 'app-library-my-offerings',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-library-my-offerings',
+    imports: [
     FormsModule,
     PageLayoutComponent,
     LibraryItemCardComponent,
     LibraryCategoryPickerComponent,
     LibraryTierAudienceDialogComponent
-  ],
-  templateUrl: './library-my-offerings.component.html',
-  styleUrl: './library-my-offerings.component.css'
+],
+    templateUrl: './library-my-offerings.component.html',
+    styleUrl: './library-my-offerings.component.css'
 })
 export class LibraryMyOfferingsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;

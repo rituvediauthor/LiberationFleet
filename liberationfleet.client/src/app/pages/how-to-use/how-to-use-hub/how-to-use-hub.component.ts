@@ -6,11 +6,10 @@ import { NavigationService } from '../../../services/navigation.service';
 import { HOW_TO_USE_TOPICS, HOW_TO_USE_WELCOME } from '../how-to-use-content';
 
 @Component({
-  selector: 'app-how-to-use-hub',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './how-to-use-hub.component.html',
-  styleUrl: './how-to-use-hub.component.css'
+    selector: 'app-how-to-use-hub',
+    imports: [CommonModule, PageLayoutComponent],
+    templateUrl: './how-to-use-hub.component.html',
+    styleUrl: './how-to-use-hub.component.css'
 })
 export class HowToUseHubComponent implements OnInit {
   readonly welcome = HOW_TO_USE_WELCOME;

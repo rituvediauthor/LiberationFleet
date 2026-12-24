@@ -10,25 +10,33 @@
         [maxlength]="usernameMaxLength"
         placeholder="Username"
         aria-label="Search by username" />
-    </form>
+      </form>
 
-    <p *ngIf="isSearching" class="search-status">Searching...</p>
-    <p *ngIf="!isSearching && searchMessage" class="search-status">{{ searchMessage }}</p>
+      @if (isSearching) {
+        <p class="search-status">Searching...</p>
+      }
+      @if (!isSearching && searchMessage) {
+        <p class="search-status">{{ searchMessage }}</p>
+      }
 
-    <div class="results-list" *ngIf="!isSearching && results.length > 0">
-      <div class="result-card" *ngFor="let user of results">
-        <div class="result-main">
-          <p class="result-name">{{ user.username }}</p>
+      @if (!isSearching && results.length > 0) {
+        <div class="results-list">
+          @for (user of results; track user) {
+            <div class="result-card">
+              <div class="result-main">
+                <p class="result-name">{{ user.username }}</p>
+              </div>
+              <button
+                type="button"
+                class="action-btn"
+                [class.primary]="canRequest(user.friendshipState)"
+                [disabled]="!canRequest(user.friendshipState) || actionLoading"
+                (click)="requestFriend(user)">
+                {{ actionLabel(user.friendshipState) }}
+              </button>
+            </div>
+          }
         </div>
-        <button
-          type="button"
-          class="action-btn"
-          [class.primary]="canRequest(user.friendshipState)"
-          [disabled]="!canRequest(user.friendshipState) || actionLoading"
-          (click)="requestFriend(user)">
-          {{ actionLabel(user.friendshipState) }}
-        </button>
-      </div>
+      }
     </div>
-  </div>
-</app-page-layout>
+  </app-page-layout>

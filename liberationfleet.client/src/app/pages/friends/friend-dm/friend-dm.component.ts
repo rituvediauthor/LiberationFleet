@@ -1,3 +1,4 @@
+import { MentionTextComponent } from '../../../components/mention-text/mention-text.component';
 import {
   AfterViewInit,
   Component,
@@ -45,22 +46,21 @@ import {
 import { OutsideMenuCloseDirective } from '../../../directives/outside-menu-close.directive';
 
 @Component({
-  selector: 'app-friend-dm',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProposalAttachmentDisplayComponent,
-    ProposalAttachmentPickerComponent,
-    CharCounterComponent,
-    ReportContentDialogComponent,
-    UserAvatarComponent,
-    LocationHeaderComponent,
-    ComposerFooterPadDirective,
-    OutsideMenuCloseDirective
-  ],
-  templateUrl: './friend-dm.component.html',
-  styleUrl: './friend-dm.component.css'
+    selector: 'app-friend-dm',
+    imports: [MentionTextComponent,
+        CommonModule,
+        FormsModule,
+        ProposalAttachmentDisplayComponent,
+        ProposalAttachmentPickerComponent,
+        CharCounterComponent,
+        ReportContentDialogComponent,
+        UserAvatarComponent,
+        LocationHeaderComponent,
+        ComposerFooterPadDirective,
+        OutsideMenuCloseDirective
+    ],
+    templateUrl: './friend-dm.component.html',
+    styleUrls: ['../../../styles/message-thread.css', './friend-dm.component.css']
 })
 export class FriendDmComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('messageScroll') messageScroll?: ElementRef<HTMLDivElement>;

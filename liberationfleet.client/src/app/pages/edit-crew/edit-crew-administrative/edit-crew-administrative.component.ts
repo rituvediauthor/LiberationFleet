@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -14,11 +14,10 @@ import { buildUpdateCrewRequest } from '../../../utils/update-crew-request.util'
 import { applyCrewSaveResult, saveCrewUpdate } from '../edit-crew-save.util';
 
 @Component({
-  selector: 'app-edit-crew-administrative',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent],
-  templateUrl: './edit-crew-administrative.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+    selector: 'app-edit-crew-administrative',
+    imports: [ReactiveFormsModule, PageLayoutComponent],
+    templateUrl: './edit-crew-administrative.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditCrewAdministrativeComponent implements OnInit {
   form!: FormGroup;

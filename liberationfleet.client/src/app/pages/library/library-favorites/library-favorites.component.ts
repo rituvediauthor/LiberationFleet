@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, skip, takeUntil } from 'rxjs';
@@ -15,11 +15,10 @@ import { EncryptionContentService } from '../../../services/encryption-content.s
 import { NavigationService } from '../../../services/navigation.service';
 
 @Component({
-  selector: 'app-library-favorites',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
-  templateUrl: './library-favorites.component.html',
-  styleUrl: './library-favorites.component.css'
+    selector: 'app-library-favorites',
+    imports: [FormsModule, PageLayoutComponent, LibraryItemCardComponent, LibraryCategoryPickerComponent],
+    templateUrl: './library-favorites.component.html',
+    styleUrl: './library-favorites.component.css'
 })
 export class LibraryFavoritesComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('loadMoreSentinel') loadMoreSentinel?: ElementRef<HTMLElement>;

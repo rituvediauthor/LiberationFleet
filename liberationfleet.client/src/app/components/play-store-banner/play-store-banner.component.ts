@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   isAndroidMobileBrowser,
   isAppleMobileBrowser
@@ -16,11 +16,10 @@ export const APPLE_APP_STORE_URL =
 type StoreBannerKind = 'android' | 'ios';
 
 @Component({
-  selector: 'app-play-store-banner',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './play-store-banner.component.html',
-  styleUrl: './play-store-banner.component.css'
+    selector: 'app-play-store-banner',
+    imports: [],
+    templateUrl: './play-store-banner.component.html',
+    styleUrl: './play-store-banner.component.css'
 })
 export class PlayStoreBannerComponent {
   visible = false;

@@ -3,11 +3,10 @@ import { CommonModule, AsyncPipe } from '@angular/common';
 import { MediaUploadQueueService } from '../../services/media-upload-queue.service';
 
 @Component({
-  selector: 'app-media-upload-progress',
-  standalone: true,
-  imports: [CommonModule, AsyncPipe],
-  templateUrl: './media-upload-progress.component.html',
-  styleUrl: './media-upload-progress.component.css'
+    selector: 'app-media-upload-progress',
+    imports: [CommonModule, AsyncPipe],
+    templateUrl: './media-upload-progress.component.html',
+    styleUrl: './media-upload-progress.component.css'
 })
 export class MediaUploadProgressComponent {
   private uploadQueue = inject(MediaUploadQueueService);

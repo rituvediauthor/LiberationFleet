@@ -4,25 +4,37 @@
       Pending applications for your crew to join fleets. A proposal is submitted to your crew first; when approved, the fleet application proceeds.
     </p>
 
-    <p *ngIf="loading" class="state-text">Loading join requests...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">No pending join requests.</p>
+    @if (loading) {
+      <p class="state-text">Loading join requests...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && items.length === 0) {
+      <p class="state-text">No pending join requests.</p>
+    }
 
-    <div class="request-cards" *ngIf="!loading && items.length > 0">
-      <article class="request-card" *ngFor="let item of items" (click)="openRequest(item)" role="button" tabindex="0">
-        <h2 class="card-title">{{ item.fleetName }}</h2>
-        <p class="card-meta">Requested {{ formatCreatedAt(item.createdAt) }}</p>
-        <p class="vote-line">
-          <span class="approve">{{ item.approveCount }} approve</span>
-          <span class="dot">·</span>
-          <span class="disapprove">{{ item.disapproveCount }} disapprove</span>
-        </p>
-        <p class="timer" *ngIf="countdownText(item) as countdown">
-          Auto-resolves in {{ countdown }}
-        </p>
-        <p class="status-line">Status: {{ item.status }}</p>
-        <p class="card-hint">Open to vote on the crew proposal</p>
-      </article>
-    </div>
+    @if (!loading && items.length > 0) {
+      <div class="request-cards">
+        @for (item of items; track item) {
+          <article class="request-card" (click)="openRequest(item)" role="button" tabindex="0">
+            <h2 class="card-title">{{ item.fleetName }}</h2>
+            <p class="card-meta">Requested {{ formatCreatedAt(item.createdAt) }}</p>
+            <p class="vote-line">
+              <span class="approve">{{ item.approveCount }} approve</span>
+              <span class="dot">·</span>
+              <span class="disapprove">{{ item.disapproveCount }} disapprove</span>
+            </p>
+            @if (countdownText(item); as countdown) {
+              <p class="timer">
+                Auto-resolves in {{ countdown }}
+              </p>
+            }
+            <p class="status-line">Status: {{ item.status }}</p>
+            <p class="card-hint">Open to vote on the crew proposal</p>
+          </article>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { startWith, switchMap } from 'rxjs/operators';
@@ -18,19 +18,17 @@ import { CryptoSessionService } from '../../services/crypto/crypto-session.servi
 export type NavTab = 'crew' | 'fleet' | 'friends' | 'notifications' | 'profile';
 
 @Component({
-  selector: 'app-nav-layout',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-nav-layout',
+    imports: [
     RouterLink,
     RouterLinkActive,
     FallibleFooterComponent,
     BrandLogoComponent,
     ContentBadgeComponent,
     UserAvatarComponent
-  ],
-  templateUrl: './nav-layout.component.html',
-  styleUrl: './nav-layout.component.css'
+],
+    templateUrl: './nav-layout.component.html',
+    styleUrl: './nav-layout.component.css'
 })
 export class NavLayoutComponent implements OnInit, OnDestroy {
   @Input() activeTab: NavTab = 'crew';

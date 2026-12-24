@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -24,19 +24,17 @@ import { nonEmptyListValidator } from '../../../utils/list-validators.util';
 import { applyCrewSaveResult, saveCrewUpdate } from '../edit-crew-save.util';
 
 @Component({
-  selector: 'app-edit-crew-general',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-edit-crew-general',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     ProposalAttachmentPickerComponent,
     CharCounterComponent,
     CountrySelectComponent,
     ZipCodeListEditorComponent
-  ],
-  templateUrl: './edit-crew-general.component.html',
-  styleUrls: ['../entity-settings-panel.css']
+],
+    templateUrl: './edit-crew-general.component.html',
+    styleUrls: ['../entity-settings-panel.css']
 })
 export class EditCrewGeneralComponent implements OnInit {
   form!: FormGroup;

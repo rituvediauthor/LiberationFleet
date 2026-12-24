@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ClientConfigService } from '../../services/client-config.service';
@@ -9,11 +9,10 @@ const FALLIBLE_DOC_URL =
   'https://docs.google.com/document/d/119Om2v-ytW_VNzFSc_aE8kj6AphuWt0AZ6IUtlDdq6o/edit?usp=sharing';
 
 @Component({
-  selector: 'app-fallible-footer',
-  standalone: true,
-  imports: [AsyncPipe, NgIf, RouterLink],
-  templateUrl: './fallible-footer.component.html',
-  styleUrl: './fallible-footer.component.css'
+    selector: 'app-fallible-footer',
+    imports: [AsyncPipe, RouterLink],
+    templateUrl: './fallible-footer.component.html',
+    styleUrl: './fallible-footer.component.css'
 })
 export class FallibleFooterComponent {
   private fallibleService = inject(FallibleService);

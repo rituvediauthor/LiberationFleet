@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { debounceTime } from 'rxjs/operators';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -23,19 +23,17 @@ type JoinStep = 'select' | 'rules';
 const JOIN_CODE_LENGTH = 8;
 
 @Component({
-  selector: 'app-join-fleet',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-join-fleet',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     RouterLink,
     HubLoadingComponent,
     CountrySelectComponent,
     CryptoUnlockDialogComponent
-  ],
-  templateUrl: './join-fleet.component.html',
-  styleUrl: './join-fleet.component.css'
+],
+    templateUrl: './join-fleet.component.html',
+    styleUrl: './join-fleet.component.css'
 })
 export class JoinFleetComponent implements OnInit {
   readonly joinCodeLength = JOIN_CODE_LENGTH;

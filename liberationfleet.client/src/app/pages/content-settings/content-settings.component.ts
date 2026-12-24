@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
@@ -14,11 +14,10 @@ import {
 import { isNativeIos } from '../../utils/app-platform.util';
 
 @Component({
-  selector: 'app-content-settings',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, SettingsPasswordDialogComponent],
-  templateUrl: './content-settings.component.html',
-  styleUrl: './content-settings.component.css'
+    selector: 'app-content-settings',
+    imports: [PageLayoutComponent, SettingsPasswordDialogComponent],
+    templateUrl: './content-settings.component.html',
+    styleUrl: './content-settings.component.css'
 })
 export class ContentSettingsComponent implements OnInit {
   readonly options = ADULT_CONTENT_PREFERENCE_OPTIONS;

@@ -7,7 +7,7 @@ import {
   OnDestroy,
   OnInit
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { catchError, startWith, switchMap } from 'rxjs/operators';
@@ -45,10 +45,8 @@ import { PullRefreshController } from '../../../utils/pull-refresh.controller';
 type FleetPreviewKey = keyof CrewDashboardPreviews;
 
 @Component({
-  selector: 'app-fleet-home',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-fleet-home',
+    imports: [
     NavLayoutComponent,
     ContentBadgeComponent,
     DonationCampaignWidgetComponent,
@@ -58,9 +56,9 @@ type FleetPreviewKey = keyof CrewDashboardPreviews;
     CrewDashboardPreviewComponent,
     MuteDurationDialogComponent,
     CopyTextButtonComponent
-  ],
-  templateUrl: './fleet-home.component.html',
-  styleUrl: './fleet-home.component.css'
+],
+    templateUrl: './fleet-home.component.html',
+    styleUrl: './fleet-home.component.css'
 })
 export class FleetHomeComponent implements OnInit, AfterViewInit, OnDestroy {
   status: FleetStatus | null = null;

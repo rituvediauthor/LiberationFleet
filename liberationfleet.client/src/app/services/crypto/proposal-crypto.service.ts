@@ -1101,7 +1101,7 @@ export class ProposalCryptoService {
     resourceId: string,
     keyVersion: number,
     nonce: string,
-    ciphertext: Uint8Array | ArrayBuffer
+    ciphertext: Uint8Array<ArrayBuffer> | ArrayBuffer
   ): Promise<string> {
     const cacheKey = buildMediaCacheKey(scope, resourceId, keyVersion);
     const cached = await this.mediaBlobCache.get(cacheKey);

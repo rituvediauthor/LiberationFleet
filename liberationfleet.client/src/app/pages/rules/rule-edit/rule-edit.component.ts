@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -15,11 +15,10 @@ import { isControlInvalidForA11y } from '../../../utils/a11y-form.util';
 import { CharCounterComponent } from '../../../components/char-counter/char-counter.component';
 
 @Component({
-  selector: 'app-rule-edit',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
-  templateUrl: './rule-edit.component.html',
-  styleUrl: './rule-edit.component.css'
+    selector: 'app-rule-edit',
+    imports: [ReactiveFormsModule, PageLayoutComponent, CharCounterComponent],
+    templateUrl: './rule-edit.component.html',
+    styleUrl: './rule-edit.component.css'
 })
 export class RuleEditComponent implements OnInit {
   form!: FormGroup;

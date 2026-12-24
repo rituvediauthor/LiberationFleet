@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ChangeDetectorRef,
   Component,
@@ -44,11 +44,10 @@ const MIRROR_INPUT_TYPES = new Set([
  * the checkmark is the dismiss control (avoid a redundant Done/Go key).
  */
 @Component({
-  selector: 'app-form-keyboard-accessory',
-  standalone: true,
-  imports: [CommonModule, FormsModule, CharCounterComponent],
-  templateUrl: './form-keyboard-accessory.component.html',
-  styleUrl: './form-keyboard-accessory.component.css'
+    selector: 'app-form-keyboard-accessory',
+    imports: [FormsModule, CharCounterComponent],
+    templateUrl: './form-keyboard-accessory.component.html',
+    styleUrl: './form-keyboard-accessory.component.css'
 })
 export class FormKeyboardAccessoryComponent implements OnInit, OnDestroy {
   visible = false;

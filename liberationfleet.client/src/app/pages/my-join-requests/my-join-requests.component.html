@@ -5,46 +5,56 @@
       Pending applications to join crews. You'll become a crewmate when the first crew approves you; other pending requests are cancelled automatically.
     </p>
 
-    <p *ngIf="loading" class="state-text">Loading join requests...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
-    <p *ngIf="!loading && !errorMessage && items.length === 0" class="state-text">No pending join requests.</p>
+    @if (loading) {
+      <p class="state-text">Loading join requests...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
+    @if (!loading && !errorMessage && items.length === 0) {
+      <p class="state-text">No pending join requests.</p>
+    }
 
-    <div class="request-cards" *ngIf="!loading && items.length > 0">
-      <article class="request-card" *ngFor="let item of items">
-        <div class="card-header">
-          <h2 class="card-title">{{ item.crewName }}</h2>
-          <div class="card-actions">
-            <button
-              type="button"
-              class="kebab-btn"
-              aria-label="Join request options"
-              [attr.aria-expanded]="openMenuProposalId === item.proposalId"
-              aria-haspopup="menu"
-              [disabled]="cancellingProposalId === item.proposalId"
-              (click)="toggleMenu(item.proposalId, $event)">
-              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-            </button>
-
-            <div
-              class="request-menu"
-              role="menu"
-              *ngIf="openMenuProposalId === item.proposalId"
-              (click)="$event.stopPropagation()"
-              (keydown.escape)="closeMenus()">
-              <button
-                type="button"
-                role="menuitem"
-                class="danger"
-                [disabled]="cancellingProposalId === item.proposalId"
-                (click)="cancelRequest(item, $event)">
-                {{ cancellingProposalId === item.proposalId ? 'Cancelling…' : 'Cancel request' }}
-              </button>
+    @if (!loading && items.length > 0) {
+      <div class="request-cards">
+        @for (item of items; track item) {
+          <article class="request-card">
+            <div class="card-header">
+              <h2 class="card-title">{{ item.crewName }}</h2>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="kebab-btn"
+                  aria-label="Join request options"
+                  [attr.aria-expanded]="openMenuProposalId === item.proposalId"
+                  aria-haspopup="menu"
+                  [disabled]="cancellingProposalId === item.proposalId"
+                  (click)="toggleMenu(item.proposalId, $event)">
+                  <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                </button>
+                @if (openMenuProposalId === item.proposalId) {
+                  <div
+                    class="request-menu"
+                    role="menu"
+                    (click)="$event.stopPropagation()"
+                    (keydown.escape)="closeMenus()">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="danger"
+                      [disabled]="cancellingProposalId === item.proposalId"
+                      (click)="cancelRequest(item, $event)">
+                      {{ cancellingProposalId === item.proposalId ? 'Cancelling…' : 'Cancel request' }}
+                    </button>
+                  </div>
+                }
+              </div>
             </div>
-          </div>
-        </div>
-        <p class="card-meta">Requested {{ formatCreatedAt(item.createdAt) }}</p>
-        <p class="status-line">Status: Pending</p>
-      </article>
-    </div>
+            <p class="card-meta">Requested {{ formatCreatedAt(item.createdAt) }}</p>
+            <p class="status-line">Status: Pending</p>
+          </article>
+        }
+      </div>
+    }
   </div>
 </app-page-layout>

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { CUSTOM_PLATFORM_OPTION_ID, PaymentPlatformAccount } from '../../models/profile.model';
 import { PaymentPlatformOption } from '../../models/gift.model';
@@ -12,11 +12,10 @@ import {
 } from '../../utils/payment-platform-options.util';
 
 @Component({
-  selector: 'app-payment-platform-editor',
-  standalone: true,
-  imports: [CommonModule, FormsModule, CharCounterComponent],
-  templateUrl: './payment-platform-editor.component.html',
-  styleUrl: './payment-platform-editor.component.css'
+    selector: 'app-payment-platform-editor',
+    imports: [FormsModule, CharCounterComponent],
+    templateUrl: './payment-platform-editor.component.html',
+    styleUrl: './payment-platform-editor.component.css'
 })
 export class PaymentPlatformEditorComponent {
   @Input() platforms: PaymentPlatformAccount[] = [];

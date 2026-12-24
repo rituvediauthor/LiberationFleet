@@ -1,3 +1,4 @@
+import { MentionTextComponent } from '../../../components/mention-text/mention-text.component';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -28,11 +29,10 @@ import { AdultContentService } from '../../../services/adult-content.service';
 type ConfirmAction = 'confirmBroken' | 'reportFixed' | 'reportLost' | null;
 
 @Component({
-  selector: 'app-library-unit-detail',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, LibraryImageCarouselComponent, ConfirmDialogComponent, CharCounterComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent],
-  templateUrl: './library-unit-detail.component.html',
-  styleUrl: './library-unit-detail.component.css'
+    selector: 'app-library-unit-detail',
+    imports: [CommonModule, ReactiveFormsModule, PageLayoutComponent, LibraryImageCarouselComponent, ConfirmDialogComponent, CharCounterComponent, LibraryFavoriteButtonComponent, AdultContentGateComponent, MentionTextComponent],
+    templateUrl: './library-unit-detail.component.html',
+    styleUrl: './library-unit-detail.component.css'
 })
 export class LibraryUnitDetailComponent implements OnInit {
   readonly purposeMaxLength = TextFieldLimits.shortPurpose;

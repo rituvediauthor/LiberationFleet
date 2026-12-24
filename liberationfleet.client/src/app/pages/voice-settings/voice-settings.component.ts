@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
@@ -11,11 +11,10 @@ import { SettingsLockService } from '../../services/settings-lock.service';
 import { VoiceDevicePreferences } from '../../models/voice.model';
 
 @Component({
-  selector: 'app-voice-settings',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent, SettingsPasswordDialogComponent],
-  templateUrl: './voice-settings.component.html',
-  styleUrl: './voice-settings.component.css'
+    selector: 'app-voice-settings',
+    imports: [FormsModule, PageLayoutComponent, SettingsPasswordDialogComponent],
+    templateUrl: './voice-settings.component.html',
+    styleUrl: './voice-settings.component.css'
 })
 export class VoiceSettingsComponent implements OnInit {
   inputDevices: MediaDeviceInfo[] = [];

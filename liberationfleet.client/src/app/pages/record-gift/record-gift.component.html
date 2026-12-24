@@ -5,170 +5,216 @@
       [class.active]="(pullEdge === 'top' && pullDistance > 8) || (refreshing && pullEdge !== 'bottom')"
       [style.height.px]="refreshing && pullEdge !== 'bottom' ? 36 : (pullEdge === 'top' ? pullDistance : 0)"
       aria-live="polite">
-      <span *ngIf="refreshing && pullEdge !== 'bottom'">Refreshing…</span>
-      <span *ngIf="!refreshing && pullEdge === 'top' && pullDistance >= 56">Release to refresh</span>
-      <span *ngIf="!refreshing && pullEdge === 'top' && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
+      @if (refreshing && pullEdge !== 'bottom') {
+        <span>Refreshing…</span>
+      }
+      @if (!refreshing && pullEdge === 'top' && pullDistance >= 56) {
+        <span>Release to refresh</span>
+      }
+      @if (!refreshing && pullEdge === 'top' && pullDistance > 8 && pullDistance < 56) {
+        <span>Pull to refresh</span>
+      }
     </div>
 
     <div class="form-card">
-      <p *ngIf="loading" class="status-text">Loading reception order…</p>
+      @if (loading) {
+        <p class="status-text">Loading reception order…</p>
+      }
 
-      <div class="add-non-member-row" *ngIf="!loading && canEditReceptionOrder">
-        <button type="button" class="add-non-member-btn" (click)="onEditReceptionOrder()">
-          Edit reception order
-        </button>
-        <p class="add-non-member-hint">
-          Organizer/accountant: edit survival thresholds and season cycles immediately.
-        </p>
-      </div>
-
-      <div class="add-non-member-row" *ngIf="!loading">
-        <button type="button" class="add-non-member-btn" (click)="onAddNonCrewmate()">
-          Add non-member
-        </button>
-        <p class="add-non-member-hint">For people not on the app who still need aid recorded.</p>
-      </div>
-
-      <div class="impersonate-row" *ngIf="!loading && canImpersonateGiftGiver">
-        <label class="checkbox-row">
-          <input
-            type="checkbox"
-            [checked]="impersonateEnabled"
-            (change)="impersonateEnabled = $any($event.target).checked; onImpersonateToggle()">
-          <span>Impersonate crewmate</span>
-        </label>
-        <p class="add-non-member-hint">
-          Record a gift as if it came from another crewmate (including placeholders). The battle log will show who recorded it.
-        </p>
-        <div class="form-group" *ngIf="impersonateEnabled">
-          <label for="impersonateAsUserId">Create gift as</label>
-          <select
-            id="impersonateAsUserId"
-            class="form-input"
-            [ngModel]="impersonateAsUserId"
-            (ngModelChange)="impersonateAsUserId = $event; onImpersonateTargetChange()"
-            [ngModelOptions]="{standalone: true}">
-            <option [ngValue]="''">Select crewmate</option>
-            <option *ngFor="let member of impersonationTargets" [ngValue]="member.id">
-              {{ member.username }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <form [formGroup]="form" *ngIf="!loading">
-        <div class="gift-entry custom-entry">
-          <h2>Custom gift</h2>
-          <p class="entry-hint">Give to any crewmate outside the current reception order. Extra beyond the selected category is logged as Other.</p>
-          <div class="entry-grid">
-            <div class="form-group">
-              <label for="customRecipientId">Recipient</label>
-              <select id="customRecipientId" formControlName="customRecipientId" class="form-input" (change)="onCustomRecipientChange()">
-                <option [ngValue]="''">Select crew member</option>
-                <option *ngFor="let member of crewMembers" [ngValue]="member.id">{{ member.username }}</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="customCategory">Category</label>
-              <select id="customCategory" formControlName="customCategory" class="form-input">
-                <option value="cycle">Cycle</option>
-                <option value="survivalThreshold">Survival threshold</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="customAmount">Amount ($)</label>
-              <input id="customAmount" type="number" formControlName="customAmount" class="form-input" min="0.01" step="0.01">
-            </div>
-            <div class="form-group">
-              <label for="customPaymentPlatformId">Platform</label>
-              <select id="customPaymentPlatformId" formControlName="customPaymentPlatformId" class="form-input">
-                <option [ngValue]="''">Select platform</option>
-                <option *ngFor="let p of customPlatformOptions()" [ngValue]="p.id">{{ p.name }}</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div
-          class="gift-entry"
-          *ngFor="let entry of receptionEntries; let i = index"
-          [id]="'reception-entry-' + entry.userId"
-          [class.own-entry]="isOwnEntry(entry)"
-          [formGroup]="$any(entries.at(i))">
-          <div class="entry-header">
-            <span class="entry-name">{{ entry.username }}</span>
-            <span class="entry-you" *ngIf="isOwnEntry(entry)">You</span>
-            <span class="entry-need">{{ entryNeedLabel(entry) }}</span>
-            <span
-              class="entry-type"
-              [class.entry-type-emergency]="entry.isEmergencyCycle"
-              [class.entry-type-payback]="entry.isPaybackCycle">{{ entryTypeLabel(entry) }}</span>
-            <span *ngIf="entry.hasUnverifiedPending" class="entry-unverified" title="Includes gifts awaiting verification">Unverified gifts pending</span>
-          </div>
-
-          <p class="own-entry-hint" *ngIf="isOwnEntry(entry)">
-            Your place in the reception order. You cannot record a gift to yourself here.
+      @if (!loading && canEditReceptionOrder) {
+        <div class="add-non-member-row">
+          <button type="button" class="add-non-member-btn" (click)="onEditReceptionOrder()">
+            Edit reception order
+          </button>
+          <p class="add-non-member-hint">
+            Organizer/accountant: edit survival thresholds and season cycles immediately.
           </p>
-
-          <div class="entry-grid">
-            <div class="form-group">
-              <label [attr.for]="'amount-' + i">Gift amount ($)</label>
-              <input [id]="'amount-' + i" type="number" formControlName="amount" class="form-input" min="0.01" step="0.01" placeholder="0.00">
-            </div>
-            <div class="form-group" *ngIf="needsMiddlemanSelector(entry)">
-              <label [attr.for]="'middlemanId-' + i">Intermediary</label>
-              <select [id]="'middlemanId-' + i" formControlName="middlemanId" class="form-input" (change)="onMiddlemanChange(entry, i)">
-                <option [ngValue]="''">Select intermediary</option>
-                <option *ngFor="let mm of entry.middlemanOptions" [ngValue]="mm.userId">{{ mm.username }}</option>
-              </select>
-            </div>
-            <div class="form-group" *ngIf="platformOptionsForEntry(entry, i).length > 0">
-              <label [attr.for]="'paymentPlatformId-' + i">Platform</label>
-              <select [id]="'paymentPlatformId-' + i" formControlName="paymentPlatformId" class="form-input">
-                <option *ngFor="let p of platformOptionsForEntry(entry, i)" [ngValue]="p.id">{{ p.name }}</option>
-              </select>
-            </div>
-          </div>
-
-          <ng-container *ngIf="!isOwnEntry(entry)">
-            <p
-              class="no-viable-note"
-              *ngIf="hasNoViableMeans(entry)">
-              No viable means to give. See this crewmate's profile for viable payment platforms.
-            </p>
-            <div
-              class="preferred-info"
-              *ngIf="platformInfoLabel(entry, i) as info">
-              {{ info.prefix }}: {{ info.name }} --- {{ info.handle }}
-              <app-copy-text-button
-                *ngIf="info.handle"
-                [value]="info.handle"
-                label="payment handle">
-              </app-copy-text-button>
-            </div>
-          </ng-container>
         </div>
-      </form>
-    </div>
+      }
 
-    <div
-      class="pull-refresh pull-refresh-bottom"
-      [class.active]="(pullEdge === 'bottom' && pullDistance > 8) || (refreshing && pullEdge === 'bottom')"
-      [style.height.px]="refreshing && pullEdge === 'bottom' ? 36 : (pullEdge === 'bottom' ? pullDistance : 0)"
-      aria-live="polite">
-      <span *ngIf="refreshing && pullEdge === 'bottom'">Refreshing…</span>
-      <span *ngIf="!refreshing && pullEdge === 'bottom' && pullDistance >= 56">Release to refresh</span>
-      <span *ngIf="!refreshing && pullEdge === 'bottom' && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
-    </div>
-  </div>
-</app-page-layout>
+      @if (!loading) {
+        <div class="add-non-member-row">
+          <button type="button" class="add-non-member-btn" (click)="onAddNonCrewmate()">
+            Add non-member
+          </button>
+          <p class="add-non-member-hint">For people not on the app who still need aid recorded.</p>
+        </div>
+      }
 
-<app-confirm-dialog
-  [visible]="showConfirmDialog"
-  title="Alert"
-  message="This only records gifts that were already given by means outside of this app."
-  confirmLabel="Okay"
-  (confirmed)="onConfirmRecord()"
-  (dismissed)="onDismissDialog()">
-</app-confirm-dialog>
+      @if (!loading && canImpersonateGiftGiver) {
+        <div class="impersonate-row">
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              [checked]="impersonateEnabled"
+              (change)="impersonateEnabled = $any($event.target).checked; onImpersonateToggle()">
+              <span>Impersonate crewmate</span>
+            </label>
+            <p class="add-non-member-hint">
+              Record a gift as if it came from another crewmate (including placeholders). The battle log will show who recorded it.
+            </p>
+            @if (impersonateEnabled) {
+              <div class="form-group">
+                <label for="impersonateAsUserId">Create gift as</label>
+                <select
+                  id="impersonateAsUserId"
+                  class="form-input"
+                  [ngModel]="impersonateAsUserId"
+                  (ngModelChange)="impersonateAsUserId = $event; onImpersonateTargetChange()"
+                  [ngModelOptions]="{standalone: true}">
+                  <option [ngValue]="''">Select crewmate</option>
+                  @for (member of impersonationTargets; track member) {
+                    <option [ngValue]="member.id">
+                      {{ member.username }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+          </div>
+        }
+
+        @if (!loading) {
+          <form [formGroup]="form">
+            <div class="gift-entry custom-entry">
+              <h2>Custom gift</h2>
+              <p class="entry-hint">Give to any crewmate outside the current reception order. Extra beyond the selected category is logged as Other.</p>
+              <div class="entry-grid">
+                <div class="form-group">
+                  <label for="customRecipientId">Recipient</label>
+                  <select id="customRecipientId" formControlName="customRecipientId" class="form-input" (change)="onCustomRecipientChange()">
+                    <option [ngValue]="''">Select crew member</option>
+                    @for (member of crewMembers; track member) {
+                      <option [ngValue]="member.id">{{ member.username }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="customCategory">Category</label>
+                  <select id="customCategory" formControlName="customCategory" class="form-input">
+                    <option value="cycle">Cycle</option>
+                    <option value="survivalThreshold">Survival threshold</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="customAmount">Amount ($)</label>
+                  <input id="customAmount" type="number" formControlName="customAmount" class="form-input" min="0.01" step="0.01">
+                </div>
+                <div class="form-group">
+                  <label for="customPaymentPlatformId">Platform</label>
+                  <select id="customPaymentPlatformId" formControlName="customPaymentPlatformId" class="form-input">
+                    <option [ngValue]="''">Select platform</option>
+                    @for (p of customPlatformOptions(); track p) {
+                      <option [ngValue]="p.id">{{ p.name }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+            @for (entry of receptionEntries; track entry; let i = $index) {
+              <div
+                class="gift-entry"
+                [id]="'reception-entry-' + entry.userId"
+                [class.own-entry]="isOwnEntry(entry)"
+                [formGroup]="$any(entries.at(i))">
+                <div class="entry-header">
+                  <span class="entry-name">{{ entry.username }}</span>
+                  @if (isOwnEntry(entry)) {
+                    <span class="entry-you">You</span>
+                  }
+                  <span class="entry-need">{{ entryNeedLabel(entry) }}</span>
+                  <span
+                    class="entry-type"
+                    [class.entry-type-emergency]="entry.isEmergencyCycle"
+                  [class.entry-type-payback]="entry.isPaybackCycle">{{ entryTypeLabel(entry) }}</span>
+                  @if (entry.hasUnverifiedPending) {
+                    <span class="entry-unverified" title="Includes gifts awaiting verification">Unverified gifts pending</span>
+                  }
+                </div>
+                @if (isOwnEntry(entry)) {
+                  <p class="own-entry-hint">
+                    Your place in the reception order. You cannot record a gift to yourself here.
+                  </p>
+                }
+                <div class="entry-grid">
+                  <div class="form-group">
+                    <label [attr.for]="'amount-' + i">Gift amount ($)</label>
+                    <input [id]="'amount-' + i" type="number" formControlName="amount" class="form-input" min="0.01" step="0.01" placeholder="0.00">
+                  </div>
+                  @if (needsMiddlemanSelector(entry)) {
+                    <div class="form-group">
+                      <label [attr.for]="'middlemanId-' + i">Intermediary</label>
+                      <select [id]="'middlemanId-' + i" formControlName="middlemanId" class="form-input" (change)="onMiddlemanChange(entry, i)">
+                        <option [ngValue]="''">Select intermediary</option>
+                        @for (mm of entry.middlemanOptions; track mm) {
+                          <option [ngValue]="mm.userId">{{ mm.username }}</option>
+                        }
+                      </select>
+                    </div>
+                  }
+                  @if (platformOptionsForEntry(entry, i).length > 0) {
+                    <div class="form-group">
+                      <label [attr.for]="'paymentPlatformId-' + i">Platform</label>
+                      <select [id]="'paymentPlatformId-' + i" formControlName="paymentPlatformId" class="form-input">
+                        @for (p of platformOptionsForEntry(entry, i); track p) {
+                          <option [ngValue]="p.id">{{ p.name }}</option>
+                        }
+                      </select>
+                    </div>
+                  }
+                </div>
+                @if (!isOwnEntry(entry)) {
+                  @if (hasNoViableMeans(entry)) {
+                    <p
+                      class="no-viable-note"
+                      >
+                      No viable means to give. See this crewmate's profile for viable payment platforms.
+                    </p>
+                  }
+                  @if (platformInfoLabel(entry, i); as info) {
+                    <div
+                      class="preferred-info"
+                      >
+                      {{ info.prefix }}: {{ info.name }} --- {{ info.handle }}
+                      @if (info.handle) {
+                        <app-copy-text-button
+                          [value]="info.handle"
+                          label="payment handle">
+                        </app-copy-text-button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </form>
+        }
+      </div>
+
+      <div
+        class="pull-refresh pull-refresh-bottom"
+        [class.active]="(pullEdge === 'bottom' && pullDistance > 8) || (refreshing && pullEdge === 'bottom')"
+        [style.height.px]="refreshing && pullEdge === 'bottom' ? 36 : (pullEdge === 'bottom' ? pullDistance : 0)"
+        aria-live="polite">
+        @if (refreshing && pullEdge === 'bottom') {
+          <span>Refreshing…</span>
+        }
+        @if (!refreshing && pullEdge === 'bottom' && pullDistance >= 56) {
+          <span>Release to refresh</span>
+        }
+        @if (!refreshing && pullEdge === 'bottom' && pullDistance > 8 && pullDistance < 56) {
+          <span>Pull to refresh</span>
+        }
+      </div>
+    </div>
+  </app-page-layout>
+
+  <app-confirm-dialog
+    [visible]="showConfirmDialog"
+    title="Alert"
+    message="This only records gifts that were already given by means outside of this app."
+    confirmLabel="Okay"
+    (confirmed)="onConfirmRecord()"
+    (dismissed)="onDismissDialog()">
+  </app-confirm-dialog>

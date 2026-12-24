@@ -12,7 +12,7 @@ import {
   ViewChild,
   inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { firstValueFrom } from 'rxjs';
 import { DiscussionListItem } from '../../models/crew-discussion.model';
 import { ProposalListItem } from '../../models/proposal.model';
@@ -28,11 +28,10 @@ import { formatEventStart, isUpcomingEvent } from '../../utils/forum-event.util'
  * the space has no future events.
  */
 @Component({
-  selector: 'app-upcoming-events-widget',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './upcoming-events-widget.component.html',
-  styleUrls: ['./upcoming-events-widget.component.css']
+    selector: 'app-upcoming-events-widget',
+    imports: [],
+    templateUrl: './upcoming-events-widget.component.html',
+    styleUrls: ['./upcoming-events-widget.component.css']
 })
 export class UpcomingEventsWidgetComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() scope: ForumEventScope = 'crew';

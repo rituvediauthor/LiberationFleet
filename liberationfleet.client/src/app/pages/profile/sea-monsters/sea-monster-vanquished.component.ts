@@ -15,30 +15,39 @@ import {
 } from '../../../models/sea-monster.model';
 
 @Component({
-  selector: 'app-sea-monster-vanquished',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
-  template: `
+    selector: 'app-sea-monster-vanquished',
+    imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
+    template: `
     <app-page-layout [backButton]="backButton">
       <div class="monster-page">
-        <p *ngIf="loading" class="state-text">Loading {{ treasure ? 'treasure maps' : 'sea monsters' }}...</p>
-        <article class="monster-card" *ngFor="let monster of monsters">
-          <p class="monster-name">{{ monster.name }}</p>
-          <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
-          <p class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-            {{ treasure ? 'Value gained' : 'Loot liberated' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+        @if (loading) {
+          <p class="state-text">Loading {{ treasure ? 'treasure maps' : 'sea monsters' }}...</p>
+        }
+        @for (monster of monsters; track monster) {
+          <article class="monster-card">
+            <p class="monster-name">{{ monster.name }}</p>
+            <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="kind"></app-monster-meter>
+            @if (monster.monthlyLootAmount != null) {
+              <p class="monster-meta">
+                {{ treasure ? 'Value gained' : 'Loot liberated' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+              </p>
+            }
+            @if (monster.vanquishedAt) {
+              <p class="monster-meta">
+                {{ treasure ? 'Claimed' : 'Vanquished' }} {{ monster.vanquishedAt | date:'mediumDate' }}
+              </p>
+            }
+          </article>
+        }
+        @if (!loading && !monsters.length) {
+          <p class="state-text">
+            {{ treasure ? 'No claimed treasure yet.' : 'No vanquished sea monsters.' }}
           </p>
-          <p class="monster-meta" *ngIf="monster.vanquishedAt">
-            {{ treasure ? 'Claimed' : 'Vanquished' }} {{ monster.vanquishedAt | date:'mediumDate' }}
-          </p>
-        </article>
-        <p *ngIf="!loading && !monsters.length" class="state-text">
-          {{ treasure ? 'No claimed treasure yet.' : 'No vanquished sea monsters.' }}
-        </p>
+        }
       </div>
     </app-page-layout>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .monster-page {
       display: flex;
       flex-direction: column;

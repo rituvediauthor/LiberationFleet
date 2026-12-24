@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
@@ -27,18 +27,16 @@ type PaymentPlatformSnapshot = {
 };
 
 @Component({
-  selector: 'app-season-info',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-season-info',
+    imports: [
     FormsModule,
     ReactiveFormsModule,
     PageLayoutComponent,
     PaymentPlatformEditorComponent,
     IdentityGroupsEditorComponent
-  ],
-  templateUrl: './season-info.component.html',
-  styleUrl: './season-info.component.css'
+],
+    templateUrl: './season-info.component.html',
+    styleUrl: './season-info.component.css'
 })
 export class SeasonInfoComponent implements OnInit {
   readonly emergencyLevelHint = EMERGENCY_LEVEL_HINT;

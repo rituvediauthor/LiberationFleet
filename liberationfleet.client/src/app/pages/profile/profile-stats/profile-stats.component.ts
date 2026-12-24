@@ -9,11 +9,10 @@ import { UserProfile } from '../../../models/profile.model';
 import { navigateToDonate, shouldShowDonateCtas$ } from '../../../utils/donation-nav.util';
 
 @Component({
-  selector: 'app-profile-stats',
-  standalone: true,
-  imports: [CommonModule, AsyncPipe, PageLayoutComponent],
-  templateUrl: './profile-stats.component.html',
-  styleUrls: ['../profile-panel.css']
+    selector: 'app-profile-stats',
+    imports: [CommonModule, AsyncPipe, PageLayoutComponent],
+    templateUrl: './profile-stats.component.html',
+    styleUrls: ['../profile-panel.css']
 })
 export class ProfileStatsComponent implements OnInit {
   profile: UserProfile | null = null;

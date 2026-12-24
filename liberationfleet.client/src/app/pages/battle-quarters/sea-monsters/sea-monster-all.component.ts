@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
 import { NavigationService } from '../../../services/navigation.service';
@@ -12,42 +12,54 @@ const SEARCH_BASE = '/app/crew/battle-quarters/sea-monsters';
 const ALL_ROUTE = `${SEARCH_BASE}/all`;
 
 @Component({
-  selector: 'app-sea-monster-all',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, MonsterMeterComponent],
-  template: `
+    selector: 'app-sea-monster-all',
+    imports: [PageLayoutComponent, MonsterMeterComponent],
+    template: `
     <app-page-layout [backButton]="backButton">
       <div class="all-page">
-        <p *ngIf="loading" class="state-text">Loading crew monsters and treasure maps...</p>
-        <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
-        <button
-          type="button"
-          class="monster-card"
-          [class.emergency]="monster.isEmergency"
-          *ngFor="let monster of monsters; trackBy: trackById"
-          (click)="openCombat(monster)">
-          <div class="monster-main">
-            <span class="combatant" *ngIf="monster.combatantDisplayName">{{ monster.combatantDisplayName }}</span>
-            <span class="monster-name">
-              <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
-              {{ monster.name }}
-            </span>
-            <span class="emergency-tag" *ngIf="monster.isEmergency">Emergency</span>
-            <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
-            <span class="monster-remaining">
-              {{ formatMonsterMoney(monster.amountRemaining) }} {{ isTreasureMap(monster) ? 'to go' : 'remaining' }}
-            </span>
-            <span class="monster-meta" *ngIf="monster.monthlyLootAmount != null">
-              {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
-            </span>
-          </div>
-          <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
-        </button>
-        <p *ngIf="!loading && !error && !monsters.length" class="state-text">No active crew monsters or treasure maps right now.</p>
+        @if (loading) {
+          <p class="state-text">Loading crew monsters and treasure maps...</p>
+        }
+        @if (!loading && error) {
+          <p class="state-text error">{{ error }}</p>
+        }
+        @for (monster of monsters; track trackById($index, monster)) {
+          <button
+            type="button"
+            class="monster-card"
+            [class.emergency]="monster.isEmergency"
+            (click)="openCombat(monster)">
+            <div class="monster-main">
+              @if (monster.combatantDisplayName) {
+                <span class="combatant">{{ monster.combatantDisplayName }}</span>
+              }
+              <span class="monster-name">
+                <i class="fa-solid" [class.fa-map]="isTreasureMap(monster)" [class.fa-dragon]="!isTreasureMap(monster)" aria-hidden="true"></i>
+                {{ monster.name }}
+              </span>
+              @if (monster.isEmergency) {
+                <span class="emergency-tag">Emergency</span>
+              }
+              <app-monster-meter [needed]="monster.amountNeeded" [remaining]="monster.amountRemaining" [kind]="monster.kind"></app-monster-meter>
+              <span class="monster-remaining">
+                {{ formatMonsterMoney(monster.amountRemaining) }} {{ isTreasureMap(monster) ? 'to go' : 'remaining' }}
+              </span>
+              @if (monster.monthlyLootAmount != null) {
+                <span class="monster-meta">
+                  {{ isTreasureMap(monster) ? 'Value' : 'Loot' }}: {{ formatMonsterMoney(monster.monthlyLootAmount) }}/month
+                </span>
+              }
+            </div>
+            <i class="fa-solid fa-angle-right chevron" aria-hidden="true"></i>
+          </button>
+        }
+        @if (!loading && !error && !monsters.length) {
+          <p class="state-text">No active crew monsters or treasure maps right now.</p>
+        }
       </div>
     </app-page-layout>
-  `,
-  styleUrls: ['./sea-monster-all.component.css']
+    `,
+    styleUrls: ['./sea-monster-all.component.css']
 })
 export class SeaMonsterAllComponent implements OnInit, AfterViewInit {
   @ViewChild(PageLayoutComponent) pageLayout?: PageLayoutComponent;

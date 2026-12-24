@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../../components/page-layout/page-layout.component';
@@ -16,11 +16,10 @@ import { UserAvatarComponent } from '../../../components/user-avatar/user-avatar
 import { NotificationContentService } from '../../../services/notification-content.service';
 
 @Component({
-  selector: 'app-crewmate-list',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent, UserAvatarComponent],
-  templateUrl: './crewmate-list.component.html',
-  styleUrl: './crewmate-list.component.css'
+    selector: 'app-crewmate-list',
+    imports: [PageLayoutComponent, UserAvatarComponent],
+    templateUrl: './crewmate-list.component.html',
+    styleUrl: './crewmate-list.component.css'
 })
 export class CrewmateListComponent implements OnInit, OnDestroy {
   crewmates: CrewmateListItem[] = [];

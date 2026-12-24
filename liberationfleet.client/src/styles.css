@@ -1,4 +1,4 @@
-@import './themes/light.css';
+﻿@import './themes/light.css';
 @import './themes/dark.css';
 @import './themes/base.css';
 @import './themes/a11y.css';
@@ -268,68 +268,23 @@ app-root {
   position: relative;
 }
 
-.mention-composer-shell {
-  /* Textarea alone sizes the shell; backdrop is painted underneath and must not grow the row. */
-  position: relative;
-  display: block;
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-}
-
-.mention-composer-shell > textarea {
-  display: block;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  /* Match backdrop layout when a scrollbar appears. */
-  scrollbar-gutter: stable;
-}
-
-/*
- * The textarea paints its own text so the caret always sits on the visible glyphs.
- * The backdrop only paints mention tints underneath (its text is transparent), so any
- * platform wrap/padding difference can shift a tint but never the caret.
- */
-.mention-composer-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  overflow-wrap: anywhere;
-  color: transparent;
-  border: 1px solid transparent;
-  background: transparent;
-  box-sizing: border-box;
-  scrollbar-gutter: stable;
-}
-
-textarea.mention-composer-input {
-  color: var(--lf-color-text-primary);
-  caret-color: var(--lf-color-text-primary);
-  background: transparent;
-}
-
 .mention-highlight {
   font-weight: inherit;
   font-style: inherit;
   color: var(--lf-color-accent);
 }
 
-/* Background-only tint: padding or weight changes would alter wrapping. */
-.mention-composer-backdrop .mention-highlight {
-  color: transparent;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--lf-color-accent) 22%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lf-color-accent) 22%, transparent);
-}
-
 .mention-text {
   white-space: pre-wrap;
   word-wrap: break-word;
+}
+
+.mention-text .text-link {
+  color: var(--lf-color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .mention-dropdown {

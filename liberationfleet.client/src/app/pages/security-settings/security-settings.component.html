@@ -2,166 +2,202 @@
   <div class="security-settings-page">
     <p class="intro">Manage sign-in protection, devices, and sensitive preference changes.</p>
 
-    <p *ngIf="loading" class="state-text">Loading security settings...</p>
-    <p *ngIf="!loading && errorMessage" class="state-text error">{{ errorMessage }}</p>
+    @if (loading) {
+      <p class="state-text">Loading security settings...</p>
+    }
+    @if (!loading && errorMessage) {
+      <p class="state-text error">{{ errorMessage }}</p>
+    }
 
-    <nav class="section-nav" *ngIf="!loading" aria-label="Security sections">
-      <button type="button" class="nav-link" (click)="goToAlerts()">
-        <span class="nav-label">Security alerts</span>
-        <i class="fa-solid fa-angle-right nav-chevron" aria-hidden="true"></i>
-      </button>
+    @if (!loading) {
+      <nav class="section-nav" aria-label="Security sections">
+        <button type="button" class="nav-link" (click)="goToAlerts()">
+          <span class="nav-label">Security alerts</span>
+          <i class="fa-solid fa-angle-right nav-chevron" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="nav-link" (click)="goToPasswordUpdate()">
+          <span class="nav-label">Password update</span>
+          <i class="fa-solid fa-angle-right nav-chevron" aria-hidden="true"></i>
+        </button>
+      </nav>
+    }
 
-      <button type="button" class="nav-link" (click)="goToPasswordUpdate()">
-        <span class="nav-label">Password update</span>
-        <i class="fa-solid fa-angle-right nav-chevron" aria-hidden="true"></i>
-      </button>
-    </nav>
+    @if (!loading) {
+      <section class="settings-section">
+        <h2>Two-factor authentication</h2>
+        <p class="toggle-description mfa-lead">
+          When email MFA is on, we send a 6-digit code to your account email after your password is accepted.
+        </p>
+        @if (!mfaChallengeToken) {
+          <label class="toggle-row">
+            <input
+              type="checkbox"
+              [checked]="settings.twoFactorEnabled"
+              [disabled]="mfaBusy || !(settings.mfaAvailable ?? true)"
+              (change)="onMfaToggle($any($event.target).checked)">
+              <span class="toggle-copy">
+                <span class="toggle-label">Email verification code at sign-in</span>
+                <span class="toggle-description">
+                  {{ settings.twoFactorEnabled ? 'Enabled (Email OTP).' : 'Off — password only.' }}
+                </span>
+              </span>
+            </label>
+          }
+          @if (mfaChallengeToken) {
+            <div class="mfa-confirm">
+              <p class="state-text">{{ mfaHint }}</p>
+              <label class="field">
+                <span>Verification code</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  [(ngModel)]="mfaCode"
+                  [disabled]="mfaBusy">
+                </label>
+                <div class="device-actions mfa-actions">
+                  <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="confirmMfaChange()">
+                    Confirm
+                  </button>
+                  <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="resendMfaSettingsCode()">
+                    Resend code
+                  </button>
+                  <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="cancelMfaChallenge()">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            }
+          </section>
+        }
 
-    <section class="settings-section" *ngIf="!loading">
-      <h2>Two-factor authentication</h2>
-      <p class="toggle-description mfa-lead">
-        When email MFA is on, we send a 6-digit code to your account email after your password is accepted.
-      </p>
+        @if (!loading) {
+          <section class="settings-section">
+            <h2>Save login info</h2>
+            <label class="toggle-row">
+              <input
+                type="checkbox"
+                [checked]="rememberLogin"
+                (change)="onRememberLoginChange($any($event.target).checked)">
+                <span class="toggle-copy">
+                  <span class="toggle-label">Remember this user on this device</span>
+                  <span class="toggle-description">Keeps you signed in after closing the browser.</span>
+                </span>
+              </label>
+            </section>
+          }
 
-      <label class="toggle-row" *ngIf="!mfaChallengeToken">
-        <input
-          type="checkbox"
-          [checked]="settings.twoFactorEnabled"
-          [disabled]="mfaBusy || !(settings.mfaAvailable ?? true)"
-          (change)="onMfaToggle($any($event.target).checked)">
-        <span class="toggle-copy">
-          <span class="toggle-label">Email verification code at sign-in</span>
-          <span class="toggle-description">
-            {{ settings.twoFactorEnabled ? 'Enabled (Email OTP).' : 'Off — password only.' }}
-          </span>
-        </span>
-      </label>
+          @if (!loading) {
+            <section class="settings-section">
+              <h2>Save decryption key to client</h2>
+              <label class="toggle-row">
+                <input
+                  type="checkbox"
+                  [checked]="saveDecryptionKey"
+                  (change)="onSaveDecryptionKeyChange($any($event.target).checked)">
+                  <span class="toggle-copy">
+                    <span class="toggle-label">Save decryption keys on this device</span>
+                    <span class="toggle-description">Stores recovery phrases per user so switching accounts does not erase saved keys.</span>
+                  </span>
+                </label>
+              </section>
+            }
 
-      <div *ngIf="mfaChallengeToken" class="mfa-confirm">
-        <p class="state-text">{{ mfaHint }}</p>
-        <label class="field">
-          <span>Verification code</span>
-          <input
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            [(ngModel)]="mfaCode"
-            [disabled]="mfaBusy">
-        </label>
-        <div class="device-actions mfa-actions">
-          <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="confirmMfaChange()">
-            Confirm
-          </button>
-          <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="resendMfaSettingsCode()">
-            Resend code
-          </button>
-          <button type="button" class="device-action-btn" [disabled]="mfaBusy" (click)="cancelMfaChallenge()">
-            Cancel
-          </button>
-        </div>
-      </div>
-    </section>
+            @if (!loading) {
+              <section class="settings-section">
+                <h2>Lock settings with a password</h2>
+                <label class="toggle-row">
+                  <input
+                    type="checkbox"
+                    [checked]="settings.lockSettingsWithPassword"
+                    (change)="onLockSettingsChange($any($event.target).checked)">
+                    <span class="toggle-copy">
+                      <span class="toggle-label">Require password before saving preferences</span>
+                      <span class="toggle-description">Applies to most preference pages that use Save (theme is excluded).</span>
+                    </span>
+                  </label>
+                  @if (settings.lockSettingsWithPassword && !settings.hasSettingsLockPassword) {
+                    <label class="field">
+                      <span>New settings lock password</span>
+                      <input type="password" [(ngModel)]="newSettingsLockPassword" autocomplete="new-password">
+                    </label>
+                  }
+                  @if (settings.lockSettingsWithPassword && settings.hasSettingsLockPassword) {
+                    <label class="field">
+                      <span>Change settings lock password (optional)</span>
+                      <input type="password" [(ngModel)]="newSettingsLockPassword" autocomplete="new-password">
+                    </label>
+                  }
+                  @if (!settings.lockSettingsWithPassword && settings.hasSettingsLockPassword) {
+                    <label class="field">
+                      <span>Current settings lock password</span>
+                      <input type="password" [(ngModel)]="currentSettingsLockPassword" autocomplete="current-password">
+                    </label>
+                  }
+                </section>
+              }
 
-    <section class="settings-section" *ngIf="!loading">
-      <h2>Save login info</h2>
-      <label class="toggle-row">
-        <input
-          type="checkbox"
-          [checked]="rememberLogin"
-          (change)="onRememberLoginChange($any($event.target).checked)">
-        <span class="toggle-copy">
-          <span class="toggle-label">Remember this user on this device</span>
-          <span class="toggle-description">Keeps you signed in after closing the browser.</span>
-        </span>
-      </label>
-    </section>
+              @if (!loading) {
+                <section class="settings-section">
+                  <h2>Your registered devices</h2>
+                  @if (devices.length === 0) {
+                    <p class="state-text">No devices registered yet.</p>
+                  }
+                  @if (devices.length > 0) {
+                    <ul class="device-list">
+                      @for (device of devices; track device) {
+                        <li class="device-item">
+                          <div class="device-copy">
+                            <span class="device-name">
+                              {{ device.displayName }}
+                              @if (device.isCurrent) {
+                                <span class="device-badge current">This device</span>
+                              }
+                              @if (device.isTrusted) {
+                                <span class="device-badge trusted">Registered</span>
+                              }
+                              @if (device.isBlocked) {
+                                <span class="device-badge blocked">Blocked</span>
+                              }
+                            </span>
+                            <span class="device-meta">Last seen {{ formatDate(device.lastSeenAt) }}</span>
+                          </div>
+                          @if (!device.isCurrent) {
+                            <div class="device-actions">
+                              @if (!device.isBlocked) {
+                                <button
+                                  type="button"
+                                  class="device-action-btn"
+                                  [disabled]="deviceActionLoading"
+                                  (click)="blockDevice(device)">
+                                  Block
+                                </button>
+                              }
+                              @if (device.isBlocked) {
+                                <button
+                                  type="button"
+                                  class="device-action-btn"
+                                  [disabled]="deviceActionLoading"
+                                  (click)="unblockDevice(device)">
+                                  Unblock
+                                </button>
+                              }
+                            </div>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+                </section>
+              }
+            </div>
+          </app-page-layout>
 
-    <section class="settings-section" *ngIf="!loading">
-      <h2>Save decryption key to client</h2>
-      <label class="toggle-row">
-        <input
-          type="checkbox"
-          [checked]="saveDecryptionKey"
-          (change)="onSaveDecryptionKeyChange($any($event.target).checked)">
-        <span class="toggle-copy">
-          <span class="toggle-label">Save decryption keys on this device</span>
-          <span class="toggle-description">Stores recovery phrases per user so switching accounts does not erase saved keys.</span>
-        </span>
-      </label>
-    </section>
-
-    <section class="settings-section" *ngIf="!loading">
-      <h2>Lock settings with a password</h2>
-      <label class="toggle-row">
-        <input
-          type="checkbox"
-          [checked]="settings.lockSettingsWithPassword"
-          (change)="onLockSettingsChange($any($event.target).checked)">
-        <span class="toggle-copy">
-          <span class="toggle-label">Require password before saving preferences</span>
-          <span class="toggle-description">Applies to most preference pages that use Save (theme is excluded).</span>
-        </span>
-      </label>
-
-      <label class="field" *ngIf="settings.lockSettingsWithPassword && !settings.hasSettingsLockPassword">
-        <span>New settings lock password</span>
-        <input type="password" [(ngModel)]="newSettingsLockPassword" autocomplete="new-password">
-      </label>
-
-      <label class="field" *ngIf="settings.lockSettingsWithPassword && settings.hasSettingsLockPassword">
-        <span>Change settings lock password (optional)</span>
-        <input type="password" [(ngModel)]="newSettingsLockPassword" autocomplete="new-password">
-      </label>
-
-      <label class="field" *ngIf="!settings.lockSettingsWithPassword && settings.hasSettingsLockPassword">
-        <span>Current settings lock password</span>
-        <input type="password" [(ngModel)]="currentSettingsLockPassword" autocomplete="current-password">
-      </label>
-    </section>
-
-    <section class="settings-section" *ngIf="!loading">
-      <h2>Your registered devices</h2>
-      <p *ngIf="devices.length === 0" class="state-text">No devices registered yet.</p>
-      <ul class="device-list" *ngIf="devices.length > 0">
-        <li class="device-item" *ngFor="let device of devices">
-          <div class="device-copy">
-            <span class="device-name">
-              {{ device.displayName }}
-              <span *ngIf="device.isCurrent" class="device-badge current">This device</span>
-              <span *ngIf="device.isTrusted" class="device-badge trusted">Registered</span>
-              <span *ngIf="device.isBlocked" class="device-badge blocked">Blocked</span>
-            </span>
-            <span class="device-meta">Last seen {{ formatDate(device.lastSeenAt) }}</span>
-          </div>
-          <div class="device-actions" *ngIf="!device.isCurrent">
-            <button
-              type="button"
-              class="device-action-btn"
-              *ngIf="!device.isBlocked"
-              [disabled]="deviceActionLoading"
-              (click)="blockDevice(device)">
-              Block
-            </button>
-            <button
-              type="button"
-              class="device-action-btn"
-              *ngIf="device.isBlocked"
-              [disabled]="deviceActionLoading"
-              (click)="unblockDevice(device)">
-              Unblock
-            </button>
-          </div>
-        </li>
-      </ul>
-    </section>
-  </div>
-</app-page-layout>
-
-<app-settings-password-dialog
-  [visible]="showPasswordDialog"
-  [errorMessage]="passwordDialogError"
-  [verifying]="passwordDialogVerifying"
-  (confirmed)="onPasswordDialogConfirmed($event)"
-  (dismissed)="onPasswordDialogDismissed()">
-</app-settings-password-dialog>
+          <app-settings-password-dialog
+            [visible]="showPasswordDialog"
+            [errorMessage]="passwordDialogError"
+            [verifying]="passwordDialogVerifying"
+            (confirmed)="onPasswordDialogConfirmed($event)"
+            (dismissed)="onPasswordDialogDismissed()">
+          </app-settings-password-dialog>

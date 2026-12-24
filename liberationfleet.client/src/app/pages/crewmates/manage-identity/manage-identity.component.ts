@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,11 +9,10 @@ import { ToastService } from '../../../components/toast/toast.component';
 import { CrewmateListItem, CrewmateProfile } from '../../../models/crewmate.model';
 
 @Component({
-  selector: 'app-manage-identity',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PageLayoutComponent],
-  templateUrl: './manage-identity.component.html',
-  styleUrl: './manage-identity.component.css'
+    selector: 'app-manage-identity',
+    imports: [FormsModule, PageLayoutComponent],
+    templateUrl: './manage-identity.component.html',
+    styleUrl: './manage-identity.component.css'
 })
 export class ManageIdentityComponent implements OnInit {
   profile: CrewmateProfile | null = null;

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PageLayoutComponent, ActionBarButton } from '../../../../components/page-layout/page-layout.component';
@@ -23,10 +23,8 @@ import { EventScheduleFieldComponent } from '../../../../components/event-schedu
 import { eventStartError, fromDateTimeLocalValue } from '../../../../utils/forum-event.util';
 
 @Component({
-  selector: 'app-fleet-forum-create',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-fleet-forum-create',
+    imports: [
     ReactiveFormsModule,
     PageLayoutComponent,
     ProposalAttachmentPickerComponent,
@@ -34,9 +32,9 @@ import { eventStartError, fromDateTimeLocalValue } from '../../../../utils/forum
     MentionAutocompleteDirective,
     CharCounterComponent,
     EventScheduleFieldComponent
-  ],
-  templateUrl: './fleet-forum-create.component.html',
-  styleUrl: './fleet-forum-create.component.css'
+],
+    templateUrl: './fleet-forum-create.component.html',
+    styleUrl: './fleet-forum-create.component.css'
 })
 export class FleetForumCreateComponent implements OnInit {
   form!: FormGroup;

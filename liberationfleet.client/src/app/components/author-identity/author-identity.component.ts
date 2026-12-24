@@ -1,14 +1,13 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
 @Component({
-  selector: 'app-author-identity',
-  standalone: true,
-  imports: [CommonModule, RouterLink, UserAvatarComponent],
-  templateUrl: './author-identity.component.html',
-  styleUrl: './author-identity.component.css'
+    selector: 'app-author-identity',
+    imports: [RouterLink, UserAvatarComponent],
+    templateUrl: './author-identity.component.html',
+    styleUrl: './author-identity.component.css'
 })
 export class AuthorIdentityComponent {
   /** Author user id used for crewmate navigation when content is not anonymous. */

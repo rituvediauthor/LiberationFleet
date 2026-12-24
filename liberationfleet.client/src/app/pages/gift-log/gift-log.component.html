@@ -1,147 +1,184 @@
 <div class="gift-log-page">
-  <app-location-header *ngIf="locationHeaderInfo" [info]="locationHeaderInfo">
-    <button *ngIf="!isFleetScope" type="button" class="season-info-link" (click)="goToSeasonInfo()">My giving info</button>
-  </app-location-header>
+  @if (locationHeaderInfo) {
+    <app-location-header [info]="locationHeaderInfo">
+      @if (!isFleetScope) {
+        <button type="button" class="season-info-link" (click)="goToSeasonInfo()">My giving info</button>
+      }
+    </app-location-header>
+  }
   <div class="log-scroll" #logContainer [class.scope-fleet]="isFleetScope">
     <div class="scroll-page-body log-channel-body">
-      <p *ngIf="loading" class="state-text">{{ isFleetScope ? 'Loading gift log…' : 'Loading battle log…' }}</p>
-      <p *ngIf="errorMessage" class="state-text error">{{ errorMessage }}</p>
-      <p *ngIf="loadingMore" class="state-text">Loading older entries…</p>
+      @if (loading) {
+        <p class="state-text">{{ isFleetScope ? 'Loading gift log…' : 'Loading battle log…' }}</p>
+      }
+      @if (errorMessage) {
+        <p class="state-text error">{{ errorMessage }}</p>
+      }
+      @if (loadingMore) {
+        <p class="state-text">Loading older entries…</p>
+      }
 
-      <p *ngIf="!loading && !errorMessage && entries.length === 0" class="state-text">
-        <ng-container *ngIf="isFleetScope; else crewEmpty">
-          {{ userInSeason ? 'No gifts recorded yet.' : 'Join the season to record gifts. You can still view the gift log if available.' }}
-        </ng-container>
-        <ng-template #crewEmpty>
-          {{ userInSeason ? 'No battles recorded yet.' : 'Join the season to use Crew Support. You can still view the battle log if available.' }}
-        </ng-template>
-      </p>
+      @if (!loading && !errorMessage && entries.length === 0) {
+        <p class="state-text">
+          @if (isFleetScope) {
+            {{ userInSeason ? 'No gifts recorded yet.' : 'Join the season to record gifts. You can still view the gift log if available.' }}
+          } @else {
+            {{ userInSeason ? 'No battles recorded yet.' : 'Join the season to use Crew Support. You can still view the battle log if available.' }}
+          }
+        </p>
+      }
 
-      <div class="log-list" *ngIf="!loading && !errorMessage && entries.length > 0">
-        <article
-          *ngFor="let entry of entries; let i = index"
-          class="log-entry"
-          [lfNotificationTarget]="entry.id"
-          [lfNotificationPrefix]="notifyPrefix"
-          [lfHighlightId]="highlightId"
-          [class.highlighted]="isHighlighted(entry)"
-          [class.flagged-not-complete]="entry.displayFlag === 'notComplete'"
-          [class.flagged-cant-complete]="entry.displayFlag === 'cantComplete'"
-          [class.flagged-unverified]="entry.displayFlag === 'unverified' || entry.status === 'unverified'"
-          [class.celebration]="isCelebration(entry)">
-          <div
-            *ngIf="hasMore && i === loadMoreTriggerIndex"
-            #loadMoreSentinel
-            class="load-more-sentinel"
-            aria-hidden="true"></div>
-          <button type="button" class="log-entry-open" (click)="openGiftDetail(entry)">
-            <p class="log-message">{{ entry.message }}</p>
-            <p class="impersonation-tag" *ngIf="entry.impersonatedByUsername">
-              impersonated by {{ entry.impersonatedByUsername }}
-            </p>
-            <p class="verified-by-tag" *ngIf="entry.verifiedByUsername">
-              Verified by: {{ entry.verifiedByUsername }}
-            </p>
-            <div class="log-meta-badges">
-              <span *ngIf="categoryLabel(entry)" class="category-badge">{{ categoryLabel(entry) }}</span>
-              <span *ngIf="entry.displayFlag === 'unverified' || entry.status === 'unverified'" class="unverified-badge">Unverified</span>
-            </div>
-            <time class="log-time">{{ formatTimestamp(entry.timestamp) }}</time>
-          </button>
-
-          <div *ngIf="entry.availableActions?.length" class="verification-row">
-            <button
-              *ngIf="hasAction(entry, 'confirmReceived')"
-              type="button"
-              class="verify-btn received-btn"
-              [disabled]="verifyingGiftId === entry.id"
-              (click)="verifyGift(entry, 'confirmReceived')">
-              Received
-            </button>
-            <button
-              *ngIf="hasAction(entry, 'confirmNotReceived')"
-              type="button"
-              class="verify-btn not-received-btn"
-              [disabled]="verifyingGiftId === entry.id"
-              (click)="verifyGift(entry, 'confirmNotReceived')">
-              Not Received
-            </button>
-            <button
-              *ngIf="hasAction(entry, 'cantComplete')"
-              type="button"
-              class="verify-btn cant-complete-btn"
-              [disabled]="verifyingGiftId === entry.id"
-              (click)="verifyGift(entry, 'cantComplete')">
-              Can't Complete
-            </button>
-
-            <div *ngIf="hasAction(entry, 'completeTransfer')" class="complete-transfer-row">
-              <select
-                class="platform-select"
-                [(ngModel)]="completionPlatformSelections[entry.id]">
-                <option [ngValue]="''">Select payment platform</option>
-                <option
-                  *ngFor="let option of entry.completionPlatformOptions"
-                  [ngValue]="option.id">
-                  {{ option.name }}
-                </option>
-              </select>
-              <button
-                type="button"
-                class="verify-btn complete-btn"
-                [disabled]="verifyingGiftId === entry.id || !canCompleteTransfer(entry)"
-                (click)="verifyGift(entry, 'completeTransfer')">
-                Complete
+      @if (!loading && !errorMessage && entries.length > 0) {
+        <div class="log-list">
+          @for (entry of entries; track entry; let i = $index) {
+            <article
+              class="log-entry"
+              [lfNotificationTarget]="entry.id"
+              [lfNotificationPrefix]="notifyPrefix"
+              [lfHighlightId]="highlightId"
+              [class.highlighted]="isHighlighted(entry)"
+              [class.flagged-not-complete]="entry.displayFlag === 'notComplete'"
+              [class.flagged-cant-complete]="entry.displayFlag === 'cantComplete'"
+              [class.flagged-unverified]="entry.displayFlag === 'unverified' || entry.status === 'unverified'"
+              [class.celebration]="isCelebration(entry)">
+              @if (hasMore && i === loadMoreTriggerIndex) {
+                <div
+                  #loadMoreSentinel
+                  class="load-more-sentinel"
+                aria-hidden="true"></div>
+              }
+              <button type="button" class="log-entry-open" (click)="openGiftDetail(entry)">
+                <p class="log-message">{{ entry.message }}</p>
+                @if (entry.impersonatedByUsername) {
+                  <p class="impersonation-tag">
+                    impersonated by {{ entry.impersonatedByUsername }}
+                  </p>
+                }
+                @if (entry.verifiedByUsername) {
+                  <p class="verified-by-tag">
+                    Verified by: {{ entry.verifiedByUsername }}
+                  </p>
+                }
+                <div class="log-meta-badges">
+                  @if (categoryLabel(entry)) {
+                    <span class="category-badge">{{ categoryLabel(entry) }}</span>
+                  }
+                  @if (entry.displayFlag === 'unverified' || entry.status === 'unverified') {
+                    <span class="unverified-badge">Unverified</span>
+                  }
+                </div>
+                <time class="log-time">{{ formatTimestamp(entry.timestamp) }}</time>
               </button>
-            </div>
-          </div>
-
-          <div class="log-engagement-wrap" (click)="$event.stopPropagation()">
-            <app-forum-engagement-bar
-              [likeCount]="entry.likeCount ?? 0"
-              [liked]="!!entry.likedByCurrentUser"
-              [commentCount]="entry.commentCount ?? 0"
-              [likeBusy]="likingEntryId === entry.id"
-              (likeClick)="toggleEntryLike(entry)"
-              (commentClick)="openGiftDetail(entry)"
-              (viewLikesClick)="openEntryLikers(entry)">
-            </app-forum-engagement-bar>
-          </div>
-        </article>
-      </div>
+              @if (entry.availableActions?.length) {
+                <div class="verification-row">
+                  @if (hasAction(entry, 'confirmReceived')) {
+                    <button
+                      type="button"
+                      class="verify-btn received-btn"
+                      [disabled]="verifyingGiftId === entry.id"
+                      (click)="verifyGift(entry, 'confirmReceived')">
+                      Received
+                    </button>
+                  }
+                  @if (hasAction(entry, 'confirmNotReceived')) {
+                    <button
+                      type="button"
+                      class="verify-btn not-received-btn"
+                      [disabled]="verifyingGiftId === entry.id"
+                      (click)="verifyGift(entry, 'confirmNotReceived')">
+                      Not Received
+                    </button>
+                  }
+                  @if (hasAction(entry, 'cantComplete')) {
+                    <button
+                      type="button"
+                      class="verify-btn cant-complete-btn"
+                      [disabled]="verifyingGiftId === entry.id"
+                      (click)="verifyGift(entry, 'cantComplete')">
+                      Can't Complete
+                    </button>
+                  }
+                  @if (hasAction(entry, 'completeTransfer')) {
+                    <div class="complete-transfer-row">
+                      <select
+                        class="platform-select"
+                        [(ngModel)]="completionPlatformSelections[entry.id]">
+                        <option [ngValue]="''">Select payment platform</option>
+                        @for (option of entry.completionPlatformOptions; track option) {
+                          <option
+                            [ngValue]="option.id">
+                            {{ option.name }}
+                          </option>
+                        }
+                      </select>
+                      <button
+                        type="button"
+                        class="verify-btn complete-btn"
+                        [disabled]="verifyingGiftId === entry.id || !canCompleteTransfer(entry)"
+                        (click)="verifyGift(entry, 'completeTransfer')">
+                        Complete
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+              <div class="log-engagement-wrap" (click)="$event.stopPropagation()">
+                <app-forum-engagement-bar
+                  [likeCount]="entry.likeCount ?? 0"
+                  [liked]="!!entry.likedByCurrentUser"
+                  [commentCount]="entry.commentCount ?? 0"
+                  [likeBusy]="likingEntryId === entry.id"
+                  (likeClick)="toggleEntryLike(entry)"
+                  (commentClick)="openGiftDetail(entry)"
+                  (viewLikesClick)="openEntryLikers(entry)">
+                </app-forum-engagement-bar>
+              </div>
+            </article>
+          }
+        </div>
+      }
 
       <div
         class="pull-refresh pull-refresh-bottom"
         [class.active]="pullDistance > 8 || refreshing"
         [style.height.px]="refreshing ? 36 : pullDistance"
         aria-live="polite">
-        <span *ngIf="refreshing">Refreshing…</span>
-        <span *ngIf="!refreshing && pullDistance >= 56">Release to refresh</span>
-        <span *ngIf="!refreshing && pullDistance > 8 && pullDistance < 56">Pull to refresh</span>
+        @if (refreshing) {
+          <span>Refreshing…</span>
+        }
+        @if (!refreshing && pullDistance >= 56) {
+          <span>Release to refresh</span>
+        }
+        @if (!refreshing && pullDistance > 8 && pullDistance < 56) {
+          <span>Pull to refresh</span>
+        }
       </div>
     </div>
   </div>
 
   <div class="gift-action-bar">
     <div class="gift-action-bar-inner">
-    <button type="button" class="back-btn" (click)="goBack()" aria-label="Go back">
-      <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
-    </button>
-    <button
-      *ngIf="!isFleetScope && canExportCrewData"
-      type="button"
-      class="record-btn"
-      (click)="exportGiftLog()">Download battle log</button>
-    <button
-      *ngIf="!isFleetScope && !canExportCrewData && seasonStarted && !userInSeason"
-      type="button"
-      class="record-btn"
-      (click)="goToJoinSeason()">Join season</button>
-    <button
-      *ngIf="isFleetScope && canRecordFleetGift"
-      type="button"
-      class="record-btn"
-      (click)="goToRecordGift()">Record Gift</button>
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Go back">
+        <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+      </button>
+      @if (!isFleetScope && canExportCrewData) {
+        <button
+          type="button"
+          class="record-btn"
+        (click)="exportGiftLog()">Download battle log</button>
+      }
+      @if (!isFleetScope && !canExportCrewData && seasonStarted && !userInSeason) {
+        <button
+          type="button"
+          class="record-btn"
+        (click)="goToJoinSeason()">Join season</button>
+      }
+      @if (isFleetScope && canRecordFleetGift) {
+        <button
+          type="button"
+          class="record-btn"
+        (click)="goToRecordGift()">Record Gift</button>
+      }
     </div>
     <div class="lf-safe-bottom" aria-hidden="true"></div>
   </div>

@@ -1,15 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { NavigationService } from '../../services/navigation.service';
 import { PageLayoutComponent, ActionBarButton } from '../../components/page-layout/page-layout.component';
 
 @Component({
-  selector: 'app-profile-settings',
-  standalone: true,
-  imports: [CommonModule, PageLayoutComponent],
-  templateUrl: './profile-settings.component.html',
-  styleUrl: './profile-settings.component.css'
+    selector: 'app-profile-settings',
+    imports: [PageLayoutComponent],
+    templateUrl: './profile-settings.component.html',
+    styleUrl: './profile-settings.component.css'
 })
 export class ProfileSettingsComponent {
   backButton: ActionBarButton;

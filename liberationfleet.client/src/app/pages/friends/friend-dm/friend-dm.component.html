@@ -1,137 +1,167 @@
 <ng-container appOutsideMenuClose (appOutsideMenuClose)="closeMenus()"></ng-container>
 <div class="chat-text-page">
-  <app-location-header *ngIf="locationHeaderView" [info]="locationHeaderView"></app-location-header>
+  @if (locationHeaderView) {
+    <app-location-header [info]="locationHeaderView"></app-location-header>
+  }
 
   <div class="message-scroll" #messageScroll>
     <div class="scroll-page-body chat-channel-body">
-    <p class="state-text" *ngIf="loading">Loading messages...</p>
-    <p class="state-text error" *ngIf="!loading && loadError">{{ loadError }}</p>
-    <p class="state-text" *ngIf="loadingOlder">Loading older messages...</p>
+      @if (loading) {
+        <p class="state-text">Loading messages...</p>
+      }
+      @if (!loading && loadError) {
+        <p class="state-text error">{{ loadError }}</p>
+      }
+      @if (loadingOlder) {
+        <p class="state-text">Loading older messages...</p>
+      }
 
-    <div class="message-list" *ngIf="!loading && !loadError">
-      <article
-        #messageItem
-        class="message-bubble"
-        *ngFor="let message of messages"
-        [class.own]="isOwnMessage(message)"
-        [class.media-primary]="!message.body && (message.resolvedAttachments?.length ?? 0) > 0">
-        <div class="message-header">
-          <p class="message-meta">
-            <app-user-avatar
-              [resourceId]="message.authorAvatarResourceId"
-              [crewId]="null"
-              [fallbackInitial]="message.authorUsername"
-              size="sm"
-              [alt]="message.authorUsername + ' avatar'">
-            </app-user-avatar>
-            <strong>{{ message.authorUsername }}</strong>
-            <span>·</span>
-            <span>{{ message.createdAt | date:'short' }}</span>
-          </p>
-          <div class="message-actions">
-            <button
-              type="button"
-              class="kebab-btn"
-              aria-label="Message options"
-              [attr.aria-expanded]="openMessageMenuId === message.id"
-              aria-haspopup="menu"
-              (click)="toggleMessageMenu(message.id, $event)">
-              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
-            </button>
-            <div
-              class="message-menu"
-              role="menu"
-              *ngIf="openMessageMenuId === message.id"
-              (click)="$event.stopPropagation()"
-              (keydown.escape)="closeMenus()">
-              <button type="button" role="menuitem" *ngIf="isOwnMessage(message)" (click)="startEditMessage(message, $event)">Edit</button>
-              <button type="button" role="menuitem" *ngIf="!isOwnMessage(message)" (click)="openReportMessage(message, $event)">Report</button>
-              <button type="button" role="menuitem" *ngIf="!isOwnMessage(message)" (click)="openReportMessage(message, $event, 'block')">Block user</button>
-            </div>
-          </div>
+      @if (!loading && !loadError) {
+        <div class="message-list">
+          @for (message of messages; track message) {
+            <article
+              #messageItem
+              class="message-bubble"
+              [class.own]="isOwnMessage(message)"
+              [class.media-primary]="!message.body && (message.resolvedAttachments?.length ?? 0) > 0">
+              <div class="message-header">
+                <p class="message-meta">
+                  <app-user-avatar
+                    [resourceId]="message.authorAvatarResourceId"
+                    [crewId]="null"
+                    [fallbackInitial]="message.authorUsername"
+                    size="sm"
+                    [alt]="message.authorUsername + ' avatar'">
+                  </app-user-avatar>
+                  <strong>{{ message.authorUsername }}</strong>
+                  <span>·</span>
+                  <span>{{ message.createdAt | date:'short' }}</span>
+                </p>
+                <div class="message-actions">
+                  <button
+                    type="button"
+                    class="kebab-btn"
+                    aria-label="Message options"
+                    [attr.aria-expanded]="openMessageMenuId === message.id"
+                    aria-haspopup="menu"
+                    (click)="toggleMessageMenu(message.id, $event)">
+                    <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                  </button>
+                  @if (openMessageMenuId === message.id) {
+                    <div
+                      class="message-menu"
+                      role="menu"
+                      (click)="$event.stopPropagation()"
+                      (keydown.escape)="closeMenus()">
+                      @if (isOwnMessage(message)) {
+                        <button type="button" role="menuitem" (click)="startEditMessage(message, $event)">Edit</button>
+                      }
+                      @if (!isOwnMessage(message)) {
+                        <button type="button" role="menuitem" (click)="openReportMessage(message, $event)">Report</button>
+                      }
+                      @if (!isOwnMessage(message)) {
+                        <button type="button" role="menuitem" (click)="openReportMessage(message, $event, 'block')">Block user</button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+              @if (message.body) {
+                <p class="message-body"><app-mention-text [text]="message.body" [mentions]="false" /></p>
+              }
+              <app-proposal-attachment-display
+                [attachments]="message.resolvedAttachments ?? []"
+                [compact]="true">
+              </app-proposal-attachment-display>
+            </article>
+          }
         </div>
-        <p class="message-body" *ngIf="message.body">{{ message.body }}</p>
-        <app-proposal-attachment-display
-          [attachments]="message.resolvedAttachments ?? []"
-          [compact]="true">
-        </app-proposal-attachment-display>
-      </article>
-    </div>
+      }
     </div>
   </div>
 
   <div class="chat-action-bar" [appComposerFooterPad]="messageScroll">
-    <p class="typing-indicator" *ngIf="typingLabel" aria-live="polite">{{ typingLabel }}</p>
+    @if (typingLabel) {
+      <p class="typing-indicator" aria-live="polite">{{ typingLabel }}</p>
+    }
     <div class="chat-action-bar-inner">
-    <button
-      type="button"
-      class="back-btn"
-      (click)="onBackAction()"
-      [attr.aria-label]="composerExpanded ? 'Minimize writing area' : 'Go back'">
-      <i
-        class="fa-solid"
-        [class.fa-angle-down]="composerExpanded"
-        [class.fa-angle-left]="!composerExpanded"
+      <button
+        type="button"
+        class="back-btn"
+        (click)="onBackAction()"
+        [attr.aria-label]="composerExpanded ? 'Minimize writing area' : 'Go back'">
+        <i
+          class="fa-solid"
+          [class.fa-angle-down]="composerExpanded"
+          [class.fa-angle-left]="!composerExpanded"
         aria-hidden="true"></i>
-    </button>
+      </button>
 
-    <div class="composer" [class.expanded]="composerExpanded">
-      <div class="composer-input-row">
-        <textarea
-          class="message-input"
-          [class.expanded]="composerExpanded"
-          [(ngModel)]="messageText"
-          (ngModelChange)="onMessageInput()"
-          (focus)="onComposerFocus()"
-          (blur)="onComposerBlur()"
-          [placeholder]="editingMessageId ? 'Edit message...' : 'Message...'"
-          [attr.aria-label]="editingMessageId ? 'Edit message' : 'Message'"
-          [attr.maxlength]="messageMaxLength"
+      <div class="composer" [class.expanded]="composerExpanded">
+        <div class="composer-input-row">
+          <textarea
+            class="message-input"
+            [class.expanded]="composerExpanded"
+            [(ngModel)]="messageText"
+            (ngModelChange)="onMessageInput()"
+            (focus)="onComposerFocus()"
+            (blur)="onComposerBlur()"
+            [placeholder]="editingMessageId ? 'Edit message...' : 'Message...'"
+            [attr.aria-label]="editingMessageId ? 'Edit message' : 'Message'"
+            [attr.maxlength]="messageMaxLength"
           rows="1"></textarea>
 
-        <div class="composer-actions-col" *ngIf="composerExpanded">
-          <button
-            type="button"
-            class="composer-send-btn"
-            [disabled]="sending || !canSend()"
-            (click)="sendMessage()"
-            [attr.aria-label]="editingMessageId ? 'Save' : 'Send'">
-            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-          </button>
+          @if (composerExpanded) {
+            <div class="composer-actions-col">
+              <button
+                type="button"
+                class="composer-send-btn"
+                [disabled]="sending || !canSend()"
+                (click)="sendMessage()"
+                [attr.aria-label]="editingMessageId ? 'Save' : 'Send'">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
         </div>
-      </div>
 
-      <div class="composer-tools" [class.collapsed-tools]="!composerExpanded">
-        <app-proposal-attachment-picker
-          class="message-attachment-picker"
-          *ngIf="canAttachFiles"
-          [class.collapsed]="!composerExpanded"
-          [attachments]="messageAttachments"
-          [cryptoScope]="{ friendUserId: friendUserId }"
-          (fileDialogOpenChange)="onFileDialogOpenChange($event)"
-          (attachmentsChange)="onAttachmentsChange()">
-        </app-proposal-attachment-picker>
-        <app-char-counter
-          [current]="messageText.length"
-          [max]="messageMaxLength">
-        </app-char-counter>
-        <button
-          type="button"
-          class="composer-cancel-btn"
-          *ngIf="editingMessageId"
-          [disabled]="sending"
-          (click)="cancelEditMessage()">
-          Cancel
-        </button>
-      </div>
-
-      <div class="kept-attachments" *ngIf="composerExpanded && keptEditAttachments.length > 0">
-        <div class="kept-attachment" *ngFor="let attachment of keptEditAttachments; let i = index">
-          <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : (attachment.type === 'image' ? 'Image' : 'Attachment')) }}</span>
-          <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
+        <div class="composer-tools" [class.collapsed-tools]="!composerExpanded">
+          @if (canAttachFiles) {
+            <app-proposal-attachment-picker
+              class="message-attachment-picker"
+              [class.collapsed]="!composerExpanded"
+              [attachments]="messageAttachments"
+              [cryptoScope]="{ friendUserId: friendUserId }"
+              (fileDialogOpenChange)="onFileDialogOpenChange($event)"
+              (attachmentsChange)="onAttachmentsChange()">
+            </app-proposal-attachment-picker>
+          }
+          <app-char-counter
+            [current]="messageText.length"
+            [max]="messageMaxLength">
+          </app-char-counter>
+          @if (editingMessageId) {
+            <button
+              type="button"
+              class="composer-cancel-btn"
+              [disabled]="sending"
+              (click)="cancelEditMessage()">
+              Cancel
+            </button>
+          }
         </div>
+
+        @if (composerExpanded && keptEditAttachments.length > 0) {
+          <div class="kept-attachments">
+            @for (attachment of keptEditAttachments; track attachment; let i = $index) {
+              <div class="kept-attachment">
+                <span>{{ attachment.type === 'video' ? 'Video' : (attachment.type === 'audio' ? 'Audio' : (attachment.type === 'image' ? 'Image' : 'Attachment')) }}</span>
+                <button type="button" class="link-btn" (click)="removeKeptAttachment(i)">Remove</button>
+              </div>
+            }
+          </div>
+        }
       </div>
-    </div>
     </div>
     <div class="lf-safe-bottom" aria-hidden="true"></div>
   </div>

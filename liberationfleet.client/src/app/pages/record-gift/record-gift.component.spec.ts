@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { RecordGiftComponent } from './record-gift.component';
@@ -16,6 +16,7 @@ import {
   createProfileServiceMock,
   createToastServiceMock
 } from '../../testing/test-helpers';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('RecordGiftComponent', () => {
   let fixture: ComponentFixture<RecordGiftComponent>;
@@ -86,17 +87,19 @@ describe('RecordGiftComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [RecordGiftComponent, HttpClientTestingModule],
-      providers: [
+    imports: [RecordGiftComponent],
+    providers: [
         provideRouter([]),
         { provide: GiftService, useValue: giftService },
         { provide: CrewService, useValue: crewService },
         { provide: ProfileService, useValue: profileService },
         { provide: AuthService, useValue: authService },
         { provide: NavigationService, useValue: navigation },
-        { provide: ToastService, useValue: toastService }
-      ]
-    }).compileComponents();
+        { provide: ToastService, useValue: toastService },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+    ]
+}).compileComponents();
 
     router = TestBed.inject(Router);
     spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));

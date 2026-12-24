@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, Input, OnChanges, OnInit, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { FallibleFooterComponent } from '../fallible-footer/fallible-footer.component';
@@ -22,11 +22,10 @@ export interface ActionBarButton {
 }
 
 @Component({
-  selector: 'app-page-layout',
-  standalone: true,
-  imports: [CommonModule, FallibleFooterComponent, LocationHeaderComponent],
-  templateUrl: './page-layout.component.html',
-  styleUrl: './page-layout.component.css'
+    selector: 'app-page-layout',
+    imports: [FallibleFooterComponent, LocationHeaderComponent],
+    templateUrl: './page-layout.component.html',
+    styleUrl: './page-layout.component.css'
 })
 export class PageLayoutComponent implements OnInit, OnChanges {
   @ViewChild('pageContent') pageContent?: ElementRef<HTMLElement>;

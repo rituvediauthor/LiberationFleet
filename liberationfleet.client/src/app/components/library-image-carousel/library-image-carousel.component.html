@@ -1,75 +1,82 @@
-<div
-  class="carousel"
-  [class.inline]="variant === 'inline'"
-  [class.card]="variant === 'card'"
-  *ngIf="images.length > 0">
-  <div class="carousel-viewport">
-    <button
-      type="button"
-      class="carousel-slide"
-      (click)="openFull(activeIndex)"
-      [attr.aria-label]="'View image ' + (activeIndex + 1) + ' of ' + images.length">
-      <img
-        [src]="images[activeIndex]"
-        [alt]="title + ' image ' + (activeIndex + 1)"
-        loading="eager"
-        decoding="async"
-        fetchpriority="high" />
-    </button>
-
-    <button
-      type="button"
-      class="carousel-nav prev"
-      *ngIf="images.length > 1"
-      (click)="showPrevious($event)"
-      aria-label="Previous image">
-      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-    </button>
-
-    <button
-      type="button"
-      class="carousel-nav next"
-      *ngIf="images.length > 1"
-      (click)="showNext($event)"
-      aria-label="Next image">
-      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-    </button>
-
-    <span class="carousel-counter" *ngIf="images.length > 1">
-      {{ activeIndex + 1 }} / {{ images.length }}
-    </span>
-  </div>
-</div>
-
-<div class="lightbox" #lightbox *ngIf="selectedIndex !== null" (click)="closeFull()">
+@if (images.length > 0) {
   <div
-    class="lightbox-content"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Image viewer"
-    [appAccessibleDialog]="selectedIndex !== null"
-    [appAccessibleDialogEscape]="closeFullBound"
-    (click)="$event.stopPropagation()">
-    <button type="button" class="lightbox-close" (click)="closeFull()" aria-label="Close image">×</button>
-    <button
-      type="button"
-      class="lightbox-nav prev"
-      *ngIf="images.length > 1"
-      (click)="showPreviousInLightbox($event)"
-      aria-label="Previous image">
-      ‹
-    </button>
-    <img
-      class="lightbox-image"
-      [src]="images[selectedIndex]"
-      [alt]="title" />
-    <button
-      type="button"
-      class="lightbox-nav next"
-      *ngIf="images.length > 1"
-      (click)="showNextInLightbox($event)"
-      aria-label="Next image">
-      ›
-    </button>
-  </div>
-</div>
+    class="carousel"
+    [class.inline]="variant === 'inline'"
+    [class.card]="variant === 'card'"
+    >
+    <div class="carousel-viewport">
+      <button
+        type="button"
+        class="carousel-slide"
+        (click)="openFull(activeIndex)"
+        [attr.aria-label]="'View image ' + (activeIndex + 1) + ' of ' + images.length">
+        <img
+          [src]="images[activeIndex]"
+          [alt]="title + ' image ' + (activeIndex + 1)"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high" />
+        </button>
+        @if (images.length > 1) {
+          <button
+            type="button"
+            class="carousel-nav prev"
+            (click)="showPrevious($event)"
+            aria-label="Previous image">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+        }
+        @if (images.length > 1) {
+          <button
+            type="button"
+            class="carousel-nav next"
+            (click)="showNext($event)"
+            aria-label="Next image">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+        @if (images.length > 1) {
+          <span class="carousel-counter">
+            {{ activeIndex + 1 }} / {{ images.length }}
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (selectedIndex !== null) {
+    <div class="lightbox" #lightbox (click)="closeFull()">
+      <div
+        class="lightbox-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Image viewer"
+        [appAccessibleDialog]="selectedIndex !== null"
+        [appAccessibleDialogEscape]="closeFullBound"
+        (click)="$event.stopPropagation()">
+        <button type="button" class="lightbox-close" (click)="closeFull()" aria-label="Close image">×</button>
+        @if (images.length > 1) {
+          <button
+            type="button"
+            class="lightbox-nav prev"
+            (click)="showPreviousInLightbox($event)"
+            aria-label="Previous image">
+            ‹
+          </button>
+        }
+        <img
+          class="lightbox-image"
+          [src]="images[selectedIndex]"
+          [alt]="title" />
+          @if (images.length > 1) {
+            <button
+              type="button"
+              class="lightbox-nav next"
+              (click)="showNextInLightbox($event)"
+              aria-label="Next image">
+              ›
+            </button>
+          }
+        </div>
+      </div>
+    }

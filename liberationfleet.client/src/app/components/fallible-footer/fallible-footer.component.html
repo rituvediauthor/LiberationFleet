@@ -1,5 +1,5 @@
 <footer class="fallible-footer" aria-label="Liberation Fleet footer">
-  <ng-container *ngIf="showAttribution$ | async">
+  @if (showAttribution$ | async) {
     <button
       type="button"
       class="fallible-box-btn"
@@ -11,29 +11,29 @@
         alt=""
         width="48"
         height="48" />
-    </button>
-    <p class="fallible-caption">Brought to you by the Fallible</p>
-  </ng-container>
-  <a
-    class="fallible-link fallible-guide"
-    href="https://docs.google.com/document/d/1CZbCpjGc7H88N0wB14WhsY96PjEApncbBCSUAsSVLZY/edit?usp=sharing"
-    target="_blank"
-    rel="noopener noreferrer">
-    Guide to run a crew without the app
-  </a>
-  <ng-container *ngIf="showDonateCta$ | async">
-    <hr class="fallible-link-rule" aria-hidden="true" />
-    <a href="/app/donate" class="fallible-link fallible-donate" (click)="onDonateClick($event)">Donate to Liberation Fleet Co.</a>
-  </ng-container>
-  <nav class="fallible-legal" aria-label="Legal">
-    <a routerLink="/privacy" class="fallible-link">Privacy</a>
-    <span aria-hidden="true">·</span>
-    <a routerLink="/terms" class="fallible-link">Terms</a>
-    <span aria-hidden="true">·</span>
-    <a routerLink="/community-standards" class="fallible-link">Community Standards</a>
-  </nav>
-  <p class="fallible-org-line">
-    Contact: <a href="mailto:rituvedi@liberationfleetco.org" class="fallible-link">rituvedi&#64;liberationfleetco.org</a>
-  </p>
-  <p class="fallible-org-line">© 2026 Liberation Fleet Co.</p>
-</footer>
+      </button>
+      <p class="fallible-caption">Brought to you by the Fallible</p>
+    }
+    <a
+      class="fallible-link fallible-guide"
+      href="https://docs.google.com/document/d/1CZbCpjGc7H88N0wB14WhsY96PjEApncbBCSUAsSVLZY/edit?usp=sharing"
+      target="_blank"
+      rel="noopener noreferrer">
+      Guide to run a crew without the app
+    </a>
+    @if (showDonateCta$ | async) {
+      <hr class="fallible-link-rule" aria-hidden="true" />
+      <a href="/app/donate" class="fallible-link fallible-donate" (click)="onDonateClick($event)">Donate to Liberation Fleet Co.</a>
+    }
+    <nav class="fallible-legal" aria-label="Legal">
+      <a routerLink="/privacy" class="fallible-link">Privacy</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/terms" class="fallible-link">Terms</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/community-standards" class="fallible-link">Community Standards</a>
+    </nav>
+    <p class="fallible-org-line">
+      Contact: <a href="mailto:rituvedi@liberationfleetco.org" class="fallible-link">rituvedi&#64;liberationfleetco.org</a>
+    </p>
+    <p class="fallible-org-line">© 2026 Liberation Fleet Co.</p>
+  </footer>

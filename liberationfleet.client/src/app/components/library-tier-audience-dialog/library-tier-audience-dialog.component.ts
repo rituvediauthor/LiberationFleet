@@ -1,58 +1,67 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AccessibleDialogDirective } from '../../directives/accessible-dialog.directive';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 import { LibraryPriorityTierAudienceMember } from '../../models/library.model';
 
 @Component({
-  selector: 'app-library-tier-audience-dialog',
-  standalone: true,
-  imports: [CommonModule, AccessibleDialogDirective, UserAvatarComponent],
-  template: `
-    <div
-      class="audience-dialog-backdrop"
-      *ngIf="open"
-      (click)="onBackdropClick($event)">
+    selector: 'app-library-tier-audience-dialog',
+    imports: [AccessibleDialogDirective, UserAvatarComponent],
+    template: `
+    @if (open) {
       <div
-        class="audience-dialog-card"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-labelledby]="dialogTitleId"
-        [appAccessibleDialog]="open"
-        [appAccessibleDialogEscape]="onEscape">
-        <h2 [id]="dialogTitleId">{{ title }}</h2>
-        <p class="subtitle" *ngIf="subtitle">{{ subtitle }}</p>
-
-        <p *ngIf="loading" class="state-text">Loading…</p>
-        <p *ngIf="!loading && error" class="state-text error">{{ error }}</p>
-        <p *ngIf="!loading && !error && items.length === 0" class="state-text">
-          {{ emptyMessage || ('No other eligible ' + audienceLabel + ' right now.') }}
-        </p>
-
-        <ul class="audience-list" *ngIf="!loading && !error && items.length > 0">
-          <li *ngFor="let item of items">
-            <app-user-avatar
-              [resourceId]="item.avatarResourceId"
-              [crewId]="crewId"
-              [fleetId]="fleetId"
-              [fallbackInitial]="item.username"
-              size="sm"
-              [alt]="item.username + ' avatar'">
-            </app-user-avatar>
-            <div class="audience-meta">
-              <span class="audience-name">{{ item.username }}</span>
-              <span class="audience-tier">Tier {{ item.tier }}</span>
-            </div>
-          </li>
-        </ul>
-
-        <div class="actions">
-          <button type="button" class="btn secondary" (click)="closeDialog()">Close</button>
+        class="audience-dialog-backdrop"
+        (click)="onBackdropClick($event)">
+        <div
+          class="audience-dialog-card"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-labelledby]="dialogTitleId"
+          [appAccessibleDialog]="open"
+          [appAccessibleDialogEscape]="onEscape">
+          <h2 [id]="dialogTitleId">{{ title }}</h2>
+          @if (subtitle) {
+            <p class="subtitle">{{ subtitle }}</p>
+          }
+          @if (loading) {
+            <p class="state-text">Loading…</p>
+          }
+          @if (!loading && error) {
+            <p class="state-text error">{{ error }}</p>
+          }
+          @if (!loading && !error && items.length === 0) {
+            <p class="state-text">
+              {{ emptyMessage || ('No other eligible ' + audienceLabel + ' right now.') }}
+            </p>
+          }
+          @if (!loading && !error && items.length > 0) {
+            <ul class="audience-list">
+              @for (item of items; track item) {
+                <li>
+                  <app-user-avatar
+                    [resourceId]="item.avatarResourceId"
+                    [crewId]="crewId"
+                    [fleetId]="fleetId"
+                    [fallbackInitial]="item.username"
+                    size="sm"
+                    [alt]="item.username + ' avatar'">
+                  </app-user-avatar>
+                  <div class="audience-meta">
+                    <span class="audience-name">{{ item.username }}</span>
+                    <span class="audience-tier">Tier {{ item.tier }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+          <div class="actions">
+            <button type="button" class="btn secondary" (click)="closeDialog()">Close</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .audience-dialog-backdrop {
       position: fixed;
       inset: 0;

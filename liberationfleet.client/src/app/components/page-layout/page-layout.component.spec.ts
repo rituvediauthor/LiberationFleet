@@ -5,9 +5,8 @@ import { PageLayoutComponent } from './page-layout.component';
 import { provideAppShellMocks } from '../../testing/test-helpers';
 
 @Component({
-  standalone: true,
-  imports: [PageLayoutComponent],
-  template: `<app-page-layout><p class="projected">Hello</p></app-page-layout>`
+    imports: [PageLayoutComponent],
+    template: `<app-page-layout><p class="projected">Hello</p></app-page-layout>`
 })
 class HostComponent {}
 

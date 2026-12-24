@@ -56,12 +56,12 @@ export class CryptoService {
     return this.exportPublicKeySpki(publicKey);
   }
 
-  async exportPrivateKeyPkcs8(privateKey: CryptoKey): Promise<Uint8Array> {
+  async exportPrivateKeyPkcs8(privateKey: CryptoKey): Promise<Uint8Array<ArrayBuffer>> {
     const exported = await crypto.subtle.exportKey('pkcs8', privateKey);
     return new Uint8Array(exported);
   }
 
-  async importPrivateKeyPkcs8(pkcs8: Uint8Array): Promise<CryptoKey> {
+  async importPrivateKeyPkcs8(pkcs8: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
     return crypto.subtle.importKey(
       'pkcs8',
       pkcs8,
@@ -116,12 +116,12 @@ export class CryptoService {
     return this.importPrivateKeyPkcs8(new Uint8Array(pkcs8));
   }
 
-  generateCrewKeyBytes(): Uint8Array {
+  generateCrewKeyBytes(): Uint8Array<ArrayBuffer> {
     return crypto.getRandomValues(new Uint8Array(32));
   }
 
   async wrapCrewKeyForUser(
-    crewKeyBytes: Uint8Array,
+    crewKeyBytes: Uint8Array<ArrayBuffer>,
     recipientPublicKeySpki: string,
     wrapperPrivateKey: CryptoKey
   ): Promise<{ wrappedCrewKey: string; wrapNonce: string }> {
@@ -145,7 +145,7 @@ export class CryptoService {
     wrapNonce: string,
     wrappedByPublicKeySpki: string,
     recipientPrivateKey: CryptoKey
-  ): Promise<Uint8Array> {
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const wrappedByPublicKey = await this.importPublicKeySpki(wrappedByPublicKeySpki);
     const wrapKey = await this.deriveSharedAesKey(recipientPrivateKey, wrappedByPublicKey, 'crew-key-wrap-v1');
     const decrypted = await crypto.subtle.decrypt(
@@ -156,12 +156,12 @@ export class CryptoService {
     return new Uint8Array(decrypted);
   }
 
-  generateFleetKeyBytes(): Uint8Array {
+  generateFleetKeyBytes(): Uint8Array<ArrayBuffer> {
     return crypto.getRandomValues(new Uint8Array(32));
   }
 
   async wrapFleetKeyForUser(
-    fleetKeyBytes: Uint8Array,
+    fleetKeyBytes: Uint8Array<ArrayBuffer>,
     recipientPublicKeySpki: string,
     wrapperPrivateKey: CryptoKey
   ): Promise<{ wrappedFleetKey: string; wrapNonce: string }> {
@@ -185,7 +185,7 @@ export class CryptoService {
     wrapNonce: string,
     wrappedByPublicKeySpki: string,
     recipientPrivateKey: CryptoKey
-  ): Promise<Uint8Array> {
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const wrappedByPublicKey = await this.importPublicKeySpki(wrappedByPublicKeySpki);
     const wrapKey = await this.deriveSharedAesKey(recipientPrivateKey, wrappedByPublicKey, 'fleet-key-wrap-v1');
     const decrypted = await crypto.subtle.decrypt(
@@ -196,11 +196,11 @@ export class CryptoService {
     return new Uint8Array(decrypted);
   }
 
-  async importFleetAesKey(rawKey: Uint8Array): Promise<CryptoKey> {
+  async importFleetAesKey(rawKey: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
     return this.importCrewAesKey(rawKey);
   }
 
-  async importCrewAesKey(rawKey: Uint8Array): Promise<CryptoKey> {
+  async importCrewAesKey(rawKey: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
     return crypto.subtle.importKey('raw', rawKey, { name: AES_ALGORITHM }, false, ['encrypt', 'decrypt']);
   }
 
@@ -235,7 +235,7 @@ export class CryptoService {
    */
   async encryptMediaBytes(
     crewAesKey: CryptoKey,
-    fileBytes: Uint8Array,
+    fileBytes: Uint8Array<ArrayBuffer>,
     mimeType: string
   ): Promise<{ nonce: string; ciphertext: string }> {
     const mimeBytes = utf8ToBytes(mimeType || 'application/octet-stream');
@@ -299,7 +299,7 @@ export class CryptoService {
   async decryptMediaBytesToBlob(
     crewAesKey: CryptoKey | null,
     nonce: string,
-    ciphertextBytes: Uint8Array | ArrayBuffer
+    ciphertextBytes: Uint8Array<ArrayBuffer> | ArrayBuffer
   ): Promise<Blob> {
     return decryptMediaCiphertextToBlob(crewAesKey, nonce, ciphertextBytes);
   }
@@ -308,13 +308,13 @@ export class CryptoService {
   async decryptMediaBytesToObjectUrl(
     crewAesKey: CryptoKey,
     nonce: string,
-    ciphertextBytes: Uint8Array | ArrayBuffer
+    ciphertextBytes: Uint8Array<ArrayBuffer> | ArrayBuffer
   ): Promise<string> {
     const blob = await this.decryptMediaBytesToBlob(crewAesKey, nonce, ciphertextBytes);
     return URL.createObjectURL(blob);
   }
 
-  private async deriveSecretKey(secret: string, salt: Uint8Array, wrapVersion: number): Promise<CryptoKey> {
+  private async deriveSecretKey(secret: string, salt: Uint8Array<ArrayBuffer>, wrapVersion: number): Promise<CryptoKey> {
     const info = wrapVersion === BACKUP_WRAP_RECOVERY_KEY
       ? utf8ToBytes('lf-recovery-key-wrap-v2')
       : utf8ToBytes('lf-login-password-wrap-v1');
@@ -360,7 +360,7 @@ export class CryptoService {
     );
   }
 
-  private async derivePasswordKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
+  private async derivePasswordKey(password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
     return this.deriveSecretKey(password, salt, BACKUP_WRAP_LEGACY_PASSWORD);
   }
 
